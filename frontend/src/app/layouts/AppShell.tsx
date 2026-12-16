@@ -1,73 +1,88 @@
-import { motion } from "motion/react";
+import { SlidersHorizontal } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/cn";
 import { useLiveConnection } from "@/lib/events";
 import { useMe } from "@/features/auth/api";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
-import { AppearanceButton } from "@/features/settings/components/AppearanceButton";
 import { useSyncAccountTheme } from "@/features/settings/useSyncAccountTheme";
 import { useNotificationAlerts } from "@/features/notifications/useNotificationAlerts";
 import { TaskTray } from "@/features/tasks/TaskTray";
 import { useTaskAlerts } from "@/features/tasks/useTaskAlerts";
-import { isNavActive, navItems, type NavItem } from "../nav";
+import {
+  areaOf,
+  isNavActive,
+  tabVars,
+  navItems,
+  type AreaHue,
+  type NavItem,
+} from "../nav";
 import { AccountMenu } from "./AccountMenu";
 
-const slide = { type: "spring", stiffness: 420, damping: 34 } as const;
+const slide = { type: "spring", stiffness: 520, damping: 40 } as const;
 
+/**
+ * A rail item is an index tab: every inactive one shows its colour as a small tab
+ * peeking from the rail's edge; the active one becomes the whole tab, in its colour.
+ */
 function RailLink({ item, active }: { item: NavItem; active: boolean }) {
   return (
     <Link
       to={item.to}
       aria-current={active ? "page" : undefined}
+      style={tabVars(item.hue)}
       className={cn(
-        "group relative flex items-center gap-3 rounded-control px-3 py-2.5 text-[0.9375rem] font-medium transition-colors",
-        active ? "text-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+        "group relative flex h-12 items-center rounded-l-[10px] pl-4 pr-6 text-base transition-colors",
+        active ? "font-bold" : "font-medium hover:bg-rail-2",
       )}
     >
-      {active && (
+      {active ? (
         <motion.span
-          layoutId="rail-active"
-          className="absolute inset-0 rounded-control bg-[linear-gradient(90deg,color-mix(in_oklab,var(--tape)_24%,transparent),color-mix(in_oklab,var(--tape)_6%,transparent)_70%,transparent)]"
+          layoutId="rail-tab"
+          className="absolute inset-0 rounded-l-[10px] bg-[var(--tab)]"
           transition={slide}
         />
-      )}
-      {active && (
-        <motion.span
-          layoutId="rail-tape"
-          className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-tape"
-          transition={slide}
+      ) : (
+        <span
+          aria-hidden
+          className="absolute right-0 top-1/2 h-6 w-1.5 -translate-y-1/2 rounded-l-[3px] bg-[var(--tab)] transition-[width] duration-200 ease-tailor group-hover:w-2.5"
         />
       )}
-      <item.icon
-        className="relative size-[18px] transition-transform duration-200 ease-tailor group-hover:-translate-y-px"
-        aria-hidden
-      />
-      <span className="relative">{item.label}</span>
+      <span
+        className={cn(
+          "relative",
+          active ? "text-[var(--tab-ink)]" : "text-ink",
+        )}
+      >
+        {item.label}
+      </span>
     </Link>
   );
 }
 
+/** Phone tab bar: the active tab rises as a coloured index tab behind its icon. */
 function TabLink({ item, active }: { item: NavItem; active: boolean }) {
   return (
     <Link
       to={item.to}
       aria-current={active ? "page" : undefined}
+      style={tabVars(item.hue)}
       className={cn(
-        "press flex min-w-0 flex-1 flex-col items-center gap-1 rounded-control py-1.5 text-[0.6875rem] font-medium leading-tight tracking-[-0.01em]",
-        active ? "text-ink" : "text-ink-2",
+        "press flex min-w-0 flex-1 flex-col items-center gap-1 py-1.5 text-[0.75rem] leading-tight",
+        active ? "font-bold text-ink" : "font-medium text-ink-2",
       )}
     >
-      <span className="relative grid h-7 w-12 place-items-center">
+      <span className="relative grid h-8 w-14 place-items-center">
         {active && (
           <motion.span
             layoutId="tab-pill"
-            className="absolute inset-0 rounded-full bg-tape"
+            className="absolute inset-0 rounded-t-[10px] rounded-b-[3px] bg-[var(--tab)]"
             transition={slide}
           />
         )}
         <item.icon
-          className={cn("relative size-[18px]", active && "text-tape-ink")}
+          className={cn("relative size-5", active && "text-[var(--tab-ink)]")}
           aria-hidden
         />
       </span>
@@ -76,9 +91,27 @@ function TabLink({ item, active }: { item: NavItem; active: boolean }) {
   );
 }
 
+/** A band of the area's colour across the top of the page; it runs in on a change of area. */
+function HueBand({ hue }: { hue?: AreaHue }) {
+  const reduce = useReducedMotion();
+  if (!hue) return <div aria-hidden className="h-2 bg-line" />;
+  return (
+    <div aria-hidden className="h-2 bg-line">
+      <motion.div
+        key={hue}
+        className="h-full origin-left"
+        style={{ background: `var(--hue-${hue})` }}
+        initial={reduce ? false : { scaleX: 0 }}
+        animate={{ scaleX: 1 }}
+        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+      />
+    </div>
+  );
+}
+
 /**
- * Signed-in frame: a quiet left rail on desktop, a bottom tab bar on phones.
- * Pages render into the outlet, rising gently into place, and own their headers.
+ * Signed-in frame: a pressboard-blue rail of index tabs on desktop, a tab bar on phones.
+ * Pages render into the outlet under their area's colour band and own their headers.
  */
 export function AppShell() {
   useLiveConnection();
@@ -91,25 +124,36 @@ export function AppShell() {
     (item) => !item.adminOnly || me?.role === "admin",
   );
   const tabItems = navItems.filter((item) => !item.adminOnly);
-  // A tab bar with a single tab is noise; it appears once there is a choice to make.
-  const showTabBar = tabItems.length > 1;
+  const area = areaOf(pathname);
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-rail px-4 py-5 lg:flex">
-        <div className="mb-8 flex items-center justify-between gap-2">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+      {/* Roughens the edge of date stamps (see .date-stamp) so they read as pressed ink. */}
+      <svg aria-hidden width="0" height="0" className="absolute">
+        <filter id="stamp-ink">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.9"
+            numOctaves="2"
+            seed="4"
+          />
+          <feDisplacementMap in="SourceGraphic" scale="2" />
+        </filter>
+      </svg>
+      <aside className="on-rail sticky top-0 hidden h-dvh flex-col bg-rail py-6 pl-5 lg:flex">
+        <div className="mb-10 flex items-center justify-between gap-2 pr-4">
           <NavLink
             to="/"
-            className="w-fit rounded-control px-2"
+            className="w-fit rounded-control"
             aria-label="Tailr, home"
           >
             <Logo />
           </NavLink>
           <div className="flex items-center">
-            <TaskTray side="bottom" align="start" />
-            <NotificationBell side="bottom" align="start" />
+            <TaskTray side="right" align="start" />
+            <NotificationBell side="right" align="start" />
           </div>
         </div>
-        <nav aria-label="Main" className="flex flex-col gap-1">
+        <nav aria-label="Main" className="flex flex-col gap-1.5">
           {railItems.map((item) => (
             <RailLink
               key={item.to}
@@ -118,50 +162,47 @@ export function AppShell() {
             />
           ))}
         </nav>
-        <div className="mt-auto flex flex-col gap-1">
-          <AppearanceButton variant="row" side="right" align="end" />
-          <div className="border-t border-line pt-2">
+        <div className="mt-auto flex flex-col gap-3 pr-4">
+          <Link
+            to="/preferences"
+            className="flex items-center gap-2.5 rounded-control px-2 py-2 text-[0.9375rem] font-medium text-ink-2 transition-colors hover:bg-rail-2 hover:text-ink"
+          >
+            <SlidersHorizontal className="size-4" aria-hidden />
+            Search settings
+          </Link>
+          <div className="border-t border-line pt-3">
             <AccountMenu />
           </div>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-line bg-canvas/85 px-4 py-3 backdrop-blur-md lg:hidden">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-line bg-canvas px-4 py-2.5 lg:hidden">
           <NavLink to="/" aria-label="Tailr, home">
             <Logo />
           </NavLink>
           <div className="flex items-center gap-0.5">
             <TaskTray side="bottom" align="end" />
             <NotificationBell side="bottom" align="end" />
-            <AppearanceButton side="bottom" align="end" />
             <AccountMenu compact />
           </div>
         </header>
-        <main className={cn("flex-1 lg:pb-0", showTabBar && "pb-24")}>
-          <motion.div
-            key={pathname}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <Outlet />
-          </motion.div>
+        <HueBand hue={area?.hue} />
+        <main className="flex-1 pb-24 lg:pb-0">
+          <Outlet />
         </main>
-        {showTabBar && (
-          <nav
-            aria-label="Main"
-            className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-rail/90 px-0.5 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-1.5 backdrop-blur-md min-[360px]:px-2 lg:hidden"
-          >
-            {tabItems.map((item) => (
-              <TabLink
-                key={item.to}
-                item={item}
-                active={isNavActive(item, pathname)}
-              />
-            ))}
-          </nav>
-        )}
+        <nav
+          aria-label="Main"
+          className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-surface px-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-1.5 min-[360px]:px-2 lg:hidden"
+        >
+          {tabItems.map((item) => (
+            <TabLink
+              key={item.to}
+              item={item}
+              active={isNavActive(item, pathname)}
+            />
+          ))}
+        </nav>
       </div>
     </div>
   );

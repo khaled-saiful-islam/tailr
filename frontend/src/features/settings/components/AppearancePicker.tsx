@@ -1,13 +1,7 @@
-import { Check, Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
+import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import { useId, type KeyboardEvent, type MouseEvent } from "react";
-import {
-  originOf,
-  PALETTES,
-  type Origin,
-  type Palette,
-  type ThemeChoice,
-} from "@/app/appearance";
+import { originOf, type Origin, type ThemeChoice } from "@/app/appearance";
 import { cn } from "@/lib/cn";
 import { useAppearance } from "../useAppearance";
 
@@ -46,14 +40,13 @@ function arrowTo<T>(
 }
 
 /**
- * Light, dark or the device's setting, and the colours: one control for the shell's
- * quick menu and for Settings. Changes apply at once and follow you to every device.
+ * Light, dark or the device's setting: one control for the account menu and for
+ * Settings. Changes apply at once and follow you to every device.
  */
 export function AppearancePicker({ className }: { className?: string }) {
-  const { choice, palette, chooseTheme, choosePalette } = useAppearance();
+  const { choice, chooseTheme } = useAppearance();
   const group = useId();
   const themeLabel = `${group}-theme`;
-  const paletteLabel = `${group}-palette`;
   const click =
     <T,>(choose: (value: T, origin: Origin) => void, value: T) =>
     (event: MouseEvent<HTMLButtonElement>) =>
@@ -97,7 +90,7 @@ export function AppearancePicker({ className }: { className?: string }) {
                   {on && (
                     <motion.span
                       layoutId="theme-pill"
-                      className="absolute inset-0 rounded-[8px] bg-surface shadow-sheet dark:bg-surface-3"
+                      className="absolute inset-0 rounded-[6px] bg-surface shadow-[0_1px_2px_rgb(var(--shade)/0.14)] dark:bg-surface-3"
                       transition={{
                         type: "spring",
                         stiffness: 480,
@@ -115,64 +108,6 @@ export function AppearancePicker({ className }: { className?: string }) {
                     <theme.icon className="size-[18px]" aria-hidden />
                   </motion.span>
                   <span className="relative">{theme.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div>
-          <p id={paletteLabel} className="type-label text-ink-2">
-            Colours
-          </p>
-          <div
-            role="radiogroup"
-            aria-labelledby={paletteLabel}
-            className="mt-2 grid grid-cols-4 gap-2"
-          >
-            {PALETTES.map((option, index) => {
-              const on = option.value === palette;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  tabIndex={on ? 0 : -1}
-                  onClick={click(choosePalette, option.value)}
-                  onKeyDown={(event) =>
-                    arrowTo<Palette>(
-                      event,
-                      PALETTES.map((p) => p.value),
-                      index,
-                      choosePalette,
-                    )
-                  }
-                  className="group flex flex-col items-center gap-1.5 rounded-[10px] px-1 py-1.5 text-[0.8125rem] font-medium leading-tight text-ink-2 hover:text-ink aria-checked:text-ink"
-                >
-                  <span
-                    data-swatch={option.value}
-                    className={cn(
-                      "swatch relative grid size-10 place-items-center rounded-full ring-offset-2 ring-offset-surface transition-[box-shadow,transform] duration-200 ease-tailor group-hover:scale-105 group-active:scale-95",
-                      on ? "ring-2 ring-ink" : "ring-1 ring-line-strong",
-                    )}
-                  >
-                    {on && (
-                      <motion.span
-                        initial={{ scale: 0.4, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 520,
-                          damping: 26,
-                        }}
-                        className="grid size-5 place-items-center rounded-full bg-surface text-ink shadow-sheet"
-                      >
-                        <Check className="size-3" strokeWidth={3} aria-hidden />
-                      </motion.span>
-                    )}
-                  </span>
-                  <span className="text-center">{option.label}</span>
                 </button>
               );
             })}

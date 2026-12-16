@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tailr — Category standard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--blue:#2563eb;--blue-soft:#eff4ff;--green:#16a34a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1440px;height:900px;overflow:hidden}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;font-size:14px;font-variant-numeric:tabular-nums}
+  aside{width:240px;height:900px;background:#fff;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;padding:0 10px 26px}
+  .logo i{width:28px;height:28px;border-radius:8px;background:var(--blue)}
+  nav a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:8px;color:#374151;font-weight:500;margin-bottom:2px}
+  nav a i{width:16px;height:16px;border-radius:4px;border:1.5px solid currentColor;opacity:.7}
+  nav a.on{background:var(--blue-soft);color:var(--blue)}
+  .user{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-top:1px solid var(--line)}
+  .user b{width:32px;height:32px;border-radius:50%;background:#dbe4ff;color:var(--blue);display:grid;place-items:center;font-size:12px}
+  .user span{font-size:13px;font-weight:600}
+  main{flex:1;padding:32px 40px}
+  .top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
+  h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+  .top p{color:var(--muted);margin-top:4px;font-size:15px}
+  .btn{background:var(--blue);color:#fff;font-weight:600;padding:10px 16px;border-radius:8px}
+  .btn.o{background:#fff;color:var(--ink);border:1px solid var(--line);margin-right:8px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .stat span{color:var(--muted);font-size:13px;font-weight:500}
+  .stat b{display:block;font-size:28px;font-weight:700;margin-top:6px}
+  .stat em{font-style:normal;font-size:12px;color:var(--green);font-weight:600}
+  .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px}
+  .panel h2{font-size:15px;font-weight:600;padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+  .panel h2 a{color:var(--blue);font-weight:500;font-size:13px}
+  .item{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .item:last-child{border-bottom:0}
+  .dot{width:36px;height:36px;border-radius:10px;background:var(--blue-soft);flex:none}
+  .item div{flex:1}
+  .item b{display:block;font-weight:600;font-size:14px}
+  .item span{color:var(--muted);font-size:13px}
+  .pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--blue-soft);color:var(--blue)}
+  .pill.g{background:#ecfdf3;color:var(--green)}
+  .a{font-size:13px;font-weight:600;border:1px solid var(--line);padding:7px 12px;border-radius:8px}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><i></i>Tailr</div>
+  <nav><a class="on"><i></i>Home</a><a><i></i>Jobs</a><a><i></i>Applications</a><a><i></i>Profile</a><a><i></i>Settings</a></nav>
+  <div class="user"><b>NR</b><span>Nur Aina Rahman</span></div>
+</aside>
+<main>
+  <div class="top"><div><h1>Good afternoon, Nur</h1><p>Wednesday, 16 December · 4 new jobs today</p></div><div><span class="btn o">Search now</span><span class="btn">See jobs</span></div></div>
+  <div class="stats">
+    <div class="stat"><span>New jobs today</span><b>4</b><em>All good matches</em></div>
+    <div class="stat"><span>Sent this week</span><b>1 / 5</b><em>Goal: 5</em></div>
+    <div class="stat"><span>Interviews</span><b>1</b><em>Tomorrow 10:00</em></div>
+    <div class="stat"><span>Offers</span><b>1</b><em>Seri Cloud</em></div>
+  </div>
+  <div class="grid">
+    <div class="panel"><h2>Needs your attention <a>View all</a></h2>
+      <div class="item"><span class="dot"></span><div><b>Technical interview, Nusantara Telco</b><span>Tomorrow, 10:00 am · prep ready</span></div><span class="a">Prepare</span></div>
+      <div class="item"><span class="dot"></span><div><b>Send your application to Teratai Bank</b><span>CV and cover letter ready to check</span></div><span class="a">Review</span></div>
+      <div class="item"><span class="dot"></span><div><b>Follow up with Gajah Logistics</b><span>Sent 7 days ago · note drafted</span></div><span class="a">Open</span></div>
+    </div>
+    <div class="panel"><h2>Top matches <a>All 11 jobs</a></h2>
+      <div class="item"><div><b>Senior AI Engineer</b><span>Teratai Bank · Kuala Lumpur</span></div><span class="pill g">93% match</span></div>
+      <div class="item"><div><b>AI Engineer, GenAI Platform</b><span>Seri Cloud · Remote</span></div><span class="pill g">90% match</span></div>
+      <div class="item"><div><b>Generative AI Engineer</b><span>Merdeka Health · Kuala Lumpur</span></div><span class="pill">89% match</span></div>
+      <div class="item"><div><b>NLP Engineer, Bahasa Malaysia</b><span>Bayu Labs · Remote</span></div><span class="pill">88% match</span></div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

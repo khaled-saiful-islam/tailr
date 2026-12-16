@@ -4,22 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Tailr finds new jobs that match your CV every morning, and writes a CV and cover letter for the ones you choose." />
-    <meta name="theme-color" content="#14213D" />
+    <meta name="theme-color" content="#f5f6f4" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Tailr: find jobs that match you</title>
     <script>
-      // Apply the saved theme and palette before first paint, so there is no flash.
+      // Apply the saved theme before first paint, so there is no flash.
       (function () {
         var root = document.documentElement;
         try {
           var saved = localStorage.getItem("tailr.theme") || "system";
           var dark = saved === "dark" || (saved === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
           root.dataset.theme = dark ? "dark" : "light";
-          var palette = localStorage.getItem("tailr.palette");
-          root.dataset.palette = /^(tape|lagoon|orchid|fern)$/.test(palette || "") ? palette : "tape";
         } catch (e) {
           root.dataset.theme = "light";
-          root.dataset.palette = "tape";
         }
       })();
     </script>

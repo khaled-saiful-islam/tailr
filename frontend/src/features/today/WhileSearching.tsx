@@ -11,11 +11,7 @@ export function WhileSearching({ brief }: { brief: Brief }) {
     <div className="flex flex-col gap-6">
       <SearchBanner brief={brief} />
       {best.length > 0 && (
-        <BestMatches
-          matches={best}
-          total={page?.total ?? best.length}
-          note="From earlier searches"
-        />
+        <BestMatches matches={best} total={page?.total ?? best.length} />
       )}
     </div>
   );

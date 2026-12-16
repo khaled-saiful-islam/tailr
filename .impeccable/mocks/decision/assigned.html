@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tailr — The Application Folder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --board:#22385c; --board-ink:#e8eef7; --ground:#f5f6f4; --ink:#1b2230; --muted:#5b6474; --rule:#dfe2dc;
+    --tape:#f2c230; --jobs:#2f9e5b; --apps:#5b3fa8; --profile:#e8743b;
+    --saved:#8a94a6; --preparing:#f2c230; --sent:#5b3fa8; --interview:#e8743b; --offer:#2f9e5b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1440px;height:900px;overflow:hidden}
+  body{font-family:Archivo,system-ui,sans-serif;background:var(--ground);color:var(--ink);display:flex;font-variant-numeric:tabular-nums}
+  /* rail: pressboard with index tabs peeking out */
+  .rail{width:240px;height:900px;background:var(--board);color:var(--board-ink);display:flex;flex-direction:column;padding:28px 0 24px 24px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:26px;letter-spacing:-.02em;color:#fff;margin-bottom:44px}
+  .logo i{width:30px;height:12px;background:var(--tape) repeating-linear-gradient(90deg,transparent 0 5px,rgba(27,34,48,.75) 5px 6px);border-radius:2px}
+  nav a{position:relative;display:block;height:50px;line-height:50px;padding-left:16px;font-size:16px;font-weight:500;color:var(--board-ink);text-decoration:none;border-radius:10px 0 0 10px;margin-bottom:6px}
+  nav a::after{content:"";position:absolute;right:0;top:12px;width:7px;height:26px;border-radius:3px 0 0 3px;background:var(--hue)}
+  nav a.on{background:var(--hue);color:var(--ink);font-weight:700}
+  nav a.on::after{display:none}
+  .rail .foot{margin-top:auto;padding-right:24px;font-size:14px;color:#b9c4d6;line-height:1.5}
+  .rail .foot b{display:block;color:#fff;font-weight:600;font-size:15px}
+  .rail .foot a{color:#b9c4d6;display:block;margin-bottom:18px}
+  /* page */
+  main{flex:1;height:900px;border-top:8px solid var(--tape);padding:40px 64px 0;display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;align-content:start}
+  .date{grid-column:1/-1;font-size:14px;font-weight:600;font-stretch:80%;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  h1{grid-column:1/9;font-size:76px;line-height:.95;font-weight:800;font-stretch:72%;letter-spacing:-.02em;margin-top:10px}
+  .lede{grid-column:1/8;font-size:19px;line-height:1.45;color:var(--muted);margin-top:14px}
+  .acts{grid-column:1/-1;display:flex;gap:20px;align-items:center;margin:26px 0 44px}
+  .btn{background:var(--board);color:#fff;font-weight:700;font-size:16px;padding:14px 22px;border-radius:8px}
+  .quiet{font-size:16px;font-weight:600;color:var(--board);text-decoration:underline;text-underline-offset:4px}
+  .col-l{grid-column:1/8}
+  .col-r{grid-column:8/13;border-left:1px solid var(--rule);padding-left:24px}
+  h2{display:flex;align-items:baseline;gap:10px;font-size:22px;font-weight:700;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+  h2 small{font-size:15px;font-weight:600;color:var(--muted)}
+  h2 a{margin-left:auto;font-size:15px;font-weight:600;color:var(--board)}
+  /* needs you now: rows with a stage tab */
+  .row{position:relative;display:flex;align-items:center;gap:20px;padding:18px 0 18px 26px;border-bottom:1px solid var(--rule)}
+  .row::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:8px;border-radius:0 3px 3px 0;background:var(--stage)}
+  .row .t{flex:1}
+  .row b{display:block;font-size:18px;font-weight:650}
+  .row span{display:block;font-size:15px;color:var(--muted);margin-top:4px}
+  .row em{font-style:normal;font-size:12px;font-weight:700;font-stretch:75%;text-transform:uppercase;letter-spacing:.06em;color:var(--stage-ink,var(--ink));margin-bottom:4px;display:block}
+  .go{font-size:15px;font-weight:700;color:var(--board);border:1.5px solid var(--board);border-radius:8px;padding:9px 14px;white-space:nowrap}
+  .stamp{position:absolute;right:150px;top:22px;transform:rotate(-7deg);border:2.5px solid var(--sent);color:var(--sent);font-weight:850;font-stretch:68%;font-size:17px;letter-spacing:.04em;padding:3px 10px;border-radius:4px;opacity:.82;filter:url(#ink)}
+  .week{display:flex;align-items:center;gap:16px;margin-top:22px;font-size:15px;color:var(--muted)}
+  .week b{color:var(--ink)}
+  .slots{display:flex;gap:6px}
+  .slots i{width:26px;height:10px;border-radius:3px;background:#e3e5e0}
+  .slots i.f{background:var(--sent)}
+  /* best matches: the tape carries match */
+  .m{padding:16px 0;border-bottom:1px solid var(--rule)}
+  .m .h{display:flex;align-items:baseline;gap:12px}
+  .m .h div{flex:1}
+  .m b{display:block;font-size:17px;font-weight:650}
+  .m span{font-size:14px;color:var(--muted)}
+  .m strong{font-size:24px;font-weight:800;font-stretch:80%}
+  .tape{position:relative;height:14px;margin-top:10px;background:#e3e5e0;border-radius:2px;overflow:hidden}
+  .tape i{position:absolute;inset:0 auto 0 0;background:var(--tape);width:var(--w)}
+  .tape::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(27,34,48,.45) 6px 7px),repeating-linear-gradient(90deg,transparent 0 34px,rgba(27,34,48,.8) 34px 35px);-webkit-mask:linear-gradient(#000 0 45%,transparent 45%);mask:linear-gradient(#000 0 45%,transparent 45%)}
+  .new{font-size:12px;font-weight:700;font-stretch:75%;text-transform:uppercase;letter-spacing:.06em;color:var(--jobs);margin-left:8px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
+<aside class="rail">
+  <div class="logo"><i></i>Tailr</div>
+  <nav>
+    <a class="on" style="--hue:var(--tape)">Home</a>
+    <a style="--hue:var(--jobs)">Jobs</a>
+    <a style="--hue:var(--apps)">Applications</a>
+    <a style="--hue:var(--profile)">Profile</a>
+  </nav>
+  <div class="foot">
+    <a>Search settings</a>
+    <b>Nur Aina Rahman</b>Light · Change
+  </div>
+</aside>
+<main>
+  <p class="date">Wednesday 16 December</p>
+  <h1>4 new jobs today.</h1>
+  <p class="lede">All four are good matches. Tailr searches again tomorrow at 7:30 am.</p>
+  <div class="acts"><span class="btn">See today's jobs</span><span class="quiet">Search now</span></div>
+
+  <section class="col-l">
+    <h2>Needs you now <small>3</small></h2>
+    <div class="row" style="--stage:var(--interview)">
+      <div class="t"><em>Interview</em><b>Technical interview, Nusantara Telco</b><span>Tomorrow, 10:00 am. Your interview prep is ready.</span></div>
+      <span class="go">Prepare</span>
+    </div>
+    <div class="row" style="--stage:var(--preparing)">
+      <div class="t"><em>Ready to send</em><b>Senior AI Engineer, Teratai Bank</b><span>Your CV and cover letter are written. Check them, then send.</span></div>
+      <span class="go">Check and send</span>
+    </div>
+    <div class="row" style="--stage:var(--sent)">
+      <div class="t"><em>Follow up</em><b>Lead ML Engineer, Gajah Logistics</b><span>Sent a week ago. Tailr drafted a short note.</span></div>
+      <span class="stamp">SENT 9 DIS</span>
+      <span class="go">See the note</span>
+    </div>
+    <div class="week"><b>This week</b> 1 of 5 applications sent <span class="slots"><i class="f"></i><i></i><i></i><i></i><i></i></span></div>
+  </section>
+
+  <section class="col-r">
+    <h2>Best matches <a>All 11 jobs</a></h2>
+    <div class="m"><div class="h"><div><b>Senior AI Engineer<span class="new">New</span></b><span>Teratai Bank · Kuala Lumpur · RM 12k–16k</span></div><strong>93%</strong></div><div class="tape"><i style="--w:93%"></i></div></div>
+    <div class="m"><div class="h"><div><b>AI Engineer, GenAI Platform</b><span>Seri Cloud · Remote · RM 11k–15k</span></div><strong>90%</strong></div><div class="tape"><i style="--w:90%"></i></div></div>
+    <div class="m"><div class="h"><div><b>Generative AI Engineer<span class="new">New</span></b><span>Merdeka Health · Kuala Lumpur · RM 11k–14k</span></div><strong>89%</strong></div><div class="tape"><i style="--w:89%"></i></div></div>
+    <div class="m"><div class="h"><div><b>NLP Engineer, Bahasa Malaysia<span class="new">New</span></b><span>Bayu Labs · Remote · RM 10k–13k</span></div><strong>88%</strong></div><div class="tape"><i style="--w:88%"></i></div></div>
+  </section>
+</main>
+</body>
+</html>

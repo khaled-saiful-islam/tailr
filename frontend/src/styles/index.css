@@ -1,4 +1,4 @@
-@import "@fontsource-variable/mona-sans/standard.css";
+@import "@fontsource-variable/archivo/wdth.css";
 @import "tailwindcss";
 @import "../public/tokens.css";
 
@@ -6,253 +6,132 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Tailr design tokens
-   A tailor's cutting room: the measuring tape is the signature accent, worsted
-   cloth sets the ink and the primary, tailor's chalk marks links and focus.
-   Four palettes ("tape", "lagoon", "orchid", "fern") recolour the accents and
-   tint the neutrals; each has a light and a dark side. Dark is layered night:
-   a deep canvas, lifted surfaces, translucent hairlines and a faint glow.
+   Tailr design tokens: the application folder.
+   A pressboard-blue rail, a cool bond-white page, and index-tab hues at full
+   strength. Each hue belongs to one area of the app and one stage of an
+   application, so colour always means the same thing: yellow is Home and
+   "preparing", green Jobs and "offer", violet Applications and "sent",
+   orange Profile and "interview". The measuring tape stays the brand yellow.
+   No cards, no glows: rows sit on hairlines and size carries hierarchy.
    Semantic names only: components never use hex. Every text colour meets
-   WCAG AA (4.5:1) on canvas, surface and surface-2 in every palette.
+   WCAG AA (4.5:1) on canvas, surface and surface-2.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --canvas: #f4f5f9;
-  --rail: #fbfbfd;
-  --surface: #ffffff;
-  --surface-2: #edeff6;
-  --surface-3: #e1e5ef;
-  --ink: #131833;
-  --ink-2: #434a66;
-  --ink-3: #5d6581;
-  --line: #dfe2ec;
-  --line-strong: #c3c8d8;
-  --primary: #1b2152;
-  --primary-hover: #283070;
+  --canvas: #f5f6f4;
+  --rail: #22385c;
+  --rail-2: #2c4670;
+  --rail-ink: #e8eef7;
+  --rail-ink-2: #b7c3d6;
+  --surface: #fbfbfa;
+  --surface-2: #ebede8;
+  --surface-3: #dfe2dc;
+  --ink: #1b2230;
+  --ink-2: #3f4757;
+  --ink-3: #596273;
+  --line: #dcdfd8;
+  --line-strong: #b9beb4;
+  --primary: #22385c;
+  --primary-hover: #2c4670;
   --primary-ink: #ffffff;
-  --tape: #f5c518;
-  --tape-deep: #dcae00;
+  --tape: #f2c230;
+  --tape-deep: #d9a90f;
   --tape-ink: #1d1700;
-  --tape-soft: #fff4cc;
-  --chalk: #2d50d0;
-  --chalk-soft: #e6ebff;
-  --pin: #c92f36;
-  --pin-soft: #fde9e9;
-  --fit-strong: #11785a;
-  --fit-good: #2c62c9;
+  --tape-soft: #fbefc4;
+  --chalk: #2f55a4;
+  --chalk-soft: #e3e9f5;
+  --pin: #c2322f;
+  --pin-soft: #f9e4e2;
+  /* Index-tab hues: area colour, stage colour, and the ink that sits on each. */
+  --hue-home: var(--tape);
+  --hue-home-ink: var(--tape-ink);
+  --hue-jobs: #2f9e5b;
+  --hue-jobs-ink: #0b2615;
+  --hue-apps: #5b3fa8;
+  --hue-apps-ink: #ffffff;
+  --hue-profile: #e8743b;
+  --hue-profile-ink: #2a1206;
+  --hue-saved: #8a94a6;
+  --hue-saved-ink: #141a24;
+  /* The same hues as readable text on the page (darker where the swatch is light). */
+  --hue-jobs-text: #1d7543;
+  --hue-apps-text: #5b3fa8;
+  --hue-profile-text: #a8461a;
+  --hue-home-text: #7d5e00;
+  --fit-strong: #1d7543;
+  --fit-good: #2f55a4;
   --fit-stretch: #8a5804;
-  --fit-low: #5f6780;
-  --glow-1: rgb(245 197 24 / 0.16);
-  --glow-2: rgb(45 80 208 / 0.08);
-  --shade: 19 24 51;
-  --overlay: rgb(var(--shade) / 0.42);
+  --fit-low: #596273;
+  --shade: 27 34 48;
+  --overlay: rgb(var(--shade) / 0.45);
+  /* Only things that float over the page (menus, dialogs, sheets) cast a shadow. */
   --shadow-sheet:
-    0 1px 0 rgb(var(--shade) / 0.04), 0 18px 48px -18px rgb(var(--shade) / 0.3);
-  --shadow-lift: 0 14px 32px -18px rgb(var(--shade) / 0.35);
-  --grid-dot: rgb(var(--shade) / 0.09);
+    0 1px 2px rgb(var(--shade) / 0.08),
+    0 16px 40px -12px rgb(var(--shade) / 0.32);
+  --shadow-lift: 0 10px 24px -14px rgb(var(--shade) / 0.35);
+  --grid-dot: rgb(var(--shade) / 0.08);
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --canvas: #090c17;
-  --rail: #0c1020;
-  --surface: #121729;
-  --surface-2: #181f35;
-  --surface-3: #222a44;
-  --ink: #eef1f9;
-  --ink-2: #b4bcd2;
-  --ink-3: #8f98b2;
-  --line: rgb(168 182 228 / 0.13);
-  --line-strong: rgb(168 182 228 / 0.24);
-  --primary: #f7cb2d;
-  --primary-hover: #ffd84f;
-  --primary-ink: #191300;
-  --tape: #f7cb2d;
-  --tape-deep: #dcb00c;
-  --tape-ink: #191300;
-  --tape-soft: #2b2210;
-  --chalk: #93b0ff;
-  --chalk-soft: #1b2552;
-  --pin: #ff7a7f;
-  --pin-soft: #3b1b24;
-  --fit-strong: #4ad6a0;
-  --fit-good: #93b4ff;
-  --fit-stretch: #f4bd57;
-  --fit-low: #97a0b8;
-  --glow-1: rgb(247 203 45 / 0.11);
-  --glow-2: rgb(110 140 255 / 0.14);
+  --canvas: #11161f;
+  --rail: #1a2a45;
+  --rail-2: #233658;
+  --rail-ink: #e8eef7;
+  --rail-ink-2: #a9b6cb;
+  --surface: #171d28;
+  --surface-2: #1f2632;
+  --surface-3: #2a3240;
+  --ink: #eef1f6;
+  --ink-2: #bcc3cf;
+  --ink-3: #959eae;
+  --line: rgb(200 212 232 / 0.12);
+  --line-strong: rgb(200 212 232 / 0.24);
+  --primary: #f2c230;
+  --primary-hover: #f6d15a;
+  --primary-ink: #1d1700;
+  --tape: #f2c230;
+  --tape-deep: #d9a90f;
+  --tape-ink: #1d1700;
+  --tape-soft: #2d2714;
+  --chalk: #8fb0f0;
+  --chalk-soft: #1c2a47;
+  --pin: #ff8a80;
+  --pin-soft: #3a1d1f;
+  --hue-jobs: #4cc27e;
+  --hue-jobs-ink: #08200f;
+  --hue-apps: #a48af0;
+  --hue-apps-ink: #170d33;
+  --hue-profile: #f2925e;
+  --hue-profile-ink: #2a1206;
+  --hue-saved: #9aa3b3;
+  --hue-saved-ink: #141a24;
+  --hue-jobs-text: #6fd59a;
+  --hue-apps-text: #b9a5f5;
+  --hue-profile-text: #f5a77c;
+  --hue-home-text: #f2c230;
+  --fit-strong: #6fd59a;
+  --fit-good: #8fb0f0;
+  --fit-stretch: #f2bd57;
+  --fit-low: #959eae;
   --shade: 0 0 0;
-  --overlay: rgb(2 4 10 / 0.68);
-  /* A hairline of light along the top edge gives dark cards their depth. */
+  --overlay: rgb(3 6 12 / 0.66);
   --shadow-sheet:
-    inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 0 rgb(0 0 0 / 0.35),
-    0 24px 60px -20px rgb(0 0 0 / 0.72);
-  --shadow-lift:
-    inset 0 1px 0 rgb(255 255 255 / 0.06), 0 18px 40px -18px rgb(0 0 0 / 0.8);
-  --grid-dot: rgb(238 241 249 / 0.06);
+    0 0 0 1px rgb(200 212 232 / 0.1), 0 20px 48px -16px rgb(0 0 0 / 0.75);
+  --shadow-lift: 0 14px 32px -16px rgb(0 0 0 / 0.8);
+  --grid-dot: rgb(238 241 246 / 0.06);
   color-scheme: dark;
-}
-
-/* The other palettes: accents and tinted neutrals. Fit colours and shadows come from above. */
-:root[data-palette="lagoon"]:not([data-theme="dark"]) {
-  --canvas: #f2f7f7;
-  --rail: #f9fcfc;
-  --surface: #ffffff;
-  --surface-2: #e7f0f0;
-  --surface-3: #d8e6e6;
-  --ink: #0e2427;
-  --ink-2: #3a5559;
-  --ink-3: #55706f;
-  --line: #d6e3e3;
-  --line-strong: #b7cccc;
-  --primary: #0a4a50;
-  --primary-hover: #0e5f66;
-  --primary-ink: #ffffff;
-  --tape: #36c9b6;
-  --tape-deep: #20a896;
-  --tape-ink: #022622;
-  --tape-soft: #d9f5f0;
-  --chalk: #0a6886;
-  --chalk-soft: #dbeff5;
-  --glow-1: rgb(54 201 182 / 0.16);
-  --glow-2: rgb(10 104 134 / 0.08);
-  --shade: 14 36 39;
-}
-
-[data-palette="lagoon"][data-theme="dark"],
-[data-palette="lagoon"] [data-theme="dark"] {
-  --canvas: #061214;
-  --rail: #081719;
-  --surface: #0c1d20;
-  --surface-2: #11272b;
-  --surface-3: #193338;
-  --ink: #e7f5f3;
-  --ink-2: #a7c6c2;
-  --ink-3: #83a5a1;
-  --line: rgb(140 220 208 / 0.13);
-  --line-strong: rgb(140 220 208 / 0.24);
-  --primary: #4bdcc9;
-  --primary-hover: #74e7d8;
-  --primary-ink: #03201c;
-  --tape: #4bdcc9;
-  --tape-deep: #2fc0ad;
-  --tape-ink: #03201c;
-  --tape-soft: #0c2e2b;
-  --chalk: #7fd3fb;
-  --chalk-soft: #0f3142;
-  --glow-1: rgb(75 220 201 / 0.085);
-  --glow-2: rgb(127 211 251 / 0.07);
-  --shade: 0 0 0;
-}
-
-:root[data-palette="orchid"]:not([data-theme="dark"]) {
-  --canvas: #f7f5fa;
-  --rail: #fcfbfe;
-  --surface: #ffffff;
-  --surface-2: #f0ebf6;
-  --surface-3: #e5ddef;
-  --ink: #1d1430;
-  --ink-2: #4b4062;
-  --ink-3: #675c7f;
-  --line: #e5deee;
-  --line-strong: #cbc1da;
-  --primary: #3b1d66;
-  --primary-hover: #4d2985;
-  --primary-ink: #ffffff;
-  --tape: #c69cff;
-  --tape-deep: #ad7cf5;
-  --tape-ink: #1f0b3b;
-  --tape-soft: #f2e8ff;
-  --chalk: #6a3ad0;
-  --chalk-soft: #efe7ff;
-  --glow-1: rgb(198 156 255 / 0.2);
-  --glow-2: rgb(106 58 208 / 0.07);
-  --shade: 29 20 48;
-}
-
-[data-palette="orchid"][data-theme="dark"],
-[data-palette="orchid"] [data-theme="dark"] {
-  --canvas: #0d0915;
-  --rail: #110c1b;
-  --surface: #171123;
-  --surface-2: #1e172f;
-  --surface-3: #29203e;
-  --ink: #f3eefa;
-  --ink-2: #c3b8d8;
-  --ink-3: #9e93b6;
-  --line: rgb(200 172 255 / 0.13);
-  --line-strong: rgb(200 172 255 / 0.24);
-  --primary: #d2adff;
-  --primary-hover: #dfc3ff;
-  --primary-ink: #210e3c;
-  --tape: #d2adff;
-  --tape-deep: #bb8ff8;
-  --tape-ink: #210e3c;
-  --tape-soft: #25173c;
-  --chalk: #c6b0ff;
-  --chalk-soft: #2a1d4c;
-  --glow-1: rgb(210 173 255 / 0.09);
-  --glow-2: rgb(255 150 220 / 0.05);
-  --shade: 0 0 0;
-}
-
-:root[data-palette="fern"]:not([data-theme="dark"]) {
-  --canvas: #f3f7f2;
-  --rail: #fafcf9;
-  --surface: #ffffff;
-  --surface-2: #e9f0e8;
-  --surface-3: #dbe6d9;
-  --ink: #12241a;
-  --ink-2: #3f5444;
-  --ink-3: #5b705f;
-  --line: #d9e4d8;
-  --line-strong: #bccebb;
-  --primary: #163d29;
-  --primary-hover: #1e5036;
-  --primary-ink: #ffffff;
-  --tape: #a3d977;
-  --tape-deep: #86c25a;
-  --tape-ink: #0f2610;
-  --tape-soft: #eaf6de;
-  --chalk: #216c86;
-  --chalk-soft: #ddeff3;
-  --glow-1: rgb(163 217 119 / 0.2);
-  --glow-2: rgb(33 108 134 / 0.07);
-  --shade: 18 36 26;
-}
-
-[data-palette="fern"][data-theme="dark"],
-[data-palette="fern"] [data-theme="dark"] {
-  --canvas: #07100b;
-  --rail: #0a150e;
-  --surface: #0e1b13;
-  --surface-2: #14251a;
-  --surface-3: #1c3023;
-  --ink: #ebf4ed;
-  --ink-2: #afc6b4;
-  --ink-3: #8aa691;
-  --line: rgb(170 230 180 / 0.12);
-  --line-strong: rgb(170 230 180 / 0.22);
-  --primary: #ace283;
-  --primary-hover: #c1ec9f;
-  --primary-ink: #0e230c;
-  --tape: #ace283;
-  --tape-deep: #90cc65;
-  --tape-ink: #0e230c;
-  --tape-soft: #16290f;
-  --chalk: #86d1e8;
-  --chalk-soft: #11303a;
-  --glow-1: rgb(172 226 131 / 0.075);
-  --glow-2: rgb(134 209 232 / 0.06);
-  --shade: 0 0 0;
 }
 
 @theme inline {
   --font-sans:
-    "Mona Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    "Archivo Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     sans-serif;
 
   --color-canvas: var(--canvas);
   --color-rail: var(--rail);
+  --color-rail-2: var(--rail-2);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-ink-2: var(--rail-ink-2);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
@@ -272,6 +151,11 @@
   --color-chalk-soft: var(--chalk-soft);
   --color-pin: var(--pin);
   --color-pin-soft: var(--pin-soft);
+  --color-hue-home: var(--hue-home);
+  --color-hue-jobs: var(--hue-jobs);
+  --color-hue-apps: var(--hue-apps);
+  --color-hue-profile: var(--hue-profile);
+  --color-hue-saved: var(--hue-saved);
   --color-fit-strong: var(--fit-strong);
   --color-fit-good: var(--fit-good);
   --color-fit-stretch: var(--fit-stretch);
@@ -281,35 +165,34 @@
   --shadow-sheet: var(--shadow-sheet);
   --shadow-lift: var(--shadow-lift);
 
-  /* Radii follow hierarchy: documents are nearly square, controls soft, sheets round. */
-  --radius-doc: 3px;
-  --radius-control: 10px;
-  --radius-panel: 14px;
-  --radius-sheet: 20px;
+  /* Folder radii: paper is square, tabs and controls are softly cut, sheets barely round. */
+  --radius-doc: 2px;
+  --radius-control: 8px;
+  --radius-panel: 10px;
+  --radius-sheet: 14px;
 
   --ease-tailor: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ── Type scale (Mona Sans). Expanded width is reserved for display type. ── */
+/* ── Type scale (Archivo). Condensed width is reserved for display type and tabs. ── */
 @utility type-display {
-  font-stretch: 125%;
-  font-weight: 760;
-  font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
-  line-height: 1.02;
-  letter-spacing: -0.025em;
-}
-@utility type-title {
-  font-stretch: 118%;
-  font-weight: 720;
-  font-size: clamp(1.6rem, 1.3rem + 1vw, 2.125rem);
-  line-height: 1.1;
+  font-stretch: 72%;
+  font-weight: 800;
+  font-size: clamp(2.75rem, 1.9rem + 3.2vw, 4.75rem);
+  line-height: 0.95;
   letter-spacing: -0.02em;
 }
+@utility type-title {
+  font-stretch: 76%;
+  font-weight: 780;
+  font-size: clamp(2rem, 1.55rem + 1.6vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
 @utility type-heading {
-  font-stretch: 110%;
-  font-weight: 680;
-  font-size: 1.25rem;
-  line-height: 1.25;
+  font-weight: 700;
+  font-size: 1.375rem;
+  line-height: 1.2;
   letter-spacing: -0.01em;
 }
 @utility type-label {
@@ -317,11 +200,113 @@
   font-size: 0.8125rem;
   line-height: 1.3;
 }
+/* The words printed on an index tab: condensed capitals, slightly spaced. */
+@utility type-tab {
+  font-stretch: 75%;
+  font-weight: 750;
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 @utility type-figure {
-  font-stretch: 112%;
-  font-weight: 720;
+  font-stretch: 82%;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+}
+
+/*
+ * Inside the pressboard rail, the page's text and surface tokens are remapped to read on
+ * blue, so shared controls (bell, account menu) need no rail-specific styles. Menus they
+ * open are portalled to the page and keep the page's colours.
+ */
+.on-rail {
+  --ink: var(--rail-ink);
+  --ink-2: var(--rail-ink-2);
+  --ink-3: var(--rail-ink-2);
+  --surface-2: var(--rail-2);
+  --line: rgb(232 238 247 / 0.16);
+  --primary: var(--tape);
+  --primary-ink: var(--tape-ink);
+  color: var(--rail-ink);
+}
+
+/*
+ * An index tab: a small coloured tab carrying a stage name. Set --tab and --tab-ink
+ * (or use one of the data-stage values) and put the stage's words inside.
+ */
+@utility index-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.5rem 0.25rem;
+  border-radius: 5px 5px 2px 2px;
+  background: var(--tab, var(--hue-saved));
+  color: var(--tab-ink, var(--hue-saved-ink));
+  white-space: nowrap;
+}
+[data-stage="saved"] {
+  --tab: var(--hue-saved);
+  --tab-ink: var(--hue-saved-ink);
+}
+[data-stage="preparing"] {
+  --tab: var(--hue-home);
+  --tab-ink: var(--hue-home-ink);
+}
+[data-stage="applied"] {
+  --tab: var(--hue-apps);
+  --tab-ink: var(--hue-apps-ink);
+}
+[data-stage="interview"] {
+  --tab: var(--hue-profile);
+  --tab-ink: var(--hue-profile-ink);
+}
+[data-stage="offer"] {
+  --tab: var(--hue-jobs);
+  --tab-ink: var(--hue-jobs-ink);
+}
+[data-stage="closed"] {
+  --tab: var(--surface-3);
+  --tab-ink: var(--ink-2);
+}
+
+/*
+ * The date stamp: violet ink pressed onto a row when an application is sent.
+ * It lands once (scale and settle) and the ink edge is roughened by #stamp-ink.
+ */
+@utility date-stamp {
+  display: inline-block;
+  padding: 0.1875rem 0.625rem 0.125rem;
+  border: 2.5px solid var(--hue-apps-text);
+  border-radius: 4px;
+  color: var(--hue-apps-text);
+  font-stretch: 68%;
+  font-weight: 850;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-7deg);
+  opacity: 0.85;
+  filter: url(#stamp-ink);
+}
+@keyframes tailr-stamp {
+  0% {
+    transform: rotate(-7deg) scale(1.35);
+    opacity: 0;
+  }
+  60% {
+    transform: rotate(-7deg) scale(0.96);
+    opacity: 0.95;
+  }
+  100% {
+    transform: rotate(-7deg) scale(1);
+    opacity: 0.85;
+  }
+}
+@utility animate-stamp {
+  animation: tailr-stamp 260ms var(--ease-tailor) both;
 }
 
 /* Pattern paper: a faint dot grid with a stronger dot every fourth, like drafting paper. */
@@ -369,41 +354,14 @@
   }
 }
 
-/* Palette swatches in the appearance picker: each palette's accent over its cloth. */
-[data-swatch="tape"] {
-  --swatch-a: #f5c518;
-  --swatch-b: #1b2152;
-}
-[data-swatch="lagoon"] {
-  --swatch-a: #36c9b6;
-  --swatch-b: #0a4a50;
-}
-[data-swatch="orchid"] {
-  --swatch-a: #c69cff;
-  --swatch-b: #3b1d66;
-}
-[data-swatch="fern"] {
-  --swatch-a: #a3d977;
-  --swatch-b: #163d29;
-}
-@utility swatch {
-  background: linear-gradient(
-    135deg,
-    var(--swatch-a) 0 52%,
-    var(--swatch-b) 52% 100%
-  );
-}
-
-/* Cards that respond to the pointer: a small lift and a deeper shadow. */
+/* Rows that respond to the pointer: the page tone deepens under them. Nothing lifts. */
 @utility hover-lift {
   transition:
-    transform 220ms var(--ease-tailor),
-    box-shadow 220ms var(--ease-tailor),
-    border-color 220ms var(--ease-tailor);
+    background-color 160ms var(--ease-tailor),
+    border-color 160ms var(--ease-tailor);
   @media (hover: hover) {
     &:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-lift);
+      background-color: color-mix(in oklab, var(--surface-2) 70%, transparent);
       border-color: var(--line-strong);
     }
   }
@@ -428,45 +386,24 @@
   }
   body {
     @apply bg-canvas text-ink antialiased;
-    /* A faint wash of the palette at the top of every page. */
-    background-image:
-      radial-gradient(
-        56rem 32rem at 100% -6rem,
-        var(--glow-1),
-        transparent 70%
-      ),
-      radial-gradient(48rem 28rem at -8% -4rem, var(--glow-2), transparent 70%);
-    background-repeat: no-repeat;
     font-family: var(--font-sans);
     font-size: 0.9375rem;
     line-height: 1.55;
-    font-feature-settings: "ss01", "cv11";
-  }
-  /* Dark only: a soft light along the top of every card, and a fine grain over the
-     canvas, so dark pages feel made of material rather than flat colour. */
-  [data-theme="dark"] .bg-surface {
-    background-image: linear-gradient(
-      180deg,
-      rgb(255 255 255 / 0.035),
-      transparent 9rem
-    );
-  }
-  [data-theme="dark"] body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.05;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    font-variant-numeric: tabular-nums;
+    caret-color: var(--chalk);
+    scrollbar-color: var(--line-strong) transparent;
   }
   ::selection {
-    background: color-mix(in oklab, var(--tape) 55%, transparent);
+    background: color-mix(in oklab, var(--tape) 60%, transparent);
     color: var(--tape-ink);
   }
   :focus-visible {
     outline: 2px solid var(--chalk);
     outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1.5px;
   }
   /* Headings balance their lines; paragraphs avoid a lone last word. */
   h1,

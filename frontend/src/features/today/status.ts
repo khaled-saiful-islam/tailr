@@ -39,33 +39,46 @@ export function goodMatches(brief: Brief): number {
   return stats.below_bar ? 0 : brief.matches.length;
 }
 
-/** The one sentence under the greeting. */
-export function statusLine(
+/** Home's headline: the fact that matters most, stated plainly. */
+export function headline(
   brief: Brief | null | undefined,
-  next: string | null,
   now = new Date(),
 ): string {
-  if (!brief)
-    return "You're all set up. Find your first jobs now, or wait for tomorrow morning's update.";
-  if (brief.status === "building")
-    return "Tailr is searching LinkedIn and JobStreet for new jobs in the background.";
-  if (brief.status === "failed")
-    return "The last job search didn't finish. Try again in a moment.";
+  if (!brief) return "Let's find your first jobs.";
+  if (brief.status === "building") return "Searching for new jobs.";
+  if (brief.status === "failed") return "The search didn't finish.";
   const count = brief.matches.length;
   const when = whenLabel(brief.finished_at ?? brief.created_at, now);
-  if (count === 0)
-    return `No new jobs since the last search. Tailr looks again${next ? ` ${next}` : " tomorrow morning"}.`;
-  const jobs = count === 1 ? "1 new job" : `${count} new jobs`;
-  const good = goodMatches(brief);
+  if (count === 0) return `No new jobs ${when}.`;
+  return `${count === 1 ? "1 new job" : `${count} new jobs`} ${when}.`;
+}
+
+function goodLine(good: number, count: number): string {
   if (good === 0)
-    return `Tailr found ${jobs} ${when}, but none is a strong match yet. Have a look, or widen your preferences.`;
-  const matches =
-    good === count && count > 1
-      ? "All of them are good matches."
-      : good === 1
-        ? "1 is a good match."
-        : `${good} are good matches.`;
-  return `Tailr found ${jobs} ${when}. ${matches}`;
+    return "None is a strong match yet. Have a look, or widen your search settings.";
+  if (good === count && count === 2) return "Both are good matches.";
+  if (good === count && count > 2) return `All ${count} are good matches.`;
+  if (good === 1)
+    return count === 1 ? "It's a good match." : "1 is a good match.";
+  return `${good} are good matches.`;
+}
+
+/** The line under the headline: how good the new jobs are and when Tailr looks next. */
+export function ledeLine(
+  brief: Brief | null | undefined,
+  next: string | null,
+): string {
+  const nextSearch = next ? ` Next search ${next}.` : "";
+  if (!brief)
+    return `You're all set up. Search now, or wait for the morning search.${nextSearch}`;
+  if (brief.status === "building")
+    return "Tailr is checking LinkedIn and JobStreet. You can keep using Tailr meanwhile.";
+  if (brief.status === "failed") return "Try again in a moment.";
+  const count = brief.matches.length;
+  if (count === 0)
+    return `Nothing new matched since the last search.${nextSearch}`;
+  const line = goodLine(goodMatches(brief), count);
+  return goodMatches(brief) === 0 ? line : `${line}${nextSearch}`;
 }
 
 /** "Latest search: 59 jobs looked at, 16 new, 13 kept". Null when there's nothing to say. */

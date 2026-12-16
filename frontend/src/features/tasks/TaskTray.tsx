@@ -99,6 +99,10 @@ export function TaskTray({
   const running = data?.running ?? 0;
   const items = inOrder(data?.items ?? []);
 
+  // Idle, the bell is enough: finished work already arrives as a notification.
+  // The tray appears only while something is running (or its list is open).
+  if (running === 0 && !open) return null;
+
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger

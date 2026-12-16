@@ -1,30 +1,17 @@
 /**
- * Appearance: light, dark or the device's choice, and one of four colour palettes.
- * Both are kept in this browser (so the first paint is right) and on the account (so
- * they follow you to every device).
+ * Appearance: light, dark or the device's choice. Kept in this browser (so the first
+ * paint is right) and on the account (so it follows you to every device). Tailr has one
+ * colour identity; the old palette choice is ignored.
  */
 import { flushSync } from "react-dom";
 
 export type ThemeChoice = "system" | "light" | "dark";
-export type Palette = "tape" | "lagoon" | "orchid" | "fern";
 export type Resolved = "light" | "dark";
 
 export const THEME_KEY = "tailr.theme";
-export const PALETTE_KEY = "tailr.palette";
-
-export const PALETTES: readonly { value: Palette; label: string }[] = [
-  { value: "tape", label: "Classic" },
-  { value: "lagoon", label: "Lagoon" },
-  { value: "orchid", label: "Orchid" },
-  { value: "fern", label: "Fern" },
-];
 
 export function isThemeChoice(value: unknown): value is ThemeChoice {
   return value === "system" || value === "light" || value === "dark";
-}
-
-export function isPalette(value: unknown): value is Palette {
-  return PALETTES.some((palette) => palette.value === value);
 }
 
 export function resolveTheme(
@@ -55,11 +42,11 @@ export function store(key: string, value: string): void {
   }
 }
 
-/** Put the theme and palette on <html>, and tint the browser's own bar to match. */
-export function applyToDocument(resolved: Resolved, palette: Palette): void {
+/** Put the theme on <html>, and tint the browser's own bar to match. */
+export function applyToDocument(resolved: Resolved): void {
   const root = document.documentElement;
   root.dataset.theme = resolved;
-  root.dataset.palette = palette;
+  delete root.dataset.palette;
   const canvas = getComputedStyle(root).getPropertyValue("--canvas").trim();
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta && canvas) meta.setAttribute("content", canvas);

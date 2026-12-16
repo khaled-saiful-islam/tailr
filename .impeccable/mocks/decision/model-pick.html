@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tailr — Line to the Offer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..900&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#16181d;--muted:#5d6470;--rule:#e3e5ea;--ground:#ffffff;--soft:#f3f4f6;--tape:#f2c230;
+    --red:#d50032;--green:#00843d;--orange:#f18a00;--blue:#0b4ea2;--purple:#7a3e98;--grey:#9aa1ad}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1440px;height:900px;overflow:hidden}
+  body{font-family:Overpass,system-ui,sans-serif;background:var(--ground);color:var(--ink);font-variant-numeric:tabular-nums}
+  header{height:68px;display:flex;align-items:center;gap:40px;padding:0 56px;border-bottom:3px solid var(--ink)}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:24px}
+  .logo i{width:30px;height:30px;border-radius:50%;background:var(--tape);display:grid;place-items:center;font-style:normal;font-size:16px;font-weight:900}
+  header nav{display:flex;gap:30px;font-size:16px;font-weight:600}
+  header nav a{padding:22px 0 19px;border-bottom:5px solid transparent}
+  header nav a.on{border-color:var(--tape)}
+  header .me{margin-left:auto;display:flex;align-items:center;gap:16px;font-size:15px;color:var(--muted)}
+  header .me b{width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px}
+  main{padding:36px 56px 0;display:grid;grid-template-columns:repeat(12,1fr);column-gap:28px}
+  .date{grid-column:1/-1;font-size:15px;font-weight:600;color:var(--muted)}
+  h1{grid-column:1/8;font-size:60px;font-weight:900;line-height:1;letter-spacing:-.02em;margin-top:6px}
+  .lede{grid-column:1/8;font-size:19px;color:var(--muted);margin-top:12px}
+  .acts{grid-column:1/-1;display:flex;gap:14px;margin:24px 0 36px}
+  .btn{background:var(--ink);color:#fff;font-weight:700;font-size:16px;padding:13px 22px;border-radius:999px}
+  .btn.o{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+  h2{font-size:21px;font-weight:800;display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+  h2 a{margin-left:auto;font-size:15px;font-weight:700}
+  /* lines */
+  .lines{grid-column:1/8}
+  .stops{display:grid;grid-template-columns:230px repeat(5,1fr);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-bottom:8px;border-bottom:1px solid var(--rule)}
+  .stops span{text-align:center}
+  .line{display:grid;grid-template-columns:230px 1fr;align-items:center;height:62px;border-bottom:1px solid var(--rule)}
+  .line .n b{display:block;font-size:16px;font-weight:700}
+  .line .n span{font-size:14px;color:var(--muted)}
+  .track{position:relative;height:62px}
+  .track::before{content:"";position:absolute;left:10%;right:10%;top:29px;height:4px;background:repeating-linear-gradient(90deg,var(--grey) 0 6px,transparent 6px 11px)}
+  .track i{position:absolute;left:10%;top:28px;height:6px;border-radius:3px;background:var(--c);width:var(--w)}
+  .track u{position:absolute;top:22px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 4px var(--c)}
+  .track u.off{box-shadow:inset 0 0 0 3px var(--grey)}
+  .track u.now{top:17px;width:28px;height:28px;margin-left:-14px;background:var(--c);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--c)}
+  .track em{position:absolute;top:-3px;line-height:1;font-style:normal;font-size:12px;font-weight:800;color:var(--c);transform:translateX(-50%);white-space:nowrap}
+  /* next stops */
+  .side{grid-column:8/13}
+  .next{background:var(--ink);color:#fff;border-radius:14px;padding:20px 22px 8px;margin-bottom:28px}
+  .next h2{color:#fff}
+  .stop{display:flex;gap:14px;padding:12px 0;border-top:1px solid #2c3039}
+  .stop:first-of-type{border-top:0}
+  .stop i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--c);font-style:normal;font-weight:900;font-size:13px;display:grid;place-items:center}
+  .stop b{display:block;font-size:16px;font-weight:700}
+  .stop span{font-size:14px;color:#b7bcc6}
+  .m{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--rule)}
+  .m div{flex:1}
+  .m b{display:block;font-size:15px;font-weight:700}
+  .m span{font-size:13px;color:var(--muted)}
+  .tape{width:120px;height:12px;background:var(--soft);border-radius:2px;position:relative;overflow:hidden}
+  .tape i{position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--tape) repeating-linear-gradient(90deg,transparent 0 5px,rgba(22,24,29,.5) 5px 6px)}
+  .m strong{width:46px;text-align:right;font-size:18px;font-weight:900}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i>T</i>Tailr</div>
+  <nav><a class="on">Home</a><a>Jobs</a><a>Applications</a><a>Profile</a></nav>
+  <div class="me">Search settings <b>NR</b></div>
+</header>
+<main>
+  <p class="date">Wednesday 16 December</p>
+  <h1>4 new jobs today.</h1>
+  <p class="lede">All four are good matches. Next search tomorrow at 7:30 am.</p>
+  <div class="acts"><span class="btn">See today's jobs</span><span class="btn o">Search now</span></div>
+
+  <section class="lines">
+    <h2>Your applications <a>Open the board</a></h2>
+    <div class="stops"><span></span><span>Saved</span><span>Preparing</span><span>Sent</span><span>Interview</span><span>Offer</span></div>
+    <div class="line" style="--c:var(--orange)"><div class="n"><b>Nusantara Telco</b><span>ML Engineer, Search</span></div>
+      <div class="track"><i style="--w:60%"></i><u style="left:10%"></u><u style="left:30%"></u><u style="left:50%"></u><u class="now" style="left:70%"></u><em style="left:70%">Thu 10:00</em><u class="off" style="left:90%"></u></div></div>
+    <div class="line" style="--c:var(--red)"><div class="n"><b>Teratai Bank</b><span>Senior AI Engineer</span></div>
+      <div class="track"><i style="--w:20%"></i><u style="left:10%"></u><u class="now" style="left:30%"></u><em style="left:30%">Ready to send</em><u class="off" style="left:50%"></u><u class="off" style="left:70%"></u><u class="off" style="left:90%"></u></div></div>
+    <div class="line" style="--c:var(--blue)"><div class="n"><b>Gajah Logistics</b><span>Lead ML Engineer</span></div>
+      <div class="track"><i style="--w:40%"></i><u style="left:10%"></u><u style="left:30%"></u><u class="now" style="left:50%"></u><em style="left:50%">Follow up</em><u class="off" style="left:70%"></u><u class="off" style="left:90%"></u></div></div>
+    <div class="line" style="--c:var(--purple)"><div class="n"><b>Langkawi Air</b><span>AI Solutions Engineer</span></div>
+      <div class="track"><i style="--w:40%"></i><u style="left:10%"></u><u style="left:30%"></u><u class="now" style="left:50%"></u><u class="off" style="left:70%"></u><u class="off" style="left:90%"></u></div></div>
+    <div class="line" style="--c:var(--green)"><div class="n"><b>Seri Cloud</b><span>AI Engineer, GenAI Platform</span></div>
+      <div class="track"><i style="--w:80%"></i><u style="left:10%"></u><u style="left:30%"></u><u style="left:50%"></u><u style="left:70%"></u><u class="now" style="left:90%"></u><em style="left:90%">Offer</em></div></div>
+  </section>
+
+  <aside class="side">
+    <div class="next">
+      <h2>Next stops</h2>
+      <div class="stop" style="--c:var(--orange)"><i>1</i><div><b>Technical interview, Nusantara Telco</b><span>Tomorrow 10:00 am · prep ready</span></div></div>
+      <div class="stop" style="--c:var(--red)"><i>2</i><div><b>Send to Teratai Bank</b><span>CV and cover letter written</span></div></div>
+      <div class="stop" style="--c:var(--blue)"><i>3</i><div><b>Follow up with Gajah Logistics</b><span>Sent a week ago · note drafted</span></div></div>
+    </div>
+    <h2>Best matches <a>All 11</a></h2>
+    <div class="m"><div><b>Senior AI Engineer</b><span>Teratai Bank · KL</span></div><span class="tape"><i style="--w:93%"></i></span><strong>93%</strong></div>
+    <div class="m"><div><b>AI Engineer, GenAI Platform</b><span>Seri Cloud · Remote</span></div><span class="tape"><i style="--w:90%"></i></span><strong>90%</strong></div>
+    <div class="m"><div><b>Generative AI Engineer</b><span>Merdeka Health · KL</span></div><span class="tape"><i style="--w:89%"></i></span><strong>89%</strong></div>
+  </aside>
+</main>
+</body>
+</html>

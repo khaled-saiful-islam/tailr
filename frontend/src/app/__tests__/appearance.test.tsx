@@ -2,9 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   applyToDocument,
-  isPalette,
   isThemeChoice,
-  PALETTE_KEY,
   readStored,
   resolveTheme,
   revealRadius,
@@ -36,9 +34,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("appearance rules", () => {
-  it("knows the four palettes and three theme choices", () => {
-    expect(["tape", "lagoon", "orchid", "fern"].every(isPalette)).toBe(true);
-    expect(isPalette("neon")).toBe(false);
+  it("knows the three theme choices", () => {
     expect(isThemeChoice("system")).toBe(true);
     expect(isThemeChoice("sepia")).toBe(false);
   });
@@ -50,10 +46,10 @@ describe("appearance rules", () => {
   });
 
   it("ignores stored nonsense and falls back", () => {
-    localStorage.setItem(PALETTE_KEY, "neon");
-    expect(readStored(PALETTE_KEY, isPalette, "tape")).toBe("tape");
-    localStorage.setItem(PALETTE_KEY, "fern");
-    expect(readStored(PALETTE_KEY, isPalette, "tape")).toBe("fern");
+    localStorage.setItem(THEME_KEY, "sepia");
+    expect(readStored(THEME_KEY, isThemeChoice, "system")).toBe("system");
+    localStorage.setItem(THEME_KEY, "dark");
+    expect(readStored(THEME_KEY, isThemeChoice, "system")).toBe("dark");
   });
 
   it("grows the reveal far enough to cover the window from any corner", () => {
@@ -61,21 +57,21 @@ describe("appearance rules", () => {
     expect(revealRadius({ x: 150, y: 200 }, 300, 400)).toBe(250);
   });
 
-  it("puts the theme and palette on the page", () => {
-    applyToDocument("dark", "orchid");
+  it("puts the theme on the page and drops any old palette", () => {
+    document.documentElement.dataset.palette = "orchid";
+    applyToDocument("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(document.documentElement.dataset.palette).toBe("orchid");
+    expect(document.documentElement.dataset.palette).toBeUndefined();
   });
 });
 
 function Probe() {
-  const { palette, resolved, setPalette, setChoice } = useTheme();
+  const { choice, resolved, setChoice } = useTheme();
   return (
     <div>
       <p>
-        {resolved} {palette}
+        {choice} {resolved}
       </p>
-      <button onClick={() => setPalette("lagoon")}>lagoon</button>
       <button onClick={() => setChoice("dark", { x: 10, y: 10 })}>dark</button>
     </div>
   );
@@ -84,26 +80,22 @@ function Probe() {
 describe("the theme provider", () => {
   it("starts from what this browser saved", () => {
     localStorage.setItem(THEME_KEY, "dark");
-    localStorage.setItem(PALETTE_KEY, "fern");
     render(
       <ThemeProvider>
         <Probe />
       </ThemeProvider>,
     );
-    expect(screen.getByText("dark fern")).toBeInTheDocument();
-    expect(document.documentElement.dataset.palette).toBe("fern");
+    expect(screen.getByText("dark dark")).toBeInTheDocument();
+    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 
-  it("changes palette and theme at once and remembers them", () => {
+  it("changes the theme and remembers it", () => {
     render(
       <ThemeProvider>
         <Probe />
       </ThemeProvider>,
     );
-    act(() => screen.getByText("lagoon").click());
-    expect(screen.getByText("light lagoon")).toBeInTheDocument();
-    expect(document.documentElement.dataset.palette).toBe("lagoon");
-    expect(localStorage.getItem(PALETTE_KEY)).toBe("lagoon");
+    expect(screen.getByText("system light")).toBeInTheDocument();
 
     // No view transitions here: the colours ease across, then the class goes.
     vi.useFakeTimers();

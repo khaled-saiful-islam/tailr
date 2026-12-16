@@ -7,19 +7,18 @@ type Variant = "primary" | "secondary" | "ghost" | "tape" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-primary text-primary-ink hover:bg-primary-hover shadow-[inset_0_-1px_0_rgb(0_0_0/0.18)] hover:shadow-[inset_0_-1px_0_rgb(0_0_0/0.18),0_10px_22px_-12px_var(--primary)]",
+  primary: "bg-primary text-primary-ink hover:bg-primary-hover",
   secondary:
-    "bg-surface text-ink border border-line-strong hover:border-ink-3 hover:bg-surface-2",
+    "bg-transparent text-primary border-[1.5px] border-primary hover:bg-primary hover:text-primary-ink dark:text-ink dark:border-line-strong dark:hover:border-primary",
   ghost: "text-ink-2 hover:text-ink hover:bg-surface-2",
-  tape: "bg-tape text-tape-ink hover:bg-tape-deep shadow-[inset_0_-2px_0_rgb(0_0_0/0.14)] hover:shadow-[inset_0_-2px_0_rgb(0_0_0/0.14),0_10px_24px_-12px_var(--tape)]",
+  tape: "bg-tape text-tape-ink hover:bg-tape-deep",
   danger: "bg-pin text-white hover:brightness-110",
 };
 
 const sizes: Record<Size, string> = {
   sm: "h-8 px-3 text-[0.8125rem] gap-1.5",
   md: "h-10 px-4 text-[0.9375rem] gap-2",
-  lg: "h-12 px-5 text-base gap-2.5",
+  lg: "h-12 px-6 text-base gap-2.5",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -51,7 +50,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <Component
         ref={ref}
         className={cn(
-          "relative inline-flex select-none items-center justify-center rounded-control font-semibold",
+          "relative inline-flex select-none items-center justify-center rounded-control font-bold",
           "transition-[background-color,border-color,color,transform,filter,box-shadow] duration-200 ease-tailor",
           "active:scale-[0.97] disabled:pointer-events-none disabled:opacity-55",
           variants[variant],

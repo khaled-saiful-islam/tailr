@@ -1,99 +1,87 @@
-import { ArrowRight } from "lucide-react";
-import { motion } from "motion/react";
 import { Link } from "react-router";
+import { FitTape } from "@/components/ui/FitTape";
 import { fitLabel, fitLevel } from "@/components/ui/fit";
 import type { Match } from "@/features/brief/api";
-import { cn } from "@/lib/cn";
-import { whyLine } from "./status";
 
-const DOT = {
-  strong: "bg-fit-strong",
-  good: "bg-fit-good",
-  stretch: "bg-fit-stretch",
-  low: "bg-fit-low",
-} as const;
-
-/** "86% match": ink text for contrast, a coloured dot for how good it is. */
+/** "86% match" as a compact figure, for places too small for the tape. */
 export function MatchBadge({ score }: { score: number }) {
   const level = fitLevel(score);
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[0.8125rem] font-semibold text-ink">
-      <span aria-hidden className={cn("size-2 rounded-full", DOT[level])} />
-      <span className="type-figure text-[0.9375rem]">{score}%</span> match
+    <span className="inline-flex shrink-0 items-baseline gap-1 text-[0.8125rem] font-semibold text-ink-2">
+      <span className="type-figure text-[1.0625rem] text-ink">{score}%</span>{" "}
+      match
       <span className="sr-only">, {fitLabel[level].toLowerCase()}</span>
     </span>
   );
 }
 
-/** The three best jobs from the latest search, each a link to its page. */
+function place(match: Match): string {
+  const { company, location } = match.job;
+  return [company, location].filter(Boolean).join(" · ");
+}
+
+/** The best jobs from the latest search, each measured by the tape and linked to its page. */
 export function BestMatches({
   matches,
   total,
-  note = "From the latest search",
+  shown = 4,
+  className,
 }: {
   matches: Match[];
   total: number;
-  note?: string;
+  shown?: number;
+  className?: string;
 }) {
-  const top = matches.slice(0, 3);
+  const top = matches.slice(0, shown);
   return (
-    <section
-      aria-labelledby="best-heading"
-      className="rounded-sheet border border-line bg-surface shadow-sheet"
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 pt-5 sm:px-6">
-        <h2 id="best-heading" className="type-heading">
-          Best matches
-        </h2>
-        <p className="text-[0.875rem] text-ink-3">{note}</p>
-      </div>
-      <ul className="mt-3">
-        {top.map((match, index) => {
-          const why = whyLine(match);
-          return (
-            <motion.li
-              key={match.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                delay: 0.1 + index * 0.06,
-                duration: 0.35,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="border-t border-line first:border-t-0"
-            >
-              <Link
-                to={`/jobs/${match.id}`}
-                className="group flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 py-4 transition-colors hover:bg-surface-2/60 focus-visible:bg-surface-2/60 focus-visible:outline-none sm:px-6"
-              >
-                <span className="min-w-[min(100%,16rem)] flex-1">
-                  <span className="block font-semibold leading-snug group-hover:underline">
-                    {match.job.title}
-                  </span>
-                  <span className="block text-[0.9375rem] text-ink-2">
-                    {match.job.company}
-                  </span>
-                  {why && (
-                    <span className="mt-1.5 block text-[0.9375rem] leading-relaxed text-ink-2">
-                      {why}
-                    </span>
-                  )}
-                </span>
-                <MatchBadge score={match.score} />
-              </Link>
-            </motion.li>
-          );
-        })}
-      </ul>
-      <div className="border-t border-line px-5 py-3.5 sm:px-6">
+    <section aria-labelledby="best-heading" className={className}>
+      <h2
+        id="best-heading"
+        className="type-heading flex items-baseline gap-2.5 border-b-2 border-ink pb-3"
+      >
+        Best matches
         <Link
           to="/jobs"
-          className="inline-flex items-center gap-1.5 font-semibold text-chalk hover:underline"
+          className="ml-auto text-[0.9375rem] font-semibold text-chalk hover:underline"
         >
-          {total > top.length ? `See all ${total} jobs` : "Open your Jobs page"}
-          <ArrowRight className="size-4" aria-hidden />
+          {total > top.length ? `All ${total} jobs` : "Your Jobs page"}
         </Link>
-      </div>
+      </h2>
+      <ul>
+        {top.map((match) => (
+          <li key={match.id} className="border-b border-line">
+            <Link
+              to={`/jobs/${match.id}`}
+              className="group block py-4 transition-colors hover:bg-surface-2/60 sm:px-2"
+            >
+              <span className="flex items-baseline gap-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold leading-snug group-hover:underline">
+                    {match.job.title}
+                    {match.status === "new" && (
+                      <span className="type-tab ml-2 align-[0.1em] text-[var(--hue-jobs-text)]">
+                        New
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-0.5 block text-[0.875rem] text-ink-2">
+                    {place(match)}
+                  </span>
+                </span>
+                <span aria-hidden className="type-figure text-2xl leading-none">
+                  {match.score}%
+                </span>
+              </span>
+              <FitTape
+                score={match.score}
+                size="row"
+                animated={false}
+                className="mt-2.5"
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

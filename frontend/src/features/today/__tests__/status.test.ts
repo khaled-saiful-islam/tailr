@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Brief, Match } from "@/features/brief/api";
-import { searchLine, statusLine, whenLabel, whyLine } from "../status";
+import { headline, ledeLine, searchLine, whenLabel, whyLine } from "../status";
 
 // Midday in Kuala Lumpur is the same calendar day in UTC, so this runs anywhere.
 const NOW = new Date("2026-10-05T12:00:00+08:00");
@@ -41,32 +41,56 @@ function brief(matches: Match[], stats: Record<string, unknown> = {}): Brief {
 }
 
 describe("Home status", () => {
-  it("says how many new jobs and how many match well", () => {
+  it("states the count as the headline", () => {
     const b = brief([match(90), match(80), match(40)], { good: 2 });
-    expect(statusLine(b, null, NOW)).toBe(
-      "Tailr found 3 new jobs today. 2 are good matches.",
+    expect(headline(b, NOW)).toBe("3 new jobs today.");
+    expect(headline(brief([match(90)]), NOW)).toBe("1 new job today.");
+    expect(
+      headline(
+        { ...brief([match(90)]), finished_at: "2026-10-04T10:00:00+08:00" },
+        NOW,
+      ),
+    ).toBe("1 new job yesterday.");
+  });
+
+  it("has a headline for no search yet, a running one, a failed one and an empty one", () => {
+    expect(headline(null, NOW)).toBe("Let's find your first jobs.");
+    expect(headline({ ...brief([]), status: "building" }, NOW)).toBe(
+      "Searching for new jobs.",
+    );
+    expect(headline({ ...brief([]), status: "failed" }, NOW)).toBe(
+      "The search didn't finish.",
+    );
+    expect(headline(brief([]), NOW)).toBe("No new jobs today.");
+  });
+
+  it("says how many match well, and when Tailr looks next, under the headline", () => {
+    const b = brief([match(90), match(80), match(40)], { good: 2 });
+    expect(ledeLine(b, "Thursday 7:30 am")).toBe(
+      "2 are good matches. Next search Thursday 7:30 am.",
+    );
+    expect(ledeLine(brief([match(90), match(75)], { good: 2 }), null)).toBe(
+      "Both are good matches.",
+    );
+    expect(ledeLine(brief([match(90), match(80), match(75)]), null)).toBe(
+      "All 3 are good matches.",
     );
   });
 
   it("is honest when nothing matches well", () => {
     const b = brief([match(40)], { good: 0 });
-    expect(statusLine(b, null, NOW)).toContain("none is a strong match yet");
-  });
-
-  it("handles no search yet, a running one and an empty one", () => {
-    expect(statusLine(null, null, NOW)).toContain("Find your first jobs now");
-    expect(
-      statusLine({ ...brief([]), status: "building" }, null, NOW),
-    ).toContain("in the background");
-    expect(statusLine(brief([]), "Monday 7:00 am", NOW)).toBe(
-      "No new jobs since the last search. Tailr looks again Monday 7:00 am.",
+    expect(ledeLine(b, null)).toBe(
+      "None is a strong match yet. Have a look, or widen your search settings.",
     );
   });
 
-  it("counts old searches that only kept good matches", () => {
-    const b = brief([match(90), match(75)], { below_bar: false });
-    expect(statusLine(b, null, NOW)).toBe(
-      "Tailr found 2 new jobs today. All of them are good matches.",
+  it("explains the other states in the line under the headline", () => {
+    expect(ledeLine(null, null)).toContain("Search now");
+    expect(ledeLine({ ...brief([]), status: "building" }, null)).toContain(
+      "keep using Tailr",
+    );
+    expect(ledeLine(brief([]), "Monday 7:00 am")).toBe(
+      "Nothing new matched since the last search. Next search Monday 7:00 am.",
     );
   });
 

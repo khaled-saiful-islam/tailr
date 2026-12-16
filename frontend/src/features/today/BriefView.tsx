@@ -1,119 +1,96 @@
-import {
-  CircleAlert,
-  RefreshCw,
-  Search,
-  SlidersHorizontal,
-} from "lucide-react";
-import { motion } from "motion/react";
+import { CircleAlert, Search } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
-import { useMe } from "@/features/auth/api";
 import { useToday, type Brief } from "@/features/brief/api";
 import { useFindNow } from "@/features/brief/useFindNow";
-import { MarketPulse } from "@/features/momentum/components/MarketPulse";
-import { MomentumStrip } from "@/features/momentum/components/MomentumStrip";
-import { greeting, longDate } from "@/lib/format";
+import { useBoard } from "@/features/tracker/api";
+import { NeedsYou } from "@/features/tracker/components/NeedsYou";
+import { longDate } from "@/lib/format";
 import { BestMatches } from "./BestMatches";
-import { nextUpdateLabel, searchLine, statusLine } from "./status";
+import { headline, ledeLine, nextUpdateLabel, searchLine } from "./status";
+import { WeekLine } from "./WeekLine";
 import { WhileSearching } from "./WhileSearching";
 
-/** Home once you're set up: what the latest job search found, and what to do next. */
+/**
+ * Home once you're set up: one fact as the headline, one thing to press, then two lists
+ * on the grid: what needs you now, and the best new matches.
+ */
 export function BriefView() {
-  const { data: user } = useMe();
   const today = useToday();
+  const board = useBoard();
   const { find: findNow, starting } = useFindNow();
-  const firstName = user?.name.split(" ")[0] ?? "";
   const brief = today.data?.brief;
   const building = brief?.status === "building";
   const next = nextUpdateLabel(today.data?.next_brief_at);
   const hasPreferences = today.data?.radar_ready ?? true;
 
   return (
-    <div className="mx-auto w-full max-w-[64rem] px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
-      <motion.header
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <p className="text-[0.9375rem] text-ink-2">{longDate(new Date())}</p>
-        <h1 className="type-display mt-2">
-          {greeting(new Date())}
-          {firstName ? `, ${firstName}.` : "."}
-        </h1>
-        <p
-          className="mt-4 max-w-[40rem] text-[1.125rem] leading-relaxed text-ink-2"
-          aria-live="polite"
-        >
+    <div className="mx-auto w-full max-w-[80rem] px-5 pb-16 pt-8 sm:px-8 lg:px-16 lg:pt-12">
+      <header className="max-w-[52rem]">
+        <h1 className="type-display" aria-live="polite">
           {today.isPending
-            ? " "
+            ? " "
             : hasPreferences
-              ? statusLine(brief, next)
-              : "Tell Tailr what job you want, and it starts finding jobs for you."}
+              ? headline(brief)
+              : "Tell Tailr what job you want."}
+        </h1>
+        <p className="mt-4 text-[1.1875rem] leading-relaxed text-ink-2">
+          <span className="text-ink">{longDate(new Date())}.</span>{" "}
+          {today.isPending
+            ? ""
+            : hasPreferences
+              ? ledeLine(brief, next)
+              : "Set your search once and Tailr finds matching jobs every morning."}
         </p>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
           {hasPreferences ? (
             <>
               <Button asChild size="lg">
-                <Link to="/jobs">See all jobs</Link>
+                <Link to="/jobs">See your jobs</Link>
               </Button>
-              <Button
-                variant="secondary"
-                size="lg"
-                icon={
-                  <RefreshCw
-                    className={building ? "size-4 animate-spin" : "size-4"}
-                  />
-                }
+              <button
+                type="button"
                 onClick={findNow}
                 disabled={building || starting}
+                className="inline-flex items-center gap-2 font-semibold text-primary underline decoration-[1.5px] underline-offset-4 disabled:text-ink-3 disabled:no-underline dark:text-ink"
               >
-                {building ? "Searching" : "Find new jobs now"}
-              </Button>
+                {(building || starting) && <Spinner className="size-4" />}
+                {building ? "Searching now" : "Search now"}
+              </button>
             </>
           ) : (
-            <Button
-              asChild
-              size="lg"
-              icon={<SlidersHorizontal className="size-4" />}
-            >
-              <Link to="/preferences">Set your job preferences</Link>
+            <Button asChild size="lg">
+              <Link to="/preferences">Set up your search</Link>
             </Button>
           )}
         </div>
-        {hasPreferences && next && (
-          <p className="mt-3 text-[0.875rem] text-ink-3">
-            Next daily update: {next}. Change it in{" "}
-            <Link to="/preferences" className="underline hover:text-ink">
-              Job preferences
-            </Link>
-            .
-          </p>
-        )}
-      </motion.header>
+      </header>
 
-      <div className="mt-10 flex flex-col gap-8">
-        {today.isPending ? (
-          <div className="grid min-h-[24vh] place-items-center">
-            <Spinner className="size-7 text-ink-3" />
-          </div>
-        ) : building && brief ? (
-          <WhileSearching brief={brief} />
-        ) : brief?.status === "failed" ? (
-          <Failed brief={brief} onRetry={findNow} retrying={starting} />
-        ) : brief && brief.matches.length > 0 ? (
-          <Latest brief={brief} />
-        ) : hasPreferences ? (
-          <NothingYet
-            hasSearched={Boolean(brief)}
-            onFind={findNow}
-            finding={starting}
-          />
-        ) : null}
-
-        {/* After the latest search is loaded, so opening Home already counts as a day checked. */}
-        {today.data && <MomentumStrip />}
-        {today.data && <MarketPulse />}
+      <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <NeedsYou items={board.data?.items ?? []} />
+          {today.data && <WeekLine className="mt-6" />}
+        </div>
+        <div className="lg:col-span-5 lg:border-l lg:border-line lg:pl-12">
+          {today.isPending ? (
+            <div className="grid min-h-[12rem] place-items-center">
+              <Spinner className="size-7 text-ink-3" />
+            </div>
+          ) : building && brief ? (
+            <WhileSearching brief={brief} />
+          ) : brief?.status === "failed" ? (
+            <Failed brief={brief} onRetry={findNow} retrying={starting} />
+          ) : brief && brief.matches.length > 0 ? (
+            <Latest brief={brief} />
+          ) : hasPreferences ? (
+            <NothingYet
+              hasSearched={Boolean(brief)}
+              onFind={findNow}
+              finding={starting}
+            />
+          ) : null}
+        </div>
       </div>
     </div>
   );
@@ -139,15 +116,12 @@ function Failed({
   retrying: boolean;
 }) {
   return (
-    <div
-      role="alert"
-      className="flex flex-wrap items-center justify-between gap-4 rounded-panel border border-pin/30 bg-pin-soft p-5"
-    >
-      <p className="flex min-w-[min(100%,18rem)] flex-1 gap-2.5">
+    <div role="alert" className="border-t-2 border-pin pt-4">
+      <p className="flex gap-2.5">
         <CircleAlert className="mt-0.5 size-5 shrink-0 text-pin" aria-hidden />
         {brief.error ?? "The job search didn't finish."}
       </p>
-      <Button onClick={onRetry} loading={retrying}>
+      <Button onClick={onRetry} loading={retrying} className="mt-4">
         Try again
       </Button>
     </div>
@@ -164,31 +138,35 @@ function NothingYet({
   finding: boolean;
 }) {
   return (
-    <section className="flex flex-wrap items-center justify-between gap-6 rounded-sheet border border-line bg-surface p-6 sm:p-8">
-      <div className="flex min-w-[min(100%,20rem)] flex-1 gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-tape text-tape-ink">
-          <Search className="size-6" aria-hidden />
-        </span>
-        <div>
-          <h2 className="type-heading">
-            {hasSearched ? "No new jobs this time" : "Find your first jobs"}
-          </h2>
-          <p className="mt-1 max-w-[34rem] text-ink-2">
-            {hasSearched
-              ? "Nothing new matched your preferences since the last search. Try widening them: another role, another place, or jobs up to a week old."
-              : "Tailr searches LinkedIn and JobStreet, reads each job and shows how well it matches you. It runs in the background, so you can keep using Tailr."}
-          </p>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-3">
-        {hasSearched && (
-          <Button asChild variant="secondary">
-            <Link to="/preferences">Change preferences</Link>
-          </Button>
-        )}
-        <Button variant="tape" size="lg" onClick={onFind} loading={finding}>
+    <section aria-labelledby="nothing-heading">
+      <h2
+        id="nothing-heading"
+        className="type-heading border-b-2 border-ink pb-3"
+      >
+        {hasSearched ? "No new jobs this time" : "Find your first jobs"}
+      </h2>
+      <p className="mt-4 text-ink-2">
+        {hasSearched
+          ? "Nothing new matched since the last search. Try another role, another place, or jobs up to a week old."
+          : "Tailr checks LinkedIn and JobStreet and shows how well each job matches you. It runs in the background."}
+      </p>
+      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Button
+          variant="tape"
+          onClick={onFind}
+          loading={finding}
+          icon={<Search className="size-4" />}
+        >
           {hasSearched ? "Search again" : "Find jobs now"}
         </Button>
+        {hasSearched && (
+          <Link
+            to="/preferences"
+            className="font-semibold text-chalk underline-offset-4 hover:underline"
+          >
+            Change search settings
+          </Link>
+        )}
       </div>
     </section>
   );

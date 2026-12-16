@@ -32,3 +32,13 @@ export function dayLabel(iso: string): string {
     month: "short",
   }).format(new Date(iso));
 }
+
+/** "SENT 9 DEC": the date stamp on a sent application. */
+export function sentStamp(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const date = new Intl.DateTimeFormat("en-MY", {
+    day: "numeric",
+    month: "short",
+  }).format(new Date(iso));
+  return `Sent ${date}`;
+}

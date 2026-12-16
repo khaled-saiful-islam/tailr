@@ -18,7 +18,8 @@ const levelText: Record<FitLevel, string> = {
 
 interface FitTapeProps {
   score: number;
-  size?: "sm" | "md" | "lg";
+  /** "row" is a bare full-width tape with no figure, for lists that print the % themselves. */
+  size?: "sm" | "md" | "lg" | "row";
   /** Animate the tape measuring out to the score when it mounts or changes. */
   animated?: boolean;
   showLabel?: boolean;
@@ -33,6 +34,7 @@ const geometry = {
   sm: { width: 96, height: 18, figure: "text-[0.9375rem]" },
   md: { width: 168, height: 22, figure: "text-xl" },
   lg: { width: 280, height: 30, figure: "text-[2.75rem]" },
+  row: { width: 400, height: 12, figure: "" },
 } as const;
 
 /**
@@ -80,6 +82,7 @@ export function FitTape({
       className={cn(
         "inline-flex items-center gap-3",
         size === "lg" && "flex w-full flex-col items-start gap-2",
+        size === "row" && "flex w-full",
         className,
       )}
       role="img"
@@ -101,10 +104,10 @@ export function FitTape({
       )}
       <svg
         // The large tape fills its container (up to its natural width); small ones keep a fixed size.
-        width={size === "lg" ? "100%" : width}
+        width={size === "lg" || size === "row" ? "100%" : width}
         height={size === "lg" ? undefined : height + 8}
         viewBox={`0 -4 ${width} ${height + 8}`}
-        preserveAspectRatio="xMinYMid meet"
+        preserveAspectRatio={size === "row" ? "none" : "xMinYMid meet"}
         className={cn(
           "shrink-0 overflow-visible",
           size === "lg" && "h-auto max-w-[280px]",
@@ -146,11 +149,14 @@ export function FitTape({
             y2={height + 4}
             stroke="var(--ink)"
             strokeWidth="2"
+            vectorEffect="non-scaling-stroke"
           />
-          <circle cx="0" cy={-4} r="3" className="fill-ink" />
+          {size !== "row" && (
+            <circle cx="0" cy={-4} r="3" className="fill-ink" />
+          )}
         </motion.g>
       </svg>
-      {size !== "lg" && (
+      {size !== "lg" && size !== "row" && (
         <span className="flex items-baseline gap-2">
           <motion.span
             className={cn("type-figure leading-none text-ink", figure)}
@@ -205,6 +211,7 @@ function Ticks({
             y2={h}
             strokeOpacity={opacity}
             strokeWidth={major ? 1.1 : 0.8}
+            vectorEffect="non-scaling-stroke"
           />
         );
       })}
