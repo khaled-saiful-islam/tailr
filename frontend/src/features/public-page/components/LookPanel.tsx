@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import { Segmented } from "@/components/ui/choice";
-import { Panel } from "@/components/ui/controls";
+import { Section } from "@/features/profile/components/Section";
 import { cn } from "@/lib/cn";
 import type { PageDraft } from "../draft";
 
@@ -51,7 +51,7 @@ interface Props {
 /** Template and colours. Each card is drawn in its template's own type and palette. */
 export function LookPanel({ draft, update, projectImages }: Props) {
   return (
-    <Panel
+    <Section
       title="Design"
       description="Pick a design. Your words stay the same; switch any time."
     >
@@ -70,9 +70,9 @@ export function LookPanel({ draft, update, projectImages }: Props) {
               aria-checked={on}
               onClick={() => update((d) => ({ ...d, template: template.key }))}
               className={cn(
-                "group relative overflow-hidden rounded-panel border text-left transition-[border-color,box-shadow]",
+                "group relative overflow-hidden rounded-[4px] border text-left transition-[border-color,box-shadow]",
                 on
-                  ? "border-ink shadow-[0_0_0_2px_var(--ink)]"
+                  ? "border-ink ring-1 ring-ink"
                   : "border-line-strong hover:border-ink-3",
               )}
             >
@@ -130,6 +130,6 @@ export function LookPanel({ draft, update, projectImages }: Props) {
           Visitors can still switch between light and dark.
         </p>
       </div>
-    </Panel>
+    </Section>
   );
 }

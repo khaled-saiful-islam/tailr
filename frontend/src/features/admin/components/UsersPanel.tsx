@@ -39,7 +39,7 @@ export function Badges({ user }: { user: AdminUser }) {
         <span
           key={badge.label}
           className={cn(
-            "rounded-full px-2 py-0.5 text-[0.75rem] font-semibold",
+            "rounded-[3px] px-1.5 py-0.5 text-[0.75rem] font-semibold",
             badge.className,
           )}
         >
@@ -93,7 +93,7 @@ function Row({
         type="button"
         onClick={() => onOpen(user.id)}
         className={cn(
-          "grid w-full gap-3 border-b border-line px-4 py-4 text-left transition-colors last:border-b-0 hover:bg-surface-2/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chalk lg:items-center lg:gap-5 lg:px-5",
+          "grid w-full gap-3 border-b border-line px-1 py-4 text-left transition-colors hover:bg-surface-2/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chalk lg:items-center lg:gap-5",
           COLUMNS,
         )}
       >
@@ -207,7 +207,7 @@ export function UsersPanel({
                   setPage(0);
                 }}
                 className={cn(
-                  "h-9 rounded-full border px-4 text-[0.875rem] font-medium transition-colors",
+                  "h-9 rounded-control border px-4 text-[0.875rem] font-semibold transition-colors",
                   on
                     ? "border-primary bg-primary text-primary-ink"
                     : "border-line-strong text-ink-2 hover:text-ink",
@@ -220,11 +220,11 @@ export function UsersPanel({
         </div>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-panel border border-line bg-surface">
+      <div className="mt-5 border-t border-line">
         <div
           aria-hidden
           className={cn(
-            "hidden gap-5 border-b border-line bg-surface-2/60 px-5 py-2.5 text-[0.8125rem] font-medium text-ink-3 lg:grid",
+            "hidden gap-5 border-b border-line px-1 py-2.5 text-[0.8125rem] font-medium text-ink-3 lg:grid",
             COLUMNS,
           )}
         >

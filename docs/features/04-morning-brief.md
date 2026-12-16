@@ -11,62 +11,76 @@ background and never blocks a page.
 
 ## What users see
 
-### Home (`/`, once the job preferences are set)
+### Home (`/`, once you're set up)
 
-- Greeting and one status line about the latest search: "Tailr found 13 jobs today. 4 are
-  good matches." (or that it's searching, didn't finish, or found nothing new).
-- **See all jobs** and **Find new jobs now** ("Searching in the background…" toast), and when
-  the next daily update runs, with a link to change it.
-- **Best matches**: the top three jobs from the latest search (match badge, title, company,
-  and why it suits you: Tailr's take or the skills you share), and **See all N jobs**.
-- While a search runs: a slim banner ("Searching LinkedIn and JobStreet for new jobs. This
-  takes a minute or two; you can keep using Tailr. We'll tell you when they're ready."), the
-  current step ("Step 2 of 4: Reading each job ad") and a progress bar; the best matches from
-  earlier searches stay visible and clickable underneath.
+- One fact as the headline: "13 new jobs today." (or "Searching for new jobs.", "The search
+  didn't finish.", "No new jobs today."). Under it, the date and one line on how good they
+  are and when Tailr searches next: "4 are good matches. Next search Monday 7:00 am."
+- One button, **See your jobs**, with **Search now** beside it ("Searching in the
+  background…" toast). Without search settings: "Tell Tailr what job you want." and
+  **Set up your search**.
+- **Needs you now** with a one-line **This week** under it (see
+  [Applications and this week](08-tracker-momentum.md)), and beside them **Best
+  matches**: the top four jobs from the latest search (title, a **New** mark, company,
+  place and pay, the % and the tape), with **All N jobs** and a line "Latest search: 59 jobs
+  looked at, 16 new, 13 added to your Jobs page."
+- While a search runs: a slim banner ("Searching LinkedIn and JobStreet for new jobs. It
+  takes a minute or two, and you can keep using Tailr meanwhile."), the current step ("Step
+  2 of 4: Reading each job ad") and a progress bar; the best matches from earlier searches
+  stay visible and clickable underneath.
 - Search didn't finish: the reason and **Try again**. Nothing new: "No new jobs this time",
-  with **Change preferences** and **Search again**. Before the first search: **Find jobs now**.
-- **This week** (weekly goal and streak) and **What employers want** (Market Pulse), see
-  [My applications and this week](08-tracker-momentum.md).
-- Before the CV and preferences exist, Home shows **Get started** instead (see
+  with **Search again** and **Change search settings**. Before the first search: "Find your
+  first jobs" and **Find jobs now**.
+- Before the CV and search settings exist, Home shows **Get started** instead (see
   [accounts](01-accounts.md)).
 
 ### Jobs (`/jobs`)
 
-- **Find new jobs now** and **Add a job by link** (a link or pasted ad; added in the
-  background, see [preparing an application](05-apply-kit.md#add-any-job)).
-- Tabs with counts: **All**, **New**, **Saved**, **Hidden**.
-- **Good matches** (at or above your minimum match, best first), then **Other jobs** (or
-  **Closest jobs** when none is good), folded behind **Show N other jobs** when there are many.
-- Each row: the match tape and %, title, company, place, mode, pay, where and when it was
-  posted, when Tailr found it ("Found 3 days ago"; "Added …" for jobs you added yourself),
-  the one-line reason, and quick **Save** / **Hide**. New jobs have a dot. Rows stagger in.
+- **Find new jobs now**, **Add a job by link** (a link or pasted ad; added in the
+  background, see [preparing an application](05-apply-kit.md#add-any-job)) and **Search
+  settings**.
+- Index tabs with counts: **New**, **Saved**, **All** (opens on All). Hidden jobs are under
+  the list, behind **Show hidden (N)**, with **Back to all jobs**.
+- Jobs at or above your minimum match first, best first; then the rest under **Below your
+  60% minimum** (or **Closest to your 60% minimum** when none is good) with **Change the
+  minimum**, folded behind **Show all N** when there are more than five.
+- Each row is two lines: the title (with a **New** mark for jobs you haven't opened) and
+  company · place · pay; the tape and % in a fixed-width column, so rows compare at a
+  glance (under the title on phones); and quick **Save job** / **Not interested** icons.
+  Hiding a job shows "Job hidden" with **Undo**.
 - While a search runs, the same slim banner as Home sits above the list; the list stays usable.
+- **What employers ask for** (Market Pulse) sits below the list, folded behind **Show the
+  details** (see [Applications and this week](08-tracker-momentum.md)).
 
 **How long jobs stay** (`JOBS_KEPT_DAYS = 14`, `brief/service.py`): a job Tailr found stays on
-the Jobs page and Home for 14 days, then drops off on its own; the page says so near the
-top. Jobs you saved, added yourself (by link or text) or put on My applications stay until
-you remove them. Hidden jobs stay on the Hidden tab however old they are. Old jobs are only
-hidden, never deleted, so a link to one still opens it. Changing your preferences doesn't
+the Jobs page and Home for 14 days, then drops off on its own; the page says so under the
+list. Jobs you saved, added yourself (by link or text) or put in Applications stay until
+you remove them. Hidden jobs stay under **Show hidden** however old they are. Old jobs are only
+hidden, never deleted, so a link to one still opens it. Changing your search settings doesn't
 remove earlier jobs; the next search adds jobs that fit the new ones, and the old ones age
 out.
 
 ### Job detail (`/jobs/:id`)
 
-- Back to Jobs; the title, company, place, mode, pay, where and when it was posted, when it
-  was found; **Save job** / **Saved**, **Not interested**, **View on LinkedIn/JobStreet**.
+- Back to **Jobs**; the title, company, place, mode, pay, where and when it was posted, when
+  Tailr found it ("Found 3 days ago"; "Added …" for jobs you added yourself); **Save job** / **Saved**, **Not interested**, **View on LinkedIn/JobStreet**.
 - **In short**: the AI's two-sentence summary; minimum experience, education, languages,
-  whether an agency posted it; **What they ask for**: each must-have skill marked as in your
-  profile or not ("6 of 8 in your profile"); anything worth knowing (for example
-  commission-only pay).
-- **How well you match** panel: the tape (it measures out and counts up), what the score
-  means, **Tailr's take** (the AI's one-line read: a tinted note with a sparkle, so it's
-  clearly Tailr's opinion and not a link), then:
-  - **Prepare my application** with a language choice (English or Bahasa Malaysia), or
+  whether an agency posted it; anything worth knowing (**Worth knowing**, for example
+  commission-only pay). **What they ask for**: each must-have skill under **In your
+  profile** or **Not in your profile** ("6 of 8 in your profile").
+- The side column (beside the details on desktop, under the header on phones) is the tape
+  and one button:
+  - the tape at the score, with a line on what the score means;
+  - **Prepare my application** ("In English · Change" to write it in Bahasa Malaysia), or
     **Preparing your application** / **Open my application** once started;
-  - the job's place in My applications ("In My applications: Preparing. Open") or
-    **Add to My applications**, and **I've applied**;
-  - a bar per part of the score (filling and counting up), why you fit, and gaps with tips.
-- The full job ad. Opening a new job marks it seen. The side menu keeps **Jobs** lit here.
+  - the job's place in Applications (its stage tab and **See it in Applications**), or "Not
+    in your applications yet. **Add it**";
+  - **Why this match**, folded: **Tailr's take** (the AI's one-line read under a chalk
+    label, so it's clearly Tailr's opinion and not a link), a figure and plain bar per part
+    of the score, **Why you match**, and **What's missing** with tips.
+- The full job ad, folded behind **Read the full job ad**, with **Open it on
+  LinkedIn/JobStreet**.
+  Opening a new job marks it seen. The side menu keeps **Jobs** lit here.
 
 ### When a search finishes
 
@@ -76,7 +90,7 @@ search also shows in **Working on it** while it runs (see [background work](10-b
 
 ### Email
 
-When **Email me the update** is on in job preferences: subject "13 new jobs for you this
+When **Email me the update** is on in search settings: subject "13 new jobs for you this
 morning", the best matches (or the closest, if none is strong yet) with their % match and
 Tailr's take, and a link to the Jobs page. Development email goes to
 Mailpit (http://localhost:8405).

@@ -1,7 +1,8 @@
 import { Star, Trash2 } from "lucide-react";
-import { IconButton, Panel, Switch } from "@/components/ui/controls";
+import { IconButton, Switch } from "@/components/ui/controls";
+import { Section } from "@/features/profile/components/Section";
 import { cn } from "@/lib/cn";
-import type { PageProject, Section } from "@/public/types";
+import type { PageProject, Section as PageSection } from "@/public/types";
 import {
   imageUrl,
   type CaseStudy,
@@ -71,18 +72,18 @@ export function ProjectsPanel({
 
   if (!projects.length) {
     return (
-      <Panel
+      <Section
         title="Projects"
         description="Add projects to your profile to show them here with pictures."
       >
         <p className="text-[0.9375rem] text-ink-2">
           No projects in your profile yet.
         </p>
-      </Panel>
+      </Section>
     );
   }
   return (
-    <Panel
+    <Section
       title="Projects"
       description="Each project gets its own page. Add a cover picture, choose one to lead, and tell the story as a case study."
       actions={
@@ -191,11 +192,11 @@ export function ProjectsPanel({
           );
         })}
       </ul>
-    </Panel>
+    </Section>
   );
 }
 
-const SECTIONS: { key: Section; label: string }[] = [
+const SECTIONS: { key: PageSection; label: string }[] = [
   { key: "about", label: "About" },
   { key: "expertise", label: "What you do" },
   { key: "achievements", label: "Achievements" },
@@ -219,7 +220,7 @@ export function SectionsPanel({
 }) {
   const hidden = draft.settings.hidden_sections ?? [];
   return (
-    <Panel
+    <Section
       title="Sections"
       description="Hide anything you'd rather not show. Empty sections hide themselves."
     >
@@ -244,6 +245,6 @@ export function SectionsPanel({
           />
         ))}
       </div>
-    </Panel>
+    </Section>
   );
 }

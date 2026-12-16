@@ -68,57 +68,61 @@
     0 1px 2px rgb(var(--shade) / 0.08),
     0 16px 40px -12px rgb(var(--shade) / 0.32);
   --shadow-lift: 0 10px 24px -14px rgb(var(--shade) / 0.35);
-  --grid-dot: rgb(var(--shade) / 0.08);
   color-scheme: light;
 }
 
+/*
+ * Dark is the folder after hours, not a black screen: a dimmed slate page, the rail
+ * still recognisably pressboard blue, and surfaces a step lighter than the page so
+ * rows and fields read without glows. Primary actions are a light pressboard blue
+ * (matching navy in light mode); yellow stays the tape and Home's hue.
+ */
 [data-theme="dark"] {
-  --canvas: #11161f;
-  --rail: #1a2a45;
-  --rail-2: #233658;
-  --rail-ink: #e8eef7;
-  --rail-ink-2: #a9b6cb;
-  --surface: #171d28;
-  --surface-2: #1f2632;
-  --surface-3: #2a3240;
-  --ink: #eef1f6;
-  --ink-2: #bcc3cf;
-  --ink-3: #959eae;
-  --line: rgb(200 212 232 / 0.12);
-  --line-strong: rgb(200 212 232 / 0.24);
-  --primary: #f2c230;
-  --primary-hover: #f6d15a;
-  --primary-ink: #1d1700;
+  --canvas: #212935;
+  --rail: #2a4269;
+  --rail-2: #34507d;
+  --rail-ink: #eef2f8;
+  --rail-ink-2: #c2cde0;
+  --surface: #28313f;
+  --surface-2: #2f3947;
+  --surface-3: #3a4555;
+  --ink: #edf0f5;
+  --ink-2: #c7cdd8;
+  --ink-3: #a3acbb;
+  --line: rgb(214 224 240 / 0.14);
+  --line-strong: rgb(214 224 240 / 0.3);
+  --primary: #a7c0f0;
+  --primary-hover: #bdd0f5;
+  --primary-ink: #11213f;
   --tape: #f2c230;
   --tape-deep: #d9a90f;
   --tape-ink: #1d1700;
-  --tape-soft: #2d2714;
-  --chalk: #8fb0f0;
-  --chalk-soft: #1c2a47;
-  --pin: #ff8a80;
-  --pin-soft: #3a1d1f;
+  --tape-soft: #3b3522;
+  --chalk: #a7c0f0;
+  --chalk-soft: #2d3c5a;
+  --pin: #ff9b92;
+  --pin-soft: #4a2a2e;
   --hue-jobs: #4cc27e;
   --hue-jobs-ink: #08200f;
   --hue-apps: #a48af0;
   --hue-apps-ink: #170d33;
   --hue-profile: #f2925e;
   --hue-profile-ink: #2a1206;
-  --hue-saved: #9aa3b3;
+  --hue-saved: #a3acbb;
   --hue-saved-ink: #141a24;
-  --hue-jobs-text: #6fd59a;
-  --hue-apps-text: #b9a5f5;
-  --hue-profile-text: #f5a77c;
-  --hue-home-text: #f2c230;
-  --fit-strong: #6fd59a;
-  --fit-good: #8fb0f0;
-  --fit-stretch: #f2bd57;
-  --fit-low: #959eae;
-  --shade: 0 0 0;
-  --overlay: rgb(3 6 12 / 0.66);
+  --hue-jobs-text: #79d9a2;
+  --hue-apps-text: #c0aef7;
+  --hue-profile-text: #f7b088;
+  --hue-home-text: #f4cb4e;
+  --fit-strong: #79d9a2;
+  --fit-good: #a7c0f0;
+  --fit-stretch: #f4c463;
+  --fit-low: #a3acbb;
+  --shade: 6 10 18;
+  --overlay: rgb(10 14 22 / 0.6);
   --shadow-sheet:
-    0 0 0 1px rgb(200 212 232 / 0.1), 0 20px 48px -16px rgb(0 0 0 / 0.75);
-  --shadow-lift: 0 14px 32px -16px rgb(0 0 0 / 0.8);
-  --grid-dot: rgb(238 241 246 / 0.06);
+    0 0 0 1px rgb(214 224 240 / 0.12), 0 20px 48px -16px rgb(6 10 18 / 0.6);
+  --shadow-lift: 0 14px 32px -16px rgb(6 10 18 / 0.6);
   color-scheme: dark;
 }
 
@@ -156,6 +160,15 @@
   --color-hue-apps: var(--hue-apps);
   --color-hue-profile: var(--hue-profile);
   --color-hue-saved: var(--hue-saved);
+  --color-hue-home-ink: var(--hue-home-ink);
+  --color-hue-jobs-ink: var(--hue-jobs-ink);
+  --color-hue-apps-ink: var(--hue-apps-ink);
+  --color-hue-profile-ink: var(--hue-profile-ink);
+  --color-hue-saved-ink: var(--hue-saved-ink);
+  --color-hue-home-text: var(--hue-home-text);
+  --color-hue-jobs-text: var(--hue-jobs-text);
+  --color-hue-apps-text: var(--hue-apps-text);
+  --color-hue-profile-text: var(--hue-profile-text);
   --color-fit-strong: var(--fit-strong);
   --color-fit-good: var(--fit-good);
   --color-fit-stretch: var(--fit-stretch);
@@ -245,6 +258,9 @@
   background: var(--tab, var(--hue-saved));
   color: var(--tab-ink, var(--hue-saved-ink));
   white-space: nowrap;
+  transition:
+    background-color 180ms var(--ease-tailor),
+    color 180ms var(--ease-tailor);
 }
 [data-stage="saved"] {
   --tab: var(--hue-saved);
@@ -291,38 +307,21 @@
   opacity: 0.85;
   filter: url(#stamp-ink);
 }
+/* On the dark page the ink reads at full strength. */
+[data-theme="dark"] .date-stamp {
+  opacity: 1;
+}
 @keyframes tailr-stamp {
-  0% {
-    transform: rotate(-7deg) scale(1.35);
+  from {
+    transform: rotate(-7deg) scale(1.15);
     opacity: 0;
-  }
-  60% {
-    transform: rotate(-7deg) scale(0.96);
-    opacity: 0.95;
-  }
-  100% {
-    transform: rotate(-7deg) scale(1);
-    opacity: 0.85;
   }
 }
 @utility animate-stamp {
-  animation: tailr-stamp 260ms var(--ease-tailor) both;
+  animation: tailr-stamp 180ms var(--ease-tailor) both;
 }
 
 /* Pattern paper: a faint dot grid with a stronger dot every fourth, like drafting paper. */
-@utility pattern-paper {
-  background-color: var(--canvas);
-  background-image:
-    radial-gradient(
-      circle at 1.5px 1.5px,
-      var(--grid-dot) 1.5px,
-      transparent 2px
-    ),
-    radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 1.5px);
-  background-size:
-    96px 96px,
-    24px 24px;
-}
 
 /* Basting stitch: the dashed thread line used for selection and AI-in-progress. */
 @utility stitch {
@@ -332,26 +331,14 @@
 }
 
 /*
- * Tailor's chalk: text the AI wrote or changed. A soft chalk-tinted note with an
- * accent edge and a small sparkle, so it reads as "Tailr wrote this", never as a link.
+ * Tailor's chalk: text the AI wrote or changed, as a pencilled note: a faint chalk
+ * tint inside a dashed edge, so it reads as "Tailr suggests this", never as a link.
  */
 @utility chalk-mark {
-  position: relative;
   border-radius: var(--radius-control);
-  padding: 0.625rem 0.875rem 0.625rem 2.25rem;
-  background-color: color-mix(in oklab, var(--chalk) 9%, transparent);
-  box-shadow: inset 3px 0 0 color-mix(in oklab, var(--chalk) 70%, transparent);
-  &::before {
-    content: "";
-    position: absolute;
-    left: 0.875rem;
-    top: 0.85rem;
-    width: 0.875rem;
-    height: 0.875rem;
-    background-color: var(--chalk);
-    -webkit-mask: var(--sparkle) center / contain no-repeat;
-    mask: var(--sparkle) center / contain no-repeat;
-  }
+  padding: 0.625rem 0.875rem;
+  background-color: color-mix(in oklab, var(--chalk) 8%, transparent);
+  border: 1px dashed color-mix(in oklab, var(--chalk) 55%, transparent);
 }
 
 /* Rows that respond to the pointer: the page tone deepens under them. Nothing lifts. */
@@ -379,10 +366,6 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
-  }
-  :root {
-    /* Lucide's sparkles, used as a mask so it takes the palette colour. */
-    --sparkle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.94 2.5a.5.5 0 0 1 .97 0l1.32 4.4a3 3 0 0 0 2.02 2.02l4.4 1.32a.5.5 0 0 1 0 .97l-4.4 1.32a3 3 0 0 0-2.02 2.02l-1.32 4.4a.5.5 0 0 1-.97 0l-1.32-4.4a3 3 0 0 0-2.02-2.02l-4.4-1.32a.5.5 0 0 1 0-.97l4.4-1.32a3 3 0 0 0 2.02-2.02z'/%3E%3Cpath d='M19 2v4M21 4h-4' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
   }
   body {
     @apply bg-canvas text-ink antialiased;
@@ -473,34 +456,10 @@
   );
 }
 
-/* Radar: the beam turns about the scope's centre; contacts ping outwards. */
-@keyframes tailr-sweep {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes tailr-ping {
-  0% {
-    transform: scale(1);
-    opacity: 0.35;
-  }
-  70%,
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-
 /* Dialogs: the overlay fades, the sheet rises into place. */
 @keyframes tailr-fade {
   from {
     opacity: 0;
-  }
-}
-@keyframes tailr-rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.985);
   }
 }
 
@@ -509,22 +468,5 @@
   from {
     opacity: 0;
     transform: translateX(28px);
-  }
-}
-
-/* Apply kit: a running stitch while the application is being tailored. */
-@keyframes tailr-stitch {
-  to {
-    stroke-dashoffset: -24;
-  }
-}
-
-/* CV Studio: an indeterminate bar while the AI edits. */
-@keyframes cv-slide {
-  0% {
-    transform: translateX(-110%);
-  }
-  100% {
-    transform: translateX(330%);
   }
 }

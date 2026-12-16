@@ -24,14 +24,11 @@ export function Sources({ sources }: { sources: Overview["sources"] }) {
       </p>
     );
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid sm:grid-cols-2 sm:gap-x-8">
       {sources.map((source) => {
         const tone = TONE[sourceTone(source)];
         return (
-          <li
-            key={source.source}
-            className="rounded-control border border-line bg-surface p-4"
-          >
+          <li key={source.source} className="border-b border-line py-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-semibold">{sourceLabel(source.source)}</p>
               <p

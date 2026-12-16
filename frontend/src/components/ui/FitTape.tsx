@@ -44,7 +44,7 @@ const geometry = {
 export function FitTape({
   score,
   size = "md",
-  animated = true,
+  animated = false,
   showLabel = false,
   label,
   measure = "percent match",

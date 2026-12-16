@@ -44,7 +44,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
             [hintId, errorId].filter(Boolean).join(" ") || undefined
           }
           className={cn(
-            "h-11 w-full rounded-control border bg-surface px-3.5 text-[0.9375rem] text-ink",
+            "h-11 w-full rounded-control border-[1.5px] bg-surface px-3.5 text-[0.9375rem] text-ink",
             "placeholder:text-ink-3 transition-[border-color,box-shadow] duration-150",
             "focus:outline-none focus:border-chalk focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--chalk)_22%,transparent)]",
             error ? "border-pin" : "border-line-strong hover:border-ink-3",
@@ -63,7 +63,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
           {error}
         </p>
       ) : hint ? (
-        <p id={hintId} className="text-[0.8125rem] text-ink-3">
+        <p id={hintId} className="text-[0.8125rem] text-ink-2">
           {hint}
         </p>
       ) : null}
@@ -84,7 +84,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           <button
             type="button"
             onClick={() => setVisible((v) => !v)}
-            className="grid size-9 place-items-center rounded-[8px] text-ink-3 hover:bg-surface-2 hover:text-ink"
+            className="grid size-9 place-items-center rounded-[6px] text-ink-2 hover:bg-surface-2 hover:text-ink"
             aria-label={visible ? "Hide password" : "Show password"}
             aria-pressed={visible}
           >

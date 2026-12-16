@@ -43,17 +43,21 @@ async function api<T>(page: Page, path: string, body?: object): Promise<T> {
 
 async function shot(page: Page, path: string, name: string, before?: (page: Page) => Promise<void>) {
   await page.goto(path);
-  await page.waitForTimeout(2600); // entrances finish
+  await page.waitForTimeout(1500); // data settles; nothing animates in
   if (before) await before(page);
   await page.screenshot({ path: `${OUT}/${name}.jpg`, type: "jpeg", quality: 82 });
 }
 
-const palette = (page: Page, value: string) => api(page, "/api/v1/auth/me", { palette: value });
-
 test("README screenshots", async ({ browser }) => {
-  // Desktop, light, the Classic palette.
+  // The sign-in page, signed out.
+  const visitor = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
+  const front = await visitor.newPage();
+  await shot(front, "/sign-in", "sign-in");
+  await visitor.close();
+
+  // Desktop, light.
   const page = await signedIn(browser, { width: 1440, height: 900, scheme: "light" });
-  await api(page, "/api/v1/auth/me", { theme: "system", palette: "tape" });
+  await api(page, "/api/v1/auth/me", { theme: "system" });
   const kits = await api<{ id: string; job_title?: string }[]>(page, "/api/v1/kits");
   const kitId = kits.find((kit) => JSON.stringify(kit).includes("Teratai"))?.id ?? kits[0]!.id;
   const kit = await api<{ match_id: string }>(page, `/api/v1/kits/${kitId}`);
@@ -70,25 +74,17 @@ test("README screenshots", async ({ browser }) => {
   });
   await shot(page, "/applications", "applications");
   if (interviewing) await shot(page, `/applications/${interviewing}`, "application-page");
-  await shot(page, "/preferences", "preferences");
+  await shot(page, "/preferences", "search-settings");
   await shot(page, "/profile", "profile");
   await shot(page, "/profile/cv", "cv");
   await shot(page, "/profile/website", "website");
   await shot(page, "/p/demo", "portfolio");
-  await shot(page, "/", "appearance", async (p) => {
-    await p.getByRole("button", { name: /appearance/i }).first().click();
-    await p.waitForTimeout(800);
-  });
   await page.context().close();
 
-  // Desktop, dark: Classic, then two other palettes; back to Classic at the end.
+  // Desktop, dark.
   const dark = await signedIn(browser, { width: 1440, height: 900, scheme: "dark" });
-  await shot(dark, "/jobs", "dark-jobs");
-  await palette(dark, "orchid");
-  await shot(dark, "/applications", "dark-orchid-applications");
-  await palette(dark, "lagoon");
-  await shot(dark, "/", "dark-lagoon-home");
-  await palette(dark, "tape");
+  await shot(dark, "/", "dark-home");
+  await shot(dark, "/applications", "dark-applications");
   await dark.context().close();
 
   // A phone, dark.

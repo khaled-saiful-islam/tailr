@@ -38,7 +38,7 @@ export function NotInterested({ app }: { app: ApplicationDetail }) {
     );
   return (
     <span className="flex flex-wrap items-center gap-2" role="alert">
-      <span>Take it off My applications? It stays on your Jobs page.</span>
+      <span>Take it off Applications? It stays on your Jobs page.</span>
       <Button
         size="sm"
         variant="danger"
@@ -46,7 +46,7 @@ export function NotInterested({ app }: { app: ApplicationDetail }) {
         onClick={() =>
           remove.mutate(app.id, {
             onSuccess: () => {
-              toast("Taken off My applications.");
+              toast("Taken off Applications.");
               navigate("/applications");
             },
             onError: (error) => toast.error(error.message),
@@ -72,7 +72,7 @@ export function PrepareFirst({ app }: { app: ApplicationDetail }) {
       </div>
     );
   return (
-    <Button asChild variant="tape">
+    <Button asChild>
       <a href={app.job.url} target="_blank" rel="noopener noreferrer">
         Open the job ad <ArrowUpRight className="size-4" aria-hidden />
       </a>

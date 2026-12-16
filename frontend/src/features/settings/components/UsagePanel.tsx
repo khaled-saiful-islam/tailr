@@ -1,6 +1,5 @@
 import { CircleAlert } from "lucide-react";
-import { motion } from "motion/react";
-import { Panel } from "@/components/ui/controls";
+import { Section } from "@/features/profile/components/Section";
 import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/cn";
 import { useUsage } from "../api";
@@ -12,7 +11,7 @@ export function UsagePanel() {
   const data = usage.data;
 
   return (
-    <Panel
+    <Section
       id="ai"
       title="AI use"
       description="Preparing applications, drafting and job match reviews all use AI. Each account has a daily allowance."
@@ -67,7 +66,7 @@ export function UsagePanel() {
           </p>
         </>
       )}
-    </Panel>
+    </Section>
   );
 }
 
@@ -89,11 +88,9 @@ function Meter({ used, budget }: { used: number; budget: number }) {
         }
         className="relative h-7 overflow-hidden rounded-[6px] border border-line-strong bg-surface-2"
       >
-        <motion.div
+        <div
           className={cn("h-full", full ? "bg-pin" : "bg-tape")}
-          initial={{ width: 0 }}
-          animate={{ width: `${percent}%` }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          style={{ width: `${percent}%` }}
         />
         <span
           aria-hidden

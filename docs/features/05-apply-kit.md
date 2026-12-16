@@ -13,8 +13,8 @@ it's ready. Jobs found elsewhere can be added by link or by pasting the ad.
 
 ### On a job (`/jobs/:id`)
 
-- **Prepare my application** sits in the **How well you match** panel, under the score,
-  with a language choice (English or Bahasa Malaysia).
+- **Prepare my application** sits in the side column, under the tape, with the language
+  folded behind it ("In English · Change"; English or Bahasa Malaysia).
 - Starting it doesn't leave the page. A toast says it takes about a minute, with a
   **Watch** link. The button turns into **Preparing your application** (with a spinner),
   then **Open my application** when it's done. A notification says when it's ready.
@@ -23,7 +23,7 @@ it's ready. Jobs found elsewhere can be added by link or by pasting the ad.
 
 ### Add any job
 
-**Add a job by link** on the Jobs page (and on My applications):
+**Add a job by link** on the Jobs page (and on Applications):
 
 - **Paste a link**: LinkedIn and JobStreet links work best (read through their job sources);
   any other public page is read best-effort.
@@ -42,50 +42,55 @@ it's ready. Jobs found elsewhere can be added by link or by pasting the ad.
 From top to bottom:
 
 - **Breadcrumb** *Jobs › {job title} › Your application* (the side menu keeps **Jobs** lit),
-  the job and company, **View the ad on the job site**, the match tape, and a status pill:
-  *Ready to check and send*, *Being written*, *Applied 3 Oct* or *Didn't finish*.
-- **Four steps to apply**, with "N of 4 done" and a bar:
-  1. **Check your CV**: opens the CV tab. Ticks when you download the PDF.
-  2. **Check your cover letter**: opens the Cover letter tab. Ticks when you copy or download it.
-  3. **Apply on LinkedIn/JobStreet**: opens the ad. Ticks when you open it.
-  4. **Mark as applied**: **I've applied** moves it to Applied on My applications and ticks
+  the job and company, **View the ad on LinkedIn/JobStreet**, the match tape, and where it
+  stands: a stage tab (*Being written* or *Ready to check and send*), the violet date stamp
+  (*Sent 3 Oct*) once it's sent, its stage tab after that, or *Didn't finish*.
+- **Four steps to apply**, side by side, each topped by a strip of tape (green when done,
+  yellow for the next step, grey after), with "N of 4 done" (or "All done"):
+  1. **Check your CV**: **Open my CV** opens the CV tab. Ticks when you download the PDF.
+  2. **Check your cover letter**: **Open my cover letter** opens the Cover letter tab.
+     Ticks when you copy or download it.
+  3. **Apply on LinkedIn/JobStreet**: **Open the job ad**. Ticks when you open it.
+  4. **Mark as applied**: **I've applied** moves it to Applied in Applications and ticks
      every step; Tailr reminds you to follow up after a week.
 
-  The next step is highlighted ("Next"); ticks animate in and are kept in this browser.
-- **How it's written**: "Now: English, confident tone."
-  - Language: **English** ("Most job ads in Malaysia") or **Bahasa Malaysia** ("When the ad
-    is in Malay").
-  - Tone, each with its own icon and an example line: **Confident** ("Direct, leads
-    with results"), **Warm** ("Friendly, shows why you care about the work"), **Concise**
-    ("Short and to the point").
-  - Both groups mark the pick the same way (the accent border, a light tint and a check);
-    **Now** marks the version you have. These are radio cards (arrow keys work). Picking something different opens a row:
-    "Tailr writes a fresh CV, cover letter and answers. Edits you made to this version are
-    replaced." with **Keep it as it is** and a button that names the change (**Rewrite in
-    Bahasa Malaysia, warm tone**); it asks once more before replacing. While it writes,
-    the card says "Writing it now in …".
+  Only the next step's button is the primary one; ticks are kept in this browser.
+- **How it's written**: one line, "Now: English, confident tone.", with **Change how it's
+  written**, which opens:
+  - **Language**: **English** ("Most job ads in Malaysia") or **Bahasa Malaysia** ("When
+    the ad is in Malay").
+  - **Tone**: **Confident** ("Direct, leads with results"), **Warm** ("Friendly, shows why
+    you care about the work"), **Concise** ("Short and to the point"), with an example line
+    for the one picked.
+  - Each is a segmented row of radio buttons (arrow keys work); the pick fills with the
+    primary colour. With nothing changed, **Write it again**. Picking something different
+    opens a row: "Tailr writes a fresh CV, cover letter and answers. Edits you made to this
+    version are replaced." with **Keep it as it is** and a button that names the change
+    (**Rewrite in Bahasa Malaysia, warm tone**); it asks once more before replacing (**Keep
+    this version**). While it writes, the line says "Writing it now in …".
 - **Why you can trust this**: one line ("Every line comes from your profile (10 checked, 1
   fixed). It uses 88% of the skills the ad asks for, up from 63%."), with **Show details**:
   - each line that went too far, what it said and what it says now;
   - skills from the ad left off because they aren't in your profile;
   - before/after keyword coverage, each skill marked covered or not in your profile.
-- Tabs (the underline slides; content slides in; finished steps show a tick):
+- Index tabs in the Jobs colour (finished steps show a tick):
   - **CV**: edit the headline, summary, every line (each shows the profile facts it was
     written from) and skills; a live preview of the exact document the PDF prints;
-    **Download PDF**.
+    **Download CV (PDF)**.
   - **Cover letter**: greeting, paragraphs, closing, a word count; live preview;
     **Copy text** and **Download PDF**.
-  - **Form answers**: likely application-form questions answered from the profile, and a
-    short note to the recruiter, each with **Copy**.
+  - **Form answers**: **Application form answers** (likely questions answered from the
+    profile) and **A note to the recruiter**, each with **Copy**.
   - **Interview prep**: see below.
 - Edits save as you type (versioned, so another tab never silently overwrites them). Edits
   are the user's own and aren't re-checked. On phones the editor and preview switch with
   **Edit / Preview**; single-line fields wrap instead of cutting text off.
 - `?tab=interview` (or `resume`, `letter`, `answers`) opens straight on that tab; the tab you
   pick is kept in the address.
-- While it's being written: a page filling with lines beside a running stitch, and three
-  stages (Reading the job ad, Writing your CV and cover letter, Checking every line). "This
-  takes a minute or two. You can leave this page; Tailr keeps going."
+- While it's being written: **Preparing your application…** and its three stages as rows
+  (Reading the job ad, Writing your CV and cover letter, Checking every line), done ones
+  ticked and the running one with a spinner. "This takes a minute or two. You can leave
+  this page; Tailr keeps going and lets you know when your application is ready."
 
 ### Interview prep (the fourth tab)
 

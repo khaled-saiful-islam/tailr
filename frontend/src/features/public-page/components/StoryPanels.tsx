@@ -1,12 +1,8 @@
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ChipInput } from "@/components/ui/choice";
-import {
-  IconButton,
-  Labelled,
-  Panel,
-  TextArea,
-} from "@/components/ui/controls";
+import { IconButton, Labelled, TextArea } from "@/components/ui/controls";
+import { Section } from "@/features/profile/components/Section";
 import { Field } from "@/components/ui/Field";
 import type { PortfolioContent, PortfolioDraft } from "../api";
 import type { PortfolioUpdate } from "../draft";
@@ -33,7 +29,7 @@ export function StoryPanel({ portfolio, update, slot }: Props) {
   const hasStory = Boolean(suggestion?.hero_line || suggestion?.about.length);
 
   return (
-    <Panel
+    <Section
       title="Your story"
       description="The first line visitors read, and a short about-you in your own voice."
       actions={
@@ -160,7 +156,7 @@ export function StoryPanel({ portfolio, update, slot }: Props) {
           hint="A personal touch. Press Enter after each."
         />
       </div>
-    </Panel>
+    </Section>
   );
 }
 
@@ -178,7 +174,7 @@ export function ExpertisePanel({ portfolio, update, slot }: Props) {
     }));
 
   return (
-    <Panel
+    <Section
       title="What you do"
       description="Three or four areas, each with what you do there and the tools you use."
       actions={
@@ -289,6 +285,6 @@ export function ExpertisePanel({ portfolio, update, slot }: Props) {
           </Button>
         )}
       </div>
-    </Panel>
+    </Section>
   );
 }

@@ -1,6 +1,8 @@
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
-import { IconButton, Panel, Select } from "@/components/ui/controls";
+import { IconButton, Select } from "@/components/ui/controls";
+import { cn } from "@/lib/cn";
+import { Section } from "../Section";
 import { Field } from "@/components/ui/Field";
 import { moveById, removeById, updateById } from "@/lib/list";
 import {
@@ -37,7 +39,7 @@ export function EducationSection({ doc, update }: SectionProps) {
     set(updateById(items, id, value));
 
   return (
-    <Panel
+    <Section
       id="education"
       title="Education"
       description="Your highest qualification first."
@@ -45,7 +47,7 @@ export function EducationSection({ doc, update }: SectionProps) {
       {items.length === 0 && (
         <EmptyHint>Add your degree, diploma or SPM/STPM.</EmptyHint>
       )}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col">
         {items.map((item, index) => (
           <ItemCard
             key={item.id}
@@ -124,7 +126,7 @@ export function EducationSection({ doc, update }: SectionProps) {
           Add a qualification
         </AddButton>
       </div>
-    </Panel>
+    </Section>
   );
 }
 
@@ -137,13 +139,13 @@ export function CertificationsSection({ doc, update }: SectionProps) {
     set(updateById(items, id, value));
 
   return (
-    <Panel id="certifications" title="Certifications">
+    <Section id="certifications" title="Certifications">
       {items.length === 0 && (
         <EmptyHint>
           Professional certificates and licences, if you have any.
         </EmptyHint>
       )}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col">
         {items.map((item) => (
           <ItemCard
             key={item.id}
@@ -191,7 +193,7 @@ export function CertificationsSection({ doc, update }: SectionProps) {
           Add a certification
         </AddButton>
       </div>
-    </Panel>
+    </Section>
   );
 }
 
@@ -199,7 +201,7 @@ export function LanguagesSection({ doc, update }: SectionProps) {
   const items = doc.languages;
   const set = (languages: Language[]) => update((d) => ({ ...d, languages }));
   return (
-    <Panel
+    <Section
       id="languages"
       title="Languages"
       description="Many Malaysian employers look for English, Bahasa Malaysia and Mandarin."
@@ -208,10 +210,14 @@ export function LanguagesSection({ doc, update }: SectionProps) {
         <EmptyHint>Add the languages you speak.</EmptyHint>
       )}
       <ul className="flex flex-col gap-2">
-        {items.map((item) => (
+        {items.map((item, index) => (
           <li
             key={item.id}
-            className="grid grid-cols-[minmax(0,1fr)_minmax(0,11rem)_auto] items-end gap-2"
+            className={cn(
+              "grid grid-cols-[minmax(0,1fr)_minmax(0,11rem)_auto] items-end gap-2",
+              // Column labels once, on the first row.
+              index > 0 && "[&_label]:sr-only",
+            )}
           >
             <Field
               label="Language"
@@ -260,6 +266,6 @@ export function LanguagesSection({ doc, update }: SectionProps) {
           Add a language
         </AddButton>
       </div>
-    </Panel>
+    </Section>
   );
 }

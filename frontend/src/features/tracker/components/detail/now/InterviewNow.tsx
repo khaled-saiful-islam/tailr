@@ -14,7 +14,6 @@ function StartPrep({ matchId }: { matchId: string }) {
   const navigate = useNavigate();
   return (
     <Button
-      variant="tape"
       loading={create.isPending}
       onClick={() =>
         create.mutate(
@@ -34,7 +33,7 @@ function StartPrep({ matchId }: { matchId: string }) {
 function GetReady({ app }: { app: ApplicationDetail }) {
   if (!app.kit_id && !app.match_id) return null;
   return (
-    <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-panel bg-chalk-soft px-4 py-4 sm:px-5">
+    <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
       <div className="flex min-w-[min(100%,16rem)] flex-1 items-start gap-3">
         <MessagesSquare
           className="mt-0.5 size-5 shrink-0 text-chalk"
@@ -49,7 +48,7 @@ function GetReady({ app }: { app: ApplicationDetail }) {
         </div>
       </div>
       {app.kit_id ? (
-        <Button asChild variant="tape">
+        <Button asChild>
           <Link to={`/apply/${app.kit_id}?tab=interview`}>
             Practise for the interview{" "}
             <ArrowRight className="size-4" aria-hidden />

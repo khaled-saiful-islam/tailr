@@ -1,6 +1,7 @@
 import { Flag, Mail, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { IconButton, Panel } from "@/components/ui/controls";
+import { IconButton } from "@/components/ui/controls";
+import { Section } from "@/features/profile/components/Section";
 import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/cn";
 import { relativeTime } from "@/lib/format";
@@ -19,7 +20,7 @@ export function InboxPanel() {
   const remove = useDeleteMessage();
 
   return (
-    <Panel
+    <Section
       title="Messages"
       description="Messages from your contact form. Each one was also emailed to you; reply from your email and your address is shared only then."
     >
@@ -32,15 +33,13 @@ export function InboxPanel() {
           No messages yet. Share your website to start the conversation.
         </p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="border-t border-line">
           {inbox.data.items.map((message) => (
             <li
               key={message.id}
               className={cn(
-                "rounded-control border p-4",
-                message.read
-                  ? "border-line"
-                  : "border-tape/70 bg-[color-mix(in_oklab,var(--tape)_6%,var(--surface))]",
+                "border-b border-line py-4",
+                !message.read && "bg-tape-soft/40 px-3",
               )}
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -59,7 +58,7 @@ export function InboxPanel() {
                 </div>
                 <div className="flex items-center gap-1">
                   {message.flagged && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-pin-soft px-2 py-0.5 text-[0.75rem] font-semibold text-pin">
+                    <span className="inline-flex items-center gap-1 rounded-[3px] bg-pin-soft px-1.5 py-0.5 text-[0.75rem] font-semibold text-pin">
                       <Flag className="size-3" aria-hidden /> Looks like spam
                     </span>
                   )}
@@ -98,6 +97,6 @@ export function InboxPanel() {
           ))}
         </ul>
       )}
-    </Panel>
+    </Section>
   );
 }

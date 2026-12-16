@@ -9,14 +9,20 @@
   success you land on Home.
 - **Sign in** (`/sign-in`): email *or* username, and password. Show/hide password. Errors are
   specific but never reveal whether an account exists.
-- **Home** (`/`): until your CV and job preferences exist, a three-step **Get started**
-  (upload your CV or start from scratch, set your job preferences, see your jobs).
+- **Home** (`/`): until your profile and job preferences exist, a three-step **Get started**
+  (add your CV, tell Tailr what job you want, see your jobs). Each step is a link to its page,
+  whatever its status, so any step can be done first. Beside **Upload your CV**, **No CV? Type
+  it in** opens the profile builder: a name, the job you do or want and a few skills are
+  enough to start. Step 1 counts as done once anything is saved to the profile; if the search
+  was set up first, saving the profile finishes setup.
 - **Account menu** (bottom of the side rail; the avatar on phones): Account settings, Admin
-  (administrators only) and Sign out. Light/dark and the colour palette live in the
-  **Appearance** picker next to it (see [settings](09-settings-admin.md)).
+  (administrators only), **Appearance** (Light, Dark or Match my device) and Sign out
+  (see [settings](09-settings-admin.md)).
 
-The sign-in panel shows a CV being measured against sample jobs: the match tape, and the
-lines that get rewritten for each job. It explains the product before anyone signs up.
+Sign-in and sign-up are the folder's cover: Tailr's promise ("Jobs that fit you. And an
+application written for each.") beside the form, three steps (Find, Measure, Write) under it,
+and the form on a sheet whose folder tabs switch between **Sign in** and **Create account**.
+It explains the product before anyone signs up.
 
 ## Limits and the demo account
 
@@ -59,7 +65,7 @@ Error codes: `email_taken` (409), `bad_credentials` (401), `rate_limited` (429),
 ## Data
 
 `users`: email (unique), username (unique, optional), role, name, password hash (Argon2id),
-time zone, theme (`system`, `light`, `dark`), palette (`tape`, `lagoon`, `orchid`, `fern`),
+time zone, theme (`system`, `light`, `dark`), palette (kept for old accounts, no longer used),
 onboarding step, digest preference, AI switch and daily allowance, flags (`is_active`,
 `is_demo`).
 `sessions`: SHA-256 of the token, expiry, last use, user agent, IP. Expired sessions are purged

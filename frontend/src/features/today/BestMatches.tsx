@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { FitTape } from "@/components/ui/FitTape";
 import { fitLabel, fitLevel } from "@/components/ui/fit";
 import type { Match } from "@/features/brief/api";
+import { jobLine } from "@/features/brief/format";
 
 /** "86% match" as a compact figure, for places too small for the tape. */
 export function MatchBadge({ score }: { score: number }) {
@@ -13,11 +14,6 @@ export function MatchBadge({ score }: { score: number }) {
       <span className="sr-only">, {fitLabel[level].toLowerCase()}</span>
     </span>
   );
-}
-
-function place(match: Match): string {
-  const { company, location } = match.job;
-  return [company, location].filter(Boolean).join(" · ");
 }
 
 /** The best jobs from the latest search, each measured by the tape and linked to its page. */
@@ -59,25 +55,20 @@ export function BestMatches({
                   <span className="block font-semibold leading-snug group-hover:underline">
                     {match.job.title}
                     {match.status === "new" && (
-                      <span className="type-tab ml-2 align-[0.1em] text-[var(--hue-jobs-text)]">
+                      <span className="type-tab ml-2 align-[0.1em] text-hue-jobs-text">
                         New
                       </span>
                     )}
                   </span>
                   <span className="mt-0.5 block text-[0.875rem] text-ink-2">
-                    {place(match)}
+                    {jobLine(match.job)}
                   </span>
                 </span>
                 <span aria-hidden className="type-figure text-2xl leading-none">
                   {match.score}%
                 </span>
               </span>
-              <FitTape
-                score={match.score}
-                size="row"
-                animated={false}
-                className="mt-2.5"
-              />
+              <FitTape score={match.score} size="row" className="mt-2.5" />
             </Link>
           </li>
         ))}

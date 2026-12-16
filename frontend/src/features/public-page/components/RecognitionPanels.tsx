@@ -4,10 +4,10 @@ import { Segmented } from "@/components/ui/choice";
 import {
   IconButton,
   Labelled,
-  Panel,
   Switch,
   TextArea,
 } from "@/components/ui/controls";
+import { Section } from "@/features/profile/components/Section";
 import { Field } from "@/components/ui/Field";
 import type { PortfolioContent } from "../api";
 import type { PortfolioUpdate } from "../draft";
@@ -28,7 +28,7 @@ export function AwardsPanel({ portfolio, update }: Props) {
       ),
     }));
   return (
-    <Panel
+    <Section
       title="Awards"
       description="Prizes, scholarships, Dean's List, hackathons. Certifications from your profile show too."
     >
@@ -111,7 +111,7 @@ export function AwardsPanel({ portfolio, update }: Props) {
           </Button>
         )}
       </div>
-    </Panel>
+    </Section>
   );
 }
 
@@ -126,7 +126,7 @@ export function TestimonialsPanel({ portfolio, update }: Props) {
       ),
     }));
   return (
-    <Panel
+    <Section
       title="What people say"
       description="Up to three short recommendations, copied from LinkedIn or a reference, with permission. Only real ones."
     >
@@ -208,14 +208,14 @@ export function TestimonialsPanel({ portfolio, update }: Props) {
           </Button>
         )}
       </div>
-    </Panel>
+    </Section>
   );
 }
 
 /** One page or several, and how visitors get in touch. */
 export function SitePanel({ portfolio, update }: Props) {
   return (
-    <Panel
+    <Section
       title="Pages and contact"
       description="How the site is laid out, and how people reach you."
     >
@@ -262,6 +262,6 @@ export function SitePanel({ portfolio, update }: Props) {
         }}
         hint="Adds a 'Chat on WhatsApp' button. This shows your number to visitors."
       />
-    </Panel>
+    </Section>
   );
 }

@@ -194,3 +194,14 @@ export function followUpWhen(app: Application, due: boolean): string {
     ? `Tailr will remind you on ${dayLabel(app.follow_up_due_at)}, a week after you applied.`
     : "Tailr reminds you a week after you apply.";
 }
+
+/** The line under the page title: "1 of 5 sent this week, 7 in progress." */
+export function folderLede(
+  items: Application[],
+  goal: { done: number; target: number } | null | undefined,
+): string {
+  const open = items.filter((app) => app.stage !== "rejected").length;
+  const progress = open === 0 ? "nothing in progress" : `${open} in progress`;
+  if (!goal) return `${progress.charAt(0).toUpperCase()}${progress.slice(1)}.`;
+  return `${goal.done} of ${goal.target} sent this week, ${progress}.`;
+}

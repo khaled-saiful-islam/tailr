@@ -1,22 +1,23 @@
 import {
   Languages,
   ListChecks,
+  PenLine,
   RotateCcw,
   ScrollText,
-  Sparkles,
   Wand2,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
-import { Panel, TextArea } from "@/components/ui/controls";
+import { TextArea } from "@/components/ui/controls";
+import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/cn";
 import { useCvAi, useUndoCv, type Cv } from "../api";
 
 const ACTIONS = [
   {
     action: "polish",
-    icon: Sparkles,
+    icon: PenLine,
     title: "Polish every line",
     detail: "Strong verbs, results first, no filler.",
   },
@@ -36,7 +37,8 @@ const ACTIONS = [
 
 /**
  * AI edits run in the background (a few seconds) and are checked against your
- * profile. The last change can always be undone.
+ * profile. The last change can always be undone. Shown inside a dialog, so it has no
+ * box of its own: the choices are rows on hairlines.
  */
 export function AiPanel({
   cv,
@@ -48,7 +50,6 @@ export function AiPanel({
   onChanged: () => void;
 }) {
   const ai = useCvAi();
-  const undo = useUndoCv();
   const [instruction, setInstruction] = useState("");
   const working = cv.status === "working" || ai.isPending;
   const language = cv.options.language ?? "en";
@@ -65,63 +66,65 @@ export function AiPanel({
       onError: (error) => toast.error(error.message),
     });
 
-  const check = cv.last_check;
-  const corrected = (check?.issues ?? []).length;
+  const rowClass =
+    "flex w-full items-start gap-3 py-3.5 text-left transition-colors hover:bg-surface-2/60 disabled:cursor-not-allowed disabled:opacity-55";
 
   return (
     <div className="flex flex-col gap-6">
-      <Panel
-        title="Improve with AI"
-        description="Tailr rewrites your CV using only what's in your profile, then checks every line against it. Anything that goes too far goes back to your own words."
-      >
+      <div>
         {busy && !working && (
-          <p className="mb-4 rounded-control bg-surface-2 px-3.5 py-2.5 text-[0.875rem] text-ink-2">
+          <p className="mb-3 text-[0.875rem] text-ink-2">
             Saving your edits first.
           </p>
         )}
-        <div className="grid gap-3">
+        <ul className="border-t border-line">
           {ACTIONS.map((item) => (
+            <li key={item.action} className="border-b border-line">
+              <button
+                type="button"
+                disabled={working || busy}
+                onClick={() => run({ action: item.action })}
+                className={rowClass}
+              >
+                <item.icon
+                  className="mt-0.5 size-4 shrink-0 text-ink-2"
+                  aria-hidden
+                />
+                <span>
+                  <span className="block font-semibold">{item.title}</span>
+                  <span className="block text-[0.875rem] text-ink-2">
+                    {item.detail}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+          <li className="border-b border-line">
             <button
-              key={item.action}
               type="button"
               disabled={working || busy}
-              onClick={() => run({ action: item.action })}
-              className="flex items-start gap-3 rounded-panel border border-line-strong bg-surface p-4 text-left transition-colors hover:border-ink-3 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-55"
+              onClick={() =>
+                run({ action: "translate", language: otherLanguage })
+              }
+              className={rowClass}
             >
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--tape)_25%,transparent)]">
-                <item.icon className="size-4" aria-hidden />
-              </span>
+              <Languages
+                className="mt-0.5 size-4 shrink-0 text-ink-2"
+                aria-hidden
+              />
               <span>
-                <span className="block font-semibold">{item.title}</span>
+                <span className="block font-semibold">
+                  {otherLanguage === "ms"
+                    ? "Translate to Bahasa Malaysia"
+                    : "Translate to English"}
+                </span>
                 <span className="block text-[0.875rem] text-ink-2">
-                  {item.detail}
+                  Names, tools and numbers stay exactly as they are.
                 </span>
               </span>
             </button>
-          ))}
-          <button
-            type="button"
-            disabled={working || busy}
-            onClick={() =>
-              run({ action: "translate", language: otherLanguage })
-            }
-            className="flex items-start gap-3 rounded-panel border border-line-strong bg-surface p-4 text-left transition-colors hover:border-ink-3 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-55"
-          >
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--chalk)_20%,transparent)]">
-              <Languages className="size-4" aria-hidden />
-            </span>
-            <span>
-              <span className="block font-semibold">
-                {otherLanguage === "ms"
-                  ? "Translate to Bahasa Malaysia"
-                  : "Translate to English"}
-              </span>
-              <span className="block text-[0.875rem] text-ink-2">
-                Names, tools and numbers stay exactly as they are.
-              </span>
-            </span>
-          </button>
-        </div>
+          </li>
+        </ul>
 
         <form
           className="mt-5"
@@ -153,67 +156,93 @@ export function AiPanel({
             </Button>
           </div>
         </form>
-      </Panel>
+      </div>
 
       {(working || cv.last_action || cv.error) && (
-        <Panel
-          title="Last change"
-          description={
-            working
-              ? "The AI is editing your CV. It takes a few seconds."
-              : undefined
-          }
-        >
-          {working ? (
-            <div
-              className="h-1.5 overflow-hidden rounded-full bg-surface-3"
-              role="progressbar"
-              aria-label="Editing"
-            >
-              <div className="h-full w-1/3 animate-[cv-slide_1.2s_ease-in-out_infinite] rounded-full bg-tape" />
-            </div>
-          ) : (
-            <>
-              {cv.error ? (
-                <p className="text-pin">{cv.error}</p>
-              ) : (
-                <p className="font-semibold">{cv.last_action}</p>
-              )}
-              {check && (
-                <p className={cn("mt-1.5 text-[0.9375rem] text-ink-2")}>
-                  {check.lines_checked} lines checked against your profile.{" "}
-                  {corrected === 0
-                    ? "Nothing was added that isn't yours."
-                    : `${corrected} ${corrected === 1 ? "line was" : "lines were"} put back to your own words.`}
-                  {(check.skills_removed ?? []).length > 0 &&
-                    ` ${(check.skills_removed ?? []).length} skills not in your profile were left out.`}
-                </p>
-              )}
-              {cv.can_undo && (
-                <Button
-                  className="mt-4"
-                  size="sm"
-                  variant="secondary"
-                  icon={<RotateCcw className="size-3.5" />}
-                  loading={undo.isPending}
-                  disabled={busy}
-                  onClick={() =>
-                    undo.mutate(cv.version, {
-                      onSuccess: () => {
-                        onChanged();
-                        toast.success("Undone");
-                      },
-                      onError: (error) => toast.error(error.message),
-                    })
-                  }
-                >
-                  Undo this change
-                </Button>
-              )}
-            </>
-          )}
-        </Panel>
+        <LastChange
+          cv={cv}
+          working={working}
+          busy={busy}
+          onChanged={onChanged}
+        />
       )}
     </div>
+  );
+}
+
+/** What the last AI edit did, how it was checked, and a way back. */
+export function LastChange({
+  cv,
+  working,
+  busy,
+  onChanged,
+}: {
+  cv: Cv;
+  working: boolean;
+  busy: boolean;
+  onChanged: () => void;
+}) {
+  const undo = useUndoCv();
+  const check = cv.last_check;
+  const corrected = (check?.issues ?? []).length;
+  return (
+    <section
+      aria-labelledby="cv-last-change"
+      className="border-t-2 border-ink pt-3"
+    >
+      <h3 id="cv-last-change" className="text-[1.0625rem] font-semibold">
+        Last change
+      </h3>
+      {working ? (
+        <>
+          <p
+            role="status"
+            className="mt-1 flex items-center gap-2 text-[0.9375rem] text-ink-2"
+          >
+            <Spinner className="size-4 shrink-0" />
+            The AI is editing your CV. It takes a few seconds.
+          </p>
+        </>
+      ) : (
+        <>
+          {cv.error ? (
+            <p className="mt-1 text-pin">{cv.error}</p>
+          ) : (
+            <p className="mt-1 font-semibold">{cv.last_action}</p>
+          )}
+          {check && (
+            <p className={cn("mt-1.5 text-[0.9375rem] text-ink-2")}>
+              {check.lines_checked} lines checked against your profile.{" "}
+              {corrected === 0
+                ? "Nothing was added that isn't yours."
+                : `${corrected} ${corrected === 1 ? "line was" : "lines were"} put back to your own words.`}
+              {(check.skills_removed ?? []).length > 0 &&
+                ` ${(check.skills_removed ?? []).length} skills not in your profile were left out.`}
+            </p>
+          )}
+          {cv.can_undo && (
+            <Button
+              className="mt-4"
+              size="sm"
+              variant="secondary"
+              icon={<RotateCcw className="size-3.5" />}
+              loading={undo.isPending}
+              disabled={busy}
+              onClick={() =>
+                undo.mutate(cv.version, {
+                  onSuccess: () => {
+                    onChanged();
+                    toast.success("Undone");
+                  },
+                  onError: (error) => toast.error(error.message),
+                })
+              }
+            >
+              Undo this change
+            </Button>
+          )}
+        </>
+      )}
+    </section>
   );
 }

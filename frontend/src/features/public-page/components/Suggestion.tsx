@@ -1,5 +1,5 @@
 /** The pieces every AI suggestion on My website shares: start it, wait, look, use. */
-import { Sparkles } from "lucide-react";
+import { PenLine } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
@@ -22,7 +22,7 @@ export function DraftButton({
     <Button
       size="sm"
       variant={variant}
-      icon={<Sparkles className="size-3.5" />}
+      icon={<PenLine className="size-3.5" />}
       loading={running}
       onClick={onClick}
     >
@@ -69,9 +69,9 @@ export function Suggestion({
   onDismiss: () => void;
 }) {
   return (
-    <div className="mb-5 rounded-panel border border-chalk/40 bg-chalk-soft p-4">
+    <div className="mb-5 border-l border-chalk py-1 pl-4">
       <p className="flex items-center gap-1.5 text-[0.875rem] font-semibold text-chalk">
-        <Sparkles className="size-3.5 shrink-0" aria-hidden /> {title}
+        <PenLine className="size-3.5 shrink-0" aria-hidden /> {title}
       </p>
       <div className="mt-2 text-[0.9375rem]">{children}</div>
       <div className="mt-3 flex flex-wrap gap-2">

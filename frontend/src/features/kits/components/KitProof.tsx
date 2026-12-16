@@ -1,5 +1,4 @@
 import { Check, ChevronDown, CircleDashed, ShieldCheck } from "lucide-react";
-import { motion } from "motion/react";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import type { Kit } from "../api";
@@ -13,10 +12,7 @@ export function TruthCheck({
   const [open, setOpen] = useState(false);
   const { issues, skillsRemoved } = splitIssues(check);
   return (
-    <section
-      aria-labelledby="truth-heading"
-      className="rounded-control bg-surface-2 p-4 sm:p-5"
-    >
+    <section aria-labelledby="truth-heading" className="min-w-0">
       <div className="flex items-start gap-3">
         <ShieldCheck
           className="mt-0.5 size-5 shrink-0 text-fit-strong"
@@ -57,11 +53,11 @@ export function TruthCheck({
                 />
               </button>
               {open && (
-                <ul className="mt-3 flex flex-col gap-3">
+                <ul className="mt-3 border-t border-line">
                   {issues.map((issue, index) => (
                     <li
                       key={index}
-                      className="rounded-control bg-surface px-3.5 py-3 text-[0.875rem]"
+                      className="border-b border-line py-3 text-[0.875rem]"
                     >
                       <p className="font-medium">{issue.problem}</p>
                       <p className="mt-1 text-ink-3 line-through decoration-pin/60">
@@ -89,10 +85,7 @@ export function Keywords({ report }: { report: NonNullable<Kit["keywords"]> }) {
   const missing = report.missing ?? [];
   const gain = report.after - report.before;
   return (
-    <section
-      aria-labelledby="keywords-heading"
-      className="rounded-control bg-surface-2 p-4 sm:p-5"
-    >
+    <section aria-labelledby="keywords-heading" className="min-w-0">
       <h3 id="keywords-heading" className="font-semibold">
         Uses the job's keywords
       </h3>
@@ -103,12 +96,7 @@ export function Keywords({ report }: { report: NonNullable<Kit["keywords"]> }) {
       </p>
       <div className="mt-4 flex flex-col gap-2" aria-hidden>
         <Bar label="Before" value={report.before} className="bg-ink-3/45" />
-        <Bar
-          label="Now"
-          value={report.after}
-          className="bg-tape"
-          delay={0.25}
-        />
+        <Bar label="Now" value={report.after} className="bg-tape-deep" />
       </div>
       {(covered.length > 0 || missing.length > 0) && (
         <ul
@@ -118,7 +106,7 @@ export function Keywords({ report }: { report: NonNullable<Kit["keywords"]> }) {
           {covered.map((skill) => (
             <li
               key={skill}
-              className="flex items-center gap-1 rounded-full border border-fit-strong/40 px-2.5 py-0.5 text-[0.8125rem]"
+              className="flex items-center gap-1 rounded-[4px] border border-fit-strong px-2 py-0.5 text-[0.8125rem] font-medium"
             >
               <Check
                 className="size-3 text-fit-strong"
@@ -130,7 +118,7 @@ export function Keywords({ report }: { report: NonNullable<Kit["keywords"]> }) {
           {missing.map((skill) => (
             <li
               key={skill}
-              className="flex items-center gap-1 rounded-full border border-dashed border-fit-stretch/60 px-2.5 py-0.5 text-[0.8125rem] text-ink-2"
+              className="flex items-center gap-1 rounded-[4px] border border-dashed border-fit-stretch px-2 py-0.5 text-[0.8125rem] text-ink-2"
             >
               <CircleDashed
                 className="size-3 text-fit-stretch"
@@ -155,22 +143,18 @@ function Bar({
   label,
   value,
   className,
-  delay = 0,
 }: {
   label: string;
   value: number;
   className: string;
-  delay?: number;
 }) {
   return (
     <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_2.75rem] items-center gap-3 text-[0.8125rem]">
-      <span className="text-ink-3">{label}</span>
-      <div className="h-2 overflow-hidden rounded-full bg-surface-3">
-        <motion.div
-          className={cn("h-full rounded-full", className)}
-          initial={{ width: 0 }}
-          animate={{ width: `${value}%` }}
-          transition={{ delay, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      <span className="text-ink-2">{label}</span>
+      <div className="h-2 overflow-hidden rounded-[2px] bg-surface-3">
+        <div
+          className={cn("h-full", className)}
+          style={{ width: `${value}%` }}
         />
       </div>
       <span className="type-figure text-right">{value}%</span>

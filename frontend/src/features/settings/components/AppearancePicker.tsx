@@ -1,5 +1,4 @@
 import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
-import { LayoutGroup, motion } from "motion/react";
 import { useId, type KeyboardEvent, type MouseEvent } from "react";
 import { originOf, type Origin, type ThemeChoice } from "@/app/appearance";
 import { cn } from "@/lib/cn";
@@ -53,67 +52,48 @@ export function AppearancePicker({ className }: { className?: string }) {
       choose(value, originOf(event));
 
   return (
-    <LayoutGroup id={group}>
-      <div className={cn("flex flex-col gap-5", className)}>
-        <div>
-          <p id={themeLabel} className="type-label text-ink-2">
-            Theme
-          </p>
-          <div
-            role="radiogroup"
-            aria-labelledby={themeLabel}
-            className="mt-2 grid grid-cols-3 gap-1 rounded-control bg-surface-2 p-1"
-          >
-            {THEMES.map((theme, index) => {
-              const on = theme.value === choice;
-              return (
-                <button
-                  key={theme.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  tabIndex={on ? 0 : -1}
-                  onClick={click(chooseTheme, theme.value)}
-                  onKeyDown={(event) =>
-                    arrowTo(
-                      event,
-                      THEMES.map((t) => t.value),
-                      index,
-                      chooseTheme,
-                    )
-                  }
-                  className={cn(
-                    "press relative flex min-h-[3.75rem] flex-col items-center justify-center gap-1 rounded-[8px] px-1.5 py-2 text-center text-[0.8125rem] font-semibold leading-tight transition-colors",
-                    on ? "text-ink" : "text-ink-2 hover:text-ink",
-                  )}
-                >
-                  {on && (
-                    <motion.span
-                      layoutId="theme-pill"
-                      className="absolute inset-0 rounded-[6px] bg-surface shadow-[0_1px_2px_rgb(var(--shade)/0.14)] dark:bg-surface-3"
-                      transition={{
-                        type: "spring",
-                        stiffness: 480,
-                        damping: 36,
-                      }}
-                    />
-                  )}
-                  <motion.span
-                    className="relative"
-                    animate={
-                      on ? { rotate: [0, -18, 0], scale: [1, 1.15, 1] } : {}
-                    }
-                    transition={{ duration: 0.45 }}
-                  >
-                    <theme.icon className="size-[18px]" aria-hidden />
-                  </motion.span>
-                  <span className="relative">{theme.label}</span>
-                </button>
-              );
-            })}
-          </div>
+    <div className={cn("flex flex-col gap-5", className)}>
+      <div>
+        <p id={themeLabel} className="type-label text-ink-2">
+          Theme
+        </p>
+        <div
+          role="radiogroup"
+          aria-labelledby={themeLabel}
+          className="mt-2 grid grid-cols-3 gap-1 rounded-control bg-surface-2 p-1"
+        >
+          {THEMES.map((theme, index) => {
+            const on = theme.value === choice;
+            return (
+              <button
+                key={theme.value}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                tabIndex={on ? 0 : -1}
+                onClick={click(chooseTheme, theme.value)}
+                onKeyDown={(event) =>
+                  arrowTo(
+                    event,
+                    THEMES.map((t) => t.value),
+                    index,
+                    chooseTheme,
+                  )
+                }
+                className={cn(
+                  "press relative flex min-h-[3.75rem] flex-col items-center justify-center gap-1 rounded-[8px] px-1.5 py-2 text-center text-[0.8125rem] font-semibold leading-tight transition-colors",
+                  on
+                    ? "bg-surface text-ink shadow-[inset_0_0_0_1.5px_var(--ink)] dark:bg-surface-3"
+                    : "text-ink-2 hover:text-ink",
+                )}
+              >
+                <theme.icon className="size-[18px]" aria-hidden />
+                <span className="relative">{theme.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
-    </LayoutGroup>
+    </div>
   );
 }

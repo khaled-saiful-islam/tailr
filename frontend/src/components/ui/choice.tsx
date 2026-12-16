@@ -1,5 +1,4 @@
 import { Check, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { Slider as RadixSlider } from "radix-ui";
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -12,8 +11,8 @@ interface Option<T extends string | number> {
 }
 
 /**
- * Pill toggles for picking several options (or one, with `single`).
- * Selected pills fill with ink; the check makes the state clear without colour.
+ * Small flat tags for picking several options (or one, with `single`).
+ * A picked tag fills with the primary colour; the check makes the state clear without colour.
  */
 export function ToggleChips<T extends string | number>({
   options,
@@ -48,24 +47,19 @@ export function ToggleChips<T extends string | number>({
             title={option.hint}
             onClick={() => toggle(option.value)}
             className={cn(
-              "flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[0.875rem] font-medium transition-[background-color,border-color,color] duration-150",
+              "flex min-h-9 items-center gap-1.5 rounded-[5px] border-[1.5px] px-3 py-1 text-left text-[0.875rem] font-semibold transition-[background-color,border-color,color] duration-150",
               on
                 ? "border-primary bg-primary text-primary-ink"
                 : "border-line-strong bg-surface text-ink-2 hover:border-ink-3 hover:text-ink",
             )}
           >
-            <AnimatePresence initial={false}>
-              {on && (
-                <motion.span
-                  initial={{ width: 0, opacity: 0 }}
-                  animate={{ width: "auto", opacity: 1 }}
-                  exit={{ width: 0, opacity: 0 }}
-                  className="overflow-hidden"
-                >
-                  <Check className="size-3.5" aria-hidden />
-                </motion.span>
-              )}
-            </AnimatePresence>
+            {on && (
+              <Check
+                className="size-3.5 shrink-0"
+                strokeWidth={3}
+                aria-hidden
+              />
+            )}
             {option.label}
           </button>
         );
@@ -82,6 +76,7 @@ export function ChipInput({
   placeholder,
   max = 20,
   hint,
+  hideLabel = false,
 }: {
   label: string;
   value: string[];
@@ -89,6 +84,8 @@ export function ChipInput({
   placeholder?: string;
   max?: number;
   hint?: ReactNode;
+  /** Hide the label visually (screen readers still hear it), e.g. under a heading that says the same. */
+  hideLabel?: boolean;
 }) {
   const [draft, setDraft] = useState("");
   const id = useId();
@@ -114,7 +111,7 @@ export function ChipInput({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="type-label">
+      <label htmlFor={id} className={cn("type-label", hideLabel && "sr-only")}>
         {label}
       </label>
       <div
@@ -123,28 +120,22 @@ export function ChipInput({
           "flex min-h-11 flex-wrap items-center gap-1.5 px-2 py-1.5 focus-within:border-chalk focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--chalk)_22%,transparent)]",
         )}
       >
-        <AnimatePresence initial={false}>
-          {value.map((item) => (
-            <motion.span
-              key={item}
-              layout
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.85 }}
-              className="flex items-center gap-1 rounded-full bg-surface-2 py-1 pl-3 pr-1 text-[0.875rem] font-medium"
+        {value.map((item) => (
+          <span
+            key={item}
+            className="flex items-center gap-1 rounded-[4px] border border-line-strong bg-surface-2 py-0.5 pl-2.5 pr-0.5 text-[0.875rem] font-semibold"
+          >
+            {item}
+            <button
+              type="button"
+              onClick={() => onChange(value.filter((v) => v !== item))}
+              aria-label={`Remove ${item}`}
+              className="grid size-6 place-items-center rounded-[3px] text-ink-2 hover:bg-pin-soft hover:text-pin"
             >
-              {item}
-              <button
-                type="button"
-                onClick={() => onChange(value.filter((v) => v !== item))}
-                aria-label={`Remove ${item}`}
-                className="grid size-5 place-items-center rounded-full text-ink-3 hover:bg-pin-soft hover:text-pin"
-              >
-                <X className="size-3" />
-              </button>
-            </motion.span>
-          ))}
-        </AnimatePresence>
+              <X className="size-3.5" />
+            </button>
+          </span>
+        ))}
         <input
           id={id}
           value={draft}
@@ -194,12 +185,12 @@ export function Slider({
         className="relative flex h-6 touch-none select-none items-center"
         aria-label={label}
       >
-        <RadixSlider.Track className="relative h-2 grow overflow-hidden rounded-full bg-surface-3">
-          <RadixSlider.Range className="absolute h-full rounded-full bg-tape" />
+        <RadixSlider.Track className="relative h-1.5 grow overflow-hidden rounded-[2px] bg-surface-3">
+          <RadixSlider.Range className="absolute h-full bg-tape" />
         </RadixSlider.Track>
         <RadixSlider.Thumb
           aria-valuetext={format(value)}
-          className="block size-6 rounded-full border-2 border-ink bg-surface shadow-sheet transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-chalk"
+          className="block h-6 w-3.5 rounded-[4px] border-2 border-ink bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk"
         />
       </RadixSlider.Root>
     </div>
@@ -242,7 +233,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex flex-wrap gap-1 rounded-control border border-line bg-surface-2 p-1"
+      className="inline-flex flex-wrap gap-0.5 rounded-control border-[1.5px] border-line-strong bg-surface p-0.5"
     >
       {options.map((option, index) => {
         const on = option.value === value;
@@ -257,15 +248,15 @@ export function Segmented<T extends string>({
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => move(event, index)}
             className={cn(
-              "rounded-[7px] font-medium transition-[background-color,color,box-shadow] duration-150",
+              "rounded-[6px] font-semibold transition-[background-color,color] duration-150",
               size === "sm"
                 ? "h-7 px-2.5 text-[0.8125rem]"
                 : "h-8 px-3.5 text-[0.875rem]",
-              // The pick is a filled pill in the accent, so it reads at once in light and
-              // dark (5.4:1 or more in every palette).
+              // The pick fills with the primary colour (pressboard blue, or tape yellow in
+              // dark), the same as a primary button, so it reads at once.
               on
-                ? "bg-chalk font-semibold text-canvas shadow-[0_1px_2px_rgb(0_0_0/0.18)]"
-                : "text-ink-2 hover:bg-surface hover:text-ink",
+                ? "bg-primary text-primary-ink"
+                : "text-ink-2 hover:bg-surface-2 hover:text-ink",
             )}
           >
             {option.label}

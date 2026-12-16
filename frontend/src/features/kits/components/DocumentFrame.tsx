@@ -43,7 +43,7 @@ export function DocumentFrame({ src, title }: { src: string; title: string }) {
           setHeight(Math.max(1123, doc?.documentElement.scrollHeight ?? 1123));
           setLoaded(true);
         }}
-        className="absolute left-0 top-0 origin-top-left rounded-doc bg-white shadow-sheet"
+        className="absolute left-0 top-0 origin-top-left rounded-doc border border-line-strong bg-white"
         style={{
           width: PAGE_WIDTH,
           height,

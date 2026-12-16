@@ -79,7 +79,7 @@ export function LiveDocument({
             title={title}
             onLoad={(event) => onLoad(url, event.currentTarget)}
             className={cn(
-              "absolute left-0 top-0 origin-top-left bg-white shadow-sheet transition-opacity duration-200",
+              "absolute left-0 top-0 origin-top-left bg-white ring-1 ring-line-strong transition-opacity duration-200",
               url === frames.shown
                 ? "opacity-100"
                 : "pointer-events-none opacity-0",

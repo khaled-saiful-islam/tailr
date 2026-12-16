@@ -1,5 +1,4 @@
 import { Check, CircleDashed } from "lucide-react";
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { Pulse } from "../api";
@@ -10,9 +9,10 @@ type Company = NonNullable<Pulse["companies"]>[number];
 
 const money = (amount: number) => amount.toLocaleString("en-MY");
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
+/** One part of the picture: a small label on a hairline, no box. */
+function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-panel border border-line bg-surface p-5 sm:p-6">
+    <div className="border-t border-line pt-4">
       <h3 className="type-label text-ink-2">{title}</h3>
       {children}
     </div>
@@ -22,7 +22,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
 /** Each in-demand skill as a bar: how many of this week's jobs require it. */
 export function SkillDemand({ skills }: { skills: Skill[] }) {
   return (
-    <Card title="Skills they ask for">
+    <Part title="Skills they ask for">
       {skills.length === 0 ? (
         <p className="mt-2 text-ink-2">
           This week's ads didn't name clear skills.
@@ -33,7 +33,7 @@ export function SkillDemand({ skills }: { skills: Skill[] }) {
             Share of this week's jobs that require each one.
           </p>
           <ul className="mt-4 flex flex-col gap-3.5">
-            {skills.map((skill, index) => (
+            {skills.map((skill) => (
               <li key={skill.name}>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <span className="flex flex-wrap items-center gap-x-1.5">
@@ -61,20 +61,12 @@ export function SkillDemand({ skills }: { skills: Skill[] }) {
                   aria-hidden
                   className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-3"
                 >
-                  <motion.div
+                  <div
                     className={cn(
                       "h-full rounded-full",
                       skill.have ? "bg-ink" : "bg-tape",
                     )}
-                    style={{ originX: 0, width: `${skill.share}%` }}
-                    initial={{ scaleX: 0 }}
-                    whileInView={{ scaleX: 1 }}
-                    viewport={{ once: true }}
-                    transition={{
-                      duration: 0.6,
-                      delay: index * 0.05,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
+                    style={{ width: `${skill.share}%` }}
                   />
                 </div>
               </li>
@@ -82,7 +74,7 @@ export function SkillDemand({ skills }: { skills: Skill[] }) {
           </ul>
         </>
       )}
-    </Card>
+    </Part>
   );
 }
 
@@ -102,7 +94,7 @@ export function PayRange({
   minimum: number | null;
 }) {
   return (
-    <Card title="Typical pay">
+    <Part title="Typical pay">
       {pay ? (
         <>
           <p className="type-figure mt-2 text-[1.75rem] leading-tight">
@@ -124,7 +116,7 @@ export function PayRange({
           Too few ads stated pay this week to say.
         </p>
       )}
-    </Card>
+    </Part>
   );
 }
 
@@ -147,7 +139,7 @@ export function WorkModes({
     .map((mode) => `${mode.label} ${modes[mode.key]}`)
     .join(", ");
   return (
-    <Card title="Where you'd work">
+    <Part title="Where you'd work">
       <div
         role="img"
         aria-label={`Work mode of ${total} jobs: ${described}`}
@@ -173,14 +165,14 @@ export function WorkModes({
           </li>
         ))}
       </ul>
-    </Card>
+    </Part>
   );
 }
 
 export function CompaniesHiring({ companies }: { companies: Company[] }) {
   if (companies.length === 0) return null;
   return (
-    <Card title="Hiring the most">
+    <Part title="Hiring the most">
       <ol className="mt-2 flex flex-col divide-y divide-line">
         {companies.map((company) => (
           <li
@@ -194,6 +186,6 @@ export function CompaniesHiring({ companies }: { companies: Company[] }) {
           </li>
         ))}
       </ol>
-    </Card>
+    </Part>
   );
 }

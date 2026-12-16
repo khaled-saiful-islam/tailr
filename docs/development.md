@@ -110,11 +110,12 @@ excluded.
 - Text never truncates or overlaps; it wraps (`overflow-wrap: anywhere` is global).
 - Check every page at 1440, 1024, 768 and 390 px, light and dark.
 - Visible focus (chalk-blue outline) on everything interactive.
-- Colour only through tokens; check the shell in more than one palette (Classic and Fern
-  cover the extremes) as well as light and dark.
-- Motion answers user actions, one orchestrated moment per page; use the primitives in
-  `src/components/motion/` and the `hover-lift` / `press` utilities. The reduced-motion
-  preference is respected globally. Never remove an existing animation in a redesign.
+- Colour only through tokens; check light and dark. Each area owns one index-tab hue
+  (Home yellow, Jobs green, Applications violet, Profile orange); stages reuse them.
+- Motion is limited to three moments: the date stamp landing when an application is
+  marked sent, the stage tab changing colour, and the colour band across the top when you change
+  area (confirmed 2026-12-16). Everything else appears at once; don't add entrance,
+  stagger or count-up animation. Reduced motion is respected globally.
 - Copy follows [ux-language.md](ux-language.md): plain words, no internal names (brief,
   radar, kit, fit) on screen, sentence case, active verbs, buttons say what happens.
 - Slow work (AI, job sites) never blocks a page: start a background task and follow it

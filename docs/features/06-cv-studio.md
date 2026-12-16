@@ -10,39 +10,48 @@ link. **My profile**, **My CV** and **My website** sit together under **Profile*
 
 ## What users see (`/profile/cv`)
 
-- **Download PDF** at the top, always; it waits while edits are saving.
-- A live preview of the exact document the PDF prints, with faint lines where pages
-  end and a page count. Updates swap in without flashing.
-- **Design**
-  - Five designs, shown as thumbnails of the user's own CV:
+One screen, led by the CV itself. Download is the main action; the words, AI edits, layout
+and sharing open in dialogs.
 
-    | Design | Character | Best for |
-    |---|---|---|
-    | Meridian | Two columns, tinted side panel on every page, serif headings | Most roles |
-    | Ledger | Swiss grid, one column, mono labels | Online application systems (ATS) |
-    | Atelier | Colour band, bold display name, side column | Modern, creative roles |
-    | Monogram | Centred, spacious, fine rules | Senior roles |
-    | Broadsheet | Newspaper masthead, drop cap, two columns | Business, communications |
+- **Download PDF** at the top, always; it waits while edits are saving. Beside it, **Share a
+  link** (**Shared by link** once it's on).
+- **Design**: a row of the five designs above the CV, shown as thumbnails of the user's own
+  CV (it scrolls sideways on phones). The chosen one carries a tab with a check; under the
+  row, its one-line note and "Your words stay the same when you switch."
 
-  - Six colours, photo (optional; initials otherwise), spacing (comfortable or compact),
-    paper (A4 or US Letter), headings in English or Bahasa Malaysia, show email, show
-    phone (own downloads only), and which sections appear.
-- **Words**: the same editor as Your application (headline, summary, every line with the
-  profile facts it came from, skills). The user is the author: their edits aren't
-  re-checked.
-- **Improve with AI** (runs in the background and shows in **Working on it**; a notification
-  says when it's done):
-  - Polish every line (impact first, sharper headline, new summary)
-  - Fit on one page
-  - New headline and summary
-  - Translate to Bahasa Malaysia / English
-  - Free text ("Emphasise leadership. Aim at product manager roles.")
-  - After each: what changed, lines checked, lines put back, skills left out, and
+  | Design | Character | Best for |
+  |---|---|---|
+  | Meridian | Two columns, tinted side panel on every page, serif headings | Most roles |
+  | Ledger | Swiss grid, one column, mono labels | Online application systems (ATS) |
+  | Atelier | Colour band, bold display name, side column | Modern, creative roles |
+  | Monogram | Centred, spacious, fine rules | Senior roles |
+  | Broadsheet | Newspaper masthead, drop cap, two columns | Business, communications |
+
+- The CV, large: a live preview of the exact document the PDF prints, with faint lines
+  where pages end and a page count. Updates swap in without flashing.
+- Beside it (above it on narrower screens): **Colour** (six swatches), then **Improve with
+  AI**, **Edit words** and **More options**.
+- **More options**: **Photo** (optional; initials otherwise), **Page** (spacing comfortable
+  or compact, paper A4 or US Letter, **Headings in** English or Bahasa Malaysia),
+  **Contact** (**Show my email**, **Show my phone number on my downloads**) and
+  **Sections** (which appear).
+- **Edit words**: the same editor as Your application (headline, summary, every line with
+  the profile facts it came from, skills), for this CV only. The user is the author: their
+  edits aren't re-checked.
+- **Improve with AI** (pen icon; runs in the background and shows in **Working on it**; a
+  notification says when it's done):
+  - **Polish every line** (impact first, sharper headline, new summary)
+  - **Fit on one page**
+  - **New headline and summary**
+  - **Translate to Bahasa Malaysia** / **Translate to English**
+  - **Or say what you want** ("Emphasise leadership and mentoring. Aim at product manager
+    roles.") and **Apply**
+  - **Last change**: what changed, lines checked, lines put back, skills left out, and
     **Undo this change**.
-- When the profile changes after the CV was written: a banner offers **Start again from
-  my profile** (keeps the design, replaces the words).
-- **Share**: Off / Anyone with the link / Public, the address (shared with the
-  portfolio), copy link, open, QR code.
+- When the profile changes after the CV was written: "Your profile changed since this CV
+  was written." with **Start again from my profile** (keeps the design, replaces the words).
+- **Share a link**: **Who can see your CV** (Off / Anyone with the link / Public), the
+  address (shared with the portfolio), **Copy link**, **Open**, **QR code**.
 
 ## The share page (`/cv/<address>`)
 

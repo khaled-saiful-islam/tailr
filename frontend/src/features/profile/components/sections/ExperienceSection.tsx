@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Panel, Select, Switch, TextArea } from "@/components/ui/controls";
+import { Select, Switch, TextArea } from "@/components/ui/controls";
+import { Section } from "../Section";
 import { moveById, removeById, updateById } from "@/lib/list";
 import {
   emptyExperience,
@@ -29,7 +30,7 @@ export function ExperienceSection({ doc, update, issues }: SectionProps) {
     set(updateById(items, id, value));
 
   return (
-    <Panel
+    <Section
       id="experience"
       title="Experience"
       description="Newest first. Tailr writes your CVs and applications from the achievements here."
@@ -39,7 +40,7 @@ export function ExperienceSection({ doc, update, issues }: SectionProps) {
           No roles yet. Add your current or most recent job first.
         </EmptyHint>
       )}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col">
         {items.map((item, index) => (
           <ItemCard
             key={item.id}
@@ -146,7 +147,7 @@ export function ExperienceSection({ doc, update, issues }: SectionProps) {
           Add a role
         </AddButton>
       </div>
-    </Panel>
+    </Section>
   );
 }
 
@@ -158,7 +159,7 @@ export function ProjectsSection({ doc, update, issues }: SectionProps) {
     set(updateById(items, id, value));
 
   return (
-    <Panel
+    <Section
       id="projects"
       title="Projects"
       description="Side projects, open source, research: anything that shows your work."
@@ -168,7 +169,7 @@ export function ProjectsSection({ doc, update, issues }: SectionProps) {
           Optional, but great for showing skills your jobs don't.
         </EmptyHint>
       )}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col">
         {items.map((item, index) => (
           <ItemCard
             key={item.id}
@@ -236,6 +237,6 @@ export function ProjectsSection({ doc, update, issues }: SectionProps) {
           Add a project
         </AddButton>
       </div>
-    </Panel>
+    </Section>
   );
 }

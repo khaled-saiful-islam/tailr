@@ -1,10 +1,12 @@
 import type { Match } from "../api";
 import {
   foundLabel,
+  jobLine,
   payLabel,
   placeLabel,
   sentence,
   sourceLabel,
+  splitAtBar,
 } from "../format";
 
 const job = (overrides: Partial<Match["job"]>): Match["job"] =>
@@ -70,5 +72,40 @@ describe("when a job reached your list", () => {
     expect(foundLabel({ created_at: at(2), origin: "pasted" }, now)).toBe(
       "Added 2 days ago",
     );
+  });
+});
+
+describe("a job's one-line summary", () => {
+  it("joins company, place and pay, skipping what's missing", () => {
+    expect(
+      jobLine(
+        job({
+          company: "Grab",
+          location: "Petaling Jaya, Selangor, Malaysia",
+          salary_min: 9000,
+          salary_max: 12000,
+        }),
+      ),
+    ).toBe("Grab · Petaling Jaya · RM 9,000 to 12,000 a month");
+    expect(jobLine(job({ company: "Grab", location: null }))).toBe("Grab");
+  });
+});
+
+describe("splitting jobs at the minimum match", () => {
+  const match = (id: string, score: number) => ({ id, score }) as Match;
+
+  it("puts jobs at or above the bar first, each side best first", () => {
+    const { good, other } = splitAtBar(
+      [match("a", 55), match("b", 90), match("c", 60), match("d", 72)],
+      60,
+    );
+    expect(good.map((m) => m.id)).toEqual(["b", "d", "c"]);
+    expect(other.map((m) => m.id)).toEqual(["a"]);
+  });
+
+  it("leaves the input as it was", () => {
+    const items = [match("a", 10), match("b", 90)];
+    splitAtBar(items, 50);
+    expect(items.map((m) => m.id)).toEqual(["a", "b"]);
   });
 });

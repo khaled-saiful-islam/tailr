@@ -1,8 +1,8 @@
 import { Check } from "lucide-react";
-import { motion } from "motion/react";
 import { Tabs } from "radix-ui";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
+import { cn } from "@/lib/cn";
 import { copyText } from "@/lib/clipboard";
 import { useVersionedAutosave } from "@/lib/useVersionedAutosave";
 import { SaveIndicator } from "@/features/profile/components/SaveIndicator";
@@ -46,17 +46,9 @@ type TabValue = (typeof TABS)[number]["value"];
 const isTab = (value: string | null): value is TabValue =>
   TABS.some((item) => item.value === value);
 
-/** Each tab's content slides in when it opens. */
+/** One tab's content. Only the tab itself moves; the content shows at once. */
 function Pane({ children }: { children: ReactNode }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div>{children}</div>;
 }
 
 /** A prepared application: the steps to apply, how it's written, then each document. */
@@ -133,61 +125,73 @@ export function KitWorkspace({
   };
 
   return (
-    <div className="mt-8 flex flex-col gap-6">
+    <div className="mt-10 flex flex-col gap-10">
       <ApplySteps
         kit={kit}
         progress={progress}
         onOpen={open}
         onSite={() => mark("site")}
       />
-      <WritingCard
-        key={`${kit.language}-${kit.tone}-${kit.status}`}
-        kit={kit}
-      />
-      <TrustStrip kit={kit} />
+      <div>
+        <WritingCard
+          key={`${kit.language}-${kit.tone}-${kit.status}`}
+          kit={kit}
+        />
+        <TrustStrip kit={kit} />
+      </div>
 
       <Tabs.Root
         id="application-tabs"
         value={tab}
         onValueChange={setTab}
-        className="mt-4 scroll-mt-24 lg:scroll-mt-6"
+        className="scroll-mt-24 lg:scroll-mt-6"
       >
+        {/* The documents are the folder's index tabs, standing on its edge in the Jobs hue. */}
         <Tabs.List
           aria-label="Your application"
-          className="flex flex-wrap gap-x-1 border-b border-line"
+          className="flex flex-wrap items-end gap-x-0.5 gap-y-1 border-b-[3px] sm:gap-x-1 border-[color:var(--tab)]"
         >
-          {TABS.map((item) => (
-            <Tabs.Trigger
-              key={item.value}
-              value={item.value}
-              className="relative flex h-11 items-center gap-1.5 px-3.5 text-[0.9375rem] font-medium text-ink-2 transition-colors hover:text-ink data-[state=active]:text-ink"
-            >
-              {item.label}
-              {ticked[item.value] && (
-                <>
-                  <Check
+          {TABS.map((item) => {
+            const active = tab === item.value;
+            return (
+              <Tabs.Trigger
+                key={item.value}
+                value={item.value}
+                className={cn(
+                  "type-tab relative flex h-10 items-center gap-1.5 rounded-t-[6px] px-2.5 text-[0.8125rem] transition-colors sm:px-4",
+                  active
+                    ? "text-[color:var(--tab-ink)]"
+                    : "bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink",
+                )}
+              >
+                {active && (
+                  <span
                     aria-hidden
-                    className="size-3.5 text-fit-strong"
-                    strokeWidth={3}
+                    className="absolute inset-0 rounded-t-[6px] bg-[color:var(--tab)]"
                   />
-                  <span className="sr-only">, done</span>
-                </>
-              )}
-              {tab === item.value && (
-                <motion.span
-                  layoutId="application-tab-line"
-                  aria-hidden
-                  className="absolute inset-x-1.5 -bottom-px h-[3px] rounded-full bg-tape"
-                  transition={{ type: "spring", stiffness: 480, damping: 36 }}
-                />
-              )}
-            </Tabs.Trigger>
-          ))}
+                )}
+                <span className="relative">{item.label}</span>
+                {ticked[item.value] && (
+                  <>
+                    <Check
+                      aria-hidden
+                      className={cn(
+                        "relative size-3.5",
+                        !active && "text-fit-strong",
+                      )}
+                      strokeWidth={3}
+                    />
+                    <span className="sr-only">, done</span>
+                  </>
+                )}
+              </Tabs.Trigger>
+            );
+          })}
         </Tabs.List>
 
         <Tabs.Content
           value="resume"
-          className="mt-6 focus-visible:outline-none"
+          className="mt-8 focus-visible:outline-none"
         >
           <Pane>
             <DocumentPanel
@@ -224,7 +228,7 @@ export function KitWorkspace({
         </Tabs.Content>
         <Tabs.Content
           value="letter"
-          className="mt-6 focus-visible:outline-none"
+          className="mt-8 focus-visible:outline-none"
         >
           <Pane>
             <DocumentPanel
@@ -265,13 +269,13 @@ export function KitWorkspace({
         </Tabs.Content>
         <Tabs.Content
           value="answers"
-          className="mt-6 focus-visible:outline-none"
+          className="mt-8 focus-visible:outline-none"
         >
           <Pane>{kit.extras && <AnswersPanel extras={kit.extras} />}</Pane>
         </Tabs.Content>
         <Tabs.Content
           value="interview"
-          className="mt-6 focus-visible:outline-none"
+          className="mt-8 focus-visible:outline-none"
         >
           <Pane>
             {kit.extras && (

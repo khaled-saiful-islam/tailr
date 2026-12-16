@@ -187,7 +187,7 @@ export function CaseStudyEditor({
                     onClick={() =>
                       set({ gallery: gallery.filter((g) => g !== id) })
                     }
-                    className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-surface text-pin shadow-sheet"
+                    className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full border border-line-strong bg-surface text-pin"
                   >
                     <Trash2 className="size-3" aria-hidden />
                   </button>

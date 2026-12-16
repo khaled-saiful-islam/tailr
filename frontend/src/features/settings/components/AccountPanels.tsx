@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
-import { Panel, Switch } from "@/components/ui/controls";
+import { Switch } from "@/components/ui/controls";
+import { Section } from "@/features/profile/components/Section";
 import { Field } from "@/components/ui/Field";
 import { useUpdateMe, type User } from "@/features/auth/api";
 import { AppearancePicker } from "./AppearancePicker";
@@ -27,7 +28,7 @@ export function YouPanel({ user }: { user: User }) {
   };
 
   return (
-    <Panel
+    <Section
       id="you"
       title="You"
       description="How Tailr greets you. Your CV and website use the name in your profile."
@@ -54,7 +55,7 @@ export function YouPanel({ user }: { user: User }) {
         You sign in with {user.username ? `${user.username} or ` : ""}
         {user.email}.
       </p>
-    </Panel>
+    </Section>
   );
 }
 
@@ -69,7 +70,7 @@ export function PreferencesPanel({ user }: { user: User }) {
     });
 
   return (
-    <Panel
+    <Section
       id="preferences"
       title="Preferences"
       description="Saved as soon as you change them."
@@ -89,8 +90,7 @@ export function PreferencesPanel({ user }: { user: User }) {
           <AppearancePicker className="mt-3 max-w-[26rem]" />
           <p className="mt-3 text-[0.8125rem] text-ink-3">
             Saved to your account, so it follows you to every device. You can
-            also change it from the sun or moon button beside your
-            notifications.
+            also change it from your account menu.
           </p>
         </div>
 
@@ -109,10 +109,10 @@ export function PreferencesPanel({ user }: { user: User }) {
           />
           <p className="mt-1.5 pl-[3.25rem] text-[0.8125rem] text-ink-3">
             The best new jobs and how well they match you, on the days Tailr
-            searches. You can also turn this off in Job preferences.
+            searches. You can also turn this off in Search settings.
           </p>
         </div>
       </div>
-    </Panel>
+    </Section>
   );
 }

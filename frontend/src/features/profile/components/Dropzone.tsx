@@ -1,5 +1,4 @@
 import { FileUp } from "lucide-react";
-import { motion } from "motion/react";
 import { useId, useRef, useState, type DragEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
@@ -14,7 +13,7 @@ interface DropzoneProps {
   onReject: (message: string) => void;
 }
 
-/** A cutting mat for your CV: drop a file on it, or choose one. */
+/** One place to drop your CV, or a button to choose it. */
 export function Dropzone({ busy, onFile, onReject }: DropzoneProps) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -39,36 +38,26 @@ export function Dropzone({ busy, onFile, onReject }: DropzoneProps) {
   };
 
   return (
-    <motion.div
+    <div
       onDragOver={(event) => {
         event.preventDefault();
         if (!busy) setOver(true);
       }}
       onDragLeave={() => setOver(false)}
       onDrop={onDrop}
-      animate={{ y: over ? -4 : 0, scale: over ? 1.01 : 1 }}
-      transition={{ type: "spring", stiffness: 300, damping: 24 }}
       className={cn(
-        "pattern-paper relative flex min-h-[19rem] flex-col items-center justify-center rounded-sheet border-2 border-dashed px-6 py-12 text-center transition-colors",
+        "flex min-h-[17rem] flex-col items-center justify-center rounded-panel border-2 border-dashed px-6 py-12 text-center transition-colors",
         over
-          ? "border-tape bg-[color-mix(in_oklab,var(--tape)_8%,var(--canvas))]"
-          : "border-line-strong",
+          ? "border-hue-profile bg-[color-mix(in_oklab,var(--hue-profile)_7%,var(--canvas))]"
+          : "border-ink-3/60",
       )}
     >
-      <motion.div
-        animate={{ rotate: over ? -6 : 0, y: over ? -6 : 0 }}
-        className={cn(
-          "grid size-16 place-items-center rounded-[18px] shadow-sheet",
-          over ? "bg-tape text-tape-ink" : "bg-surface text-ink",
-        )}
-      >
-        {busy ? (
-          <Spinner className="size-7" label="Uploading" />
-        ) : (
-          <FileUp className="size-7" aria-hidden />
-        )}
-      </motion.div>
-      <p className="type-heading mt-6">
+      {busy ? (
+        <Spinner className="size-7 text-ink-2" label="Uploading" />
+      ) : (
+        <FileUp className="size-8 text-ink-2" strokeWidth={1.75} aria-hidden />
+      )}
+      <p className="type-heading mt-5">
         {busy
           ? "Uploading your CV"
           : over
@@ -100,6 +89,6 @@ export function Dropzone({ busy, onFile, onReject }: DropzoneProps) {
           event.target.value = "";
         }}
       />
-    </motion.div>
+    </div>
   );
 }

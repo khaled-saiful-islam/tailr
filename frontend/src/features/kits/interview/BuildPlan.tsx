@@ -1,7 +1,7 @@
 /** The call to build the full interview plan, and its progress while it's written. */
-import { Check, RefreshCw, Sparkles } from "lucide-react";
-import { motion } from "motion/react";
+import { Check, PenLine, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface Builder {
   build: () => void;
@@ -20,14 +20,10 @@ const INCLUDED = [
 function Working({ stage }: { stage: string | null }) {
   return (
     <div className="mt-4" aria-live="polite">
-      <div className="h-1.5 overflow-hidden rounded-full bg-surface-3">
-        <motion.div
-          className="h-full w-1/3 rounded-full bg-chalk"
-          animate={{ x: ["-100%", "300%"] }}
-          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-        />
-      </div>
-      <p className="mt-2 font-medium">{stage ?? "Starting"}…</p>
+      <p className="flex items-center gap-2 font-semibold">
+        <Spinner className="size-4" label="Building your plan" />
+        {stage ?? "Starting"}…
+      </p>
       <p className="text-[0.875rem] text-ink-2">
         About a minute. You can keep working; Tailr tells you when it's ready.
       </p>
@@ -45,12 +41,9 @@ export function BuildPlan({
   return (
     <section
       aria-labelledby="build-plan-heading"
-      className="rounded-sheet border border-chalk/30 bg-chalk-soft/50 p-5 sm:p-6"
+      className="border-y border-line py-5"
     >
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-chalk text-surface">
-          <Sparkles className="size-5" aria-hidden />
-        </span>
         <div className="min-w-0 flex-1">
           <h3 id="build-plan-heading" className="type-heading">
             Get ready properly: build your full interview plan
@@ -76,7 +69,7 @@ export function BuildPlan({
           <Button
             onClick={builder.build}
             disabled={!ready}
-            icon={<Sparkles className="size-4" aria-hidden />}
+            icon={<PenLine className="size-4" aria-hidden />}
           >
             Build my full plan
           </Button>

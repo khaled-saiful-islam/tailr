@@ -2,43 +2,36 @@
 
 **Status:** shipped in M9.
 
-## Settings (`/settings`, from the account menu)
+## Account settings (`/settings`, from the account menu)
+
+**You**, **Preferences** and **Password** are always open; the rest sit under **More
+options**.
 
 | Section | What it does |
 |---|---|
 | **You** | Your name. (Your CV and portfolio use the name in your profile.) |
-| **Preferences** | Time zone (searchable, Kuala Lumpur first), which decides when the daily job update runs and how the streak counts days. **Appearance**: Light, Dark or Match my device, and a colour palette (Classic, Lagoon, Orchid or Fern; see below). **Email me my daily job update**. All saved as you change them. |
-| **AI use** | Today's AI use against your daily allowance (a rolling 24 hours), the number of AI requests, and a clear note if an administrator has switched AI off for you. |
-| **Security** | Change your password (signs out every other device). Where you're signed in: each device ("Chrome on macOS"), its address and when it was last active, with **Sign out everywhere else**. |
-| **Your data** | **Download my data**: one JSON file with your account (including theme and palette), profile, imports, job preferences, job searches, jobs (matches), applications you prepared (kits, including interview plans and practice), CV, portfolio and its messages, pictures (by address), My applications, weekly goal, days you checked your jobs, notifications and AI use. Never passwords or session secrets. **Delete my account**: asks for your password, then removes everything, including stored pictures, imported CV files and preview images. Anonymous AI usage counts are kept for billing. |
+| **Preferences** | Time zone (searchable, Kuala Lumpur first), which decides when the daily job update runs and how days in a row are counted. **Appearance**: Light, Dark or Match my device (see below). **Email me my daily job update**. All saved as you change them. |
+| **Password** | Change your password (signs out every other device). |
+| **More options** › **Where you're signed in** | Each device ("Chrome on macOS"), its address and when it was last active, with **Sign out everywhere else**. |
+| **More options** › **AI use** | Today's AI use against your daily allowance (a rolling 24 hours), the number of AI requests, and a clear note if an administrator has switched AI off for you. |
+| **More options** › **Your data** | **Download my data**: one JSON file with your account (including theme), profile, imports, search settings, job searches, jobs (matches), applications you prepared (kits, including interview plans and practice), CV, portfolio and its messages, pictures (by address), Applications, weekly goal, days you checked your jobs, notifications and AI use. Never passwords or session secrets. **Delete my account**: asks for your password, then removes everything, including stored pictures, imported CV files and preview images. Anonymous AI usage counts are kept for billing. |
 
 A shared demo account (`is_demo`) can't change its password, sign others out or be
 deleted, so the next visitor finds it as you did; the page says so.
 
-## Appearance (themes and colour palettes)
+## Appearance
 
-The **Appearance** picker sits in the side rail above the account (labelled with the
-current choice, e.g. "Device (dark), Classic"), behind the sun/moon in the phone's top bar,
-and in Settings › Preferences. All three use the same control.
+**Appearance** sits in the account menu (the avatar at the foot of the side rail, or top
+right on phones) and in Account settings › Preferences.
 
-- Theme: **Light**, **Dark** or **Match my device**.
-- Palette, each with a light and a dark version that tints the neutrals as well as the
-  accents:
-
-  | Palette | Character (light / dark) |
-  |---|---|
-  | **Classic** (`tape`, default) | Navy and measuring-tape yellow / deep night with a yellow glow |
-  | **Lagoon** (`lagoon`) | Deep teal and aqua / dark sea with bright aqua |
-  | **Orchid** (`orchid`) | Plum and lilac / near-black violet with soft lilac |
-  | **Fern** (`fern`) | Forest green and fresh leaf / dark moss with leaf green |
-
-- The choice is saved to your account (`theme`, `palette` on `PATCH /auth/me`), so it follows
-  you to every device and is applied on sign-in. Before the first paint, `index.html` sets
-  `data-theme` and `data-palette` from the last choice on this device, so there's no flash.
-- Switching spreads the new look as a circle from where you clicked (View Transitions, where
-  the browser supports it); otherwise it fades. Reduced motion skips both.
-- Every text colour meets WCAG AA (4.5:1) on the page, card and raised-card colours in all
-  eight palette and theme combinations.
+- Theme: **Light**, **Dark** or **Match my device**. There is one colour identity; the
+  four palettes (Classic, Lagoon, Orchid, Fern) were removed in the folder redesign
+  (2026-12-16). The account's `palette` field is still accepted but ignored.
+- The choice is saved to your account (`theme` on `PATCH /auth/me`), so it follows you to
+  every device and is applied on sign-in. Before the first paint, `index.html` sets
+  `data-theme` from the last choice on this device, so there's no flash.
+- Every text colour meets WCAG AA (4.5:1) on the page and surface colours in light and
+  dark.
 
 ## Admin (`/admin`, administrators only)
 
@@ -56,7 +49,7 @@ Visible in the side rail and the account menu for administrators; everyone else 
 - **One person** (a sheet): their AI use by purpose and per day, their applications, kits,
   matches and signed-in devices, and the switches:
   - **Account active**: turning it off signs them out everywhere at once, and they can't sign in until it's back on.
-  - **AI**: off stops every AI feature for them (tailoring, drafting, reviews, CV edits).
+  - **AI features**: off stops every AI feature for them (tailoring, drafting, reviews, CV edits).
   - **Daily AI allowance**: their own token limit, or the default (`AI_DAILY_BUDGET_TOKENS`, 1.5M). 0 means no limit.
   - **Make admin** / **Remove admin**.
 
@@ -69,7 +62,7 @@ Builds a complete account from fixed data, with no AI and no job-site calls, so 
 install shows every feature: sign in as **`demo`** / **`Tailr-demo-2026`** (set
 `SEED_DEMO_PASSWORD`; production refuses the default).
 
-It holds a senior AI engineer's profile, job preferences, today's job search, 11 jobs over
+It holds a senior AI engineer's profile, search settings, today's job search, 11 jobs over
 the last few weeks (so Market Pulse is ready; saved ones stay past 14 days), two
 truth-checked prepared applications (the Teratai Bank one with a full interview plan:
 pitch, questions of every kind with cited stories, questions to ask, checklist), a shared
@@ -84,15 +77,15 @@ rebuilds it from scratch (`app/scripts/seed_demo.py`, `demo_*.py`).
   first), on a desktop and a phone (22 tests):
   - visitors: sign-in, a public portfolio and a case study, a shared CV, a missing address
     (404);
-  - the daily loop: Home (today's jobs, this week, what employers want); a job's match,
-    then My applications (Needs you now) and an application's page; a prepared
-    application with its breadcrumb, four steps and How it's written; profile, My CV,
-    My website, job preferences and settings; job preferences never searching on their
-    own;
+  - the daily loop: Home (today's jobs, Needs you now, this week); a job's match, then
+    Applications and an application's page (its **Change** stage menu and what to do
+    now); a prepared application with its breadcrumb, four steps and How it's written;
+    profile, My CV, My website, search settings and account settings; search settings
+    never searching on their own, only on **Check**;
   - admin: the panel, and that others are kept out.
 
   No page may scroll sideways, and axe finds no serious or critical WCAG 2.2 AA problems
-  on sign-in, Home, My applications, an application's page, Your application,
+  on sign-in, Home, Applications, an application's page, Your application,
   settings, admin and a public portfolio.
 - Every app page was checked at 1440, 1024, 768 and 390 pixels, light and dark, for
   sideways scrolling and words split across lines.
@@ -101,7 +94,7 @@ rebuilds it from scratch (`app/scripts/seed_demo.py`, `demo_*.py`).
 
 | Method | Path | What it does |
 |---|---|---|
-| GET / PATCH | `/api/v1/auth/me` | Your account; change name, time zone, theme, palette, email digest |
+| GET / PATCH | `/api/v1/auth/me` | Your account; change name, time zone, theme, email digest |
 | POST | `/api/v1/auth/password` | Change your password |
 | GET | `/api/v1/auth/sessions` | Where you're signed in |
 | POST | `/api/v1/auth/sessions/sign-out-others` | Sign out every other device |
@@ -119,6 +112,7 @@ rebuilds it from scratch (`app/scripts/seed_demo.py`, `demo_*.py`).
   (`allowance`, `enforce_daily_budget`, and `reserve`/`release`, which hold an estimate in
   Redis while a call runs so parallel calls can't overshoot the allowance),
   `app/scripts/seed_demo.py` and `demo_*.py` (`demo_interview.py` writes the interview plan).
-- Frontend: `src/features/settings/` (`useAppearance.ts`, `components/AppearancePicker.tsx`,
-  `AppearanceButton.tsx`), `src/app/appearance.ts`, `src/features/admin/`.
+- Frontend: `src/features/settings/` (`useAppearance.ts`, `components/AppearancePicker.tsx`),
+  `src/app/layouts/AccountMenu.tsx` (Appearance in the account menu),
+  `src/app/appearance.ts`, `src/features/admin/`.
 - End-to-end: `e2e/` (Playwright and axe).

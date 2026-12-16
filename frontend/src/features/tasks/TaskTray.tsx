@@ -10,13 +10,17 @@ function StatusIcon({ task }: { task: Task }) {
   if (isActive(task))
     return (
       <span aria-hidden className="text-ink-2">
-        <Spinner className="size-4" />
+        <Spinner className="size-[18px]" />
       </span>
     );
   return task.status === "failed" ? (
-    <CircleAlert className="size-4 text-pin" aria-hidden />
+    <CircleAlert className="size-[18px] text-pin" aria-hidden />
   ) : (
-    <Check className="size-4 text-ink-2" aria-hidden />
+    <Check
+      className="size-[18px] text-fit-strong"
+      strokeWidth={2.5}
+      aria-hidden
+    />
   );
 }
 
@@ -38,8 +42,8 @@ function Row({
 }) {
   const active = isActive(task);
   return (
-    <li className="flex gap-3 rounded-control px-2.5 py-2.5">
-      <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-surface-2">
+    <li className="mx-4 flex gap-3 border-b border-line py-3 last:border-b-0">
+      <span className="mt-0.5 shrink-0">
         <StatusIcon task={task} />
       </span>
       <div className="min-w-0 flex-1">
@@ -61,7 +65,7 @@ function Row({
         <Link
           to={task.link}
           onClick={onOpen}
-          className="self-center rounded-control px-2 py-1.5 text-[0.875rem] font-semibold text-chalk hover:bg-chalk-soft"
+          className="inline-flex h-8 items-center self-center whitespace-nowrap rounded-control border-[1.5px] border-primary px-2.5 text-[0.875rem] font-bold text-primary transition-colors hover:bg-primary hover:text-primary-ink dark:border-line-strong dark:text-ink"
         >
           Open<span className="sr-only">: {task.title}</span>
         </Link>
@@ -111,7 +115,7 @@ export function TaskTray({
             ? `What Tailr is working on, ${running} running`
             : "What Tailr is working on"
         }
-        className="relative grid size-9 shrink-0 place-items-center rounded-[9px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink data-[state=open]:bg-surface-2 data-[state=open]:text-ink"
+        className="relative grid size-9 shrink-0 place-items-center rounded-control text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink data-[state=open]:bg-surface-2 data-[state=open]:text-ink"
       >
         {running > 0 ? (
           <span aria-hidden className="text-ink">
@@ -135,10 +139,10 @@ export function TaskTray({
           align={align}
           sideOffset={8}
           collisionPadding={16}
-          className="z-50 w-[min(23rem,calc(100vw-2rem))] animate-pop rounded-panel border border-line bg-surface text-ink shadow-sheet outline-none"
+          className="z-50 w-[min(24rem,calc(100vw-2rem))] animate-pop overflow-hidden rounded-sheet border border-line-strong bg-surface text-ink shadow-sheet outline-none"
         >
-          <div className="border-b border-line px-4 py-3">
-            <h2 className="font-semibold">Working on it</h2>
+          <div className="mx-4 border-b-2 border-ink pb-2.5 pt-3.5">
+            <h2 className="text-[1.0625rem] font-bold">Working on it</h2>
             {running > 0 && (
               <p className="mt-0.5 text-[0.875rem] text-ink-2">
                 You can keep using Tailr. We'll tell you when each one is done.
@@ -151,7 +155,7 @@ export function TaskTray({
               happens here, so you can keep using Tailr.
             </p>
           ) : (
-            <ul className="max-h-[min(28rem,60vh)] overflow-y-auto p-1.5">
+            <ul className="max-h-[min(28rem,60vh)] overflow-y-auto">
               {items.map((task) => (
                 <Row
                   key={task.id}

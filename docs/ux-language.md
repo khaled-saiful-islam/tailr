@@ -19,11 +19,11 @@ track it under **My applications**.
 | **Jobs** | matches, brief | Every job Tailr found for you, best match first |
 | **daily job update** | Morning Brief, brief | The search Tailr runs every morning at your chosen time |
 | **Find new jobs now** | Run my brief now | Search right away (it runs in the background) |
-| **A quick look** / **Check now** | preview, scan, radar preview | On Job preferences: what your preferences would find right now; runs only when you press it |
+| **Quick check** / **Check** | preview, scan, radar preview | On Search settings: about how many recent jobs fit these settings; runs only when you press it |
 | **Found 3 days ago** | matched, ingested | When Tailr found a job (jobs stay 14 days unless saved) |
 | **Add a job by link** | paste, import a job | Add a job Tailr didn't find |
 | **today's new jobs** | today's brief, catch | What the latest search added |
-| **Job preferences** | Radar, job radar | The roles, places, pay and dealbreakers Tailr searches for |
+| **Search settings** | job preferences, radar | What Tailr searches for: job titles, where and pay, with the rest under More options |
 | **86% match** | 86% fit, Fit % | How well a job matches your CV and preferences |
 | Great / Good / Partial / Weak **match** | Strong fit, Stretch, Long shot | 85+, 70 to 84, 50 to 69, under 50 |
 | **minimum match** | fit bar, min fit | Jobs above it are called good matches and emailed |
@@ -55,8 +55,7 @@ track it under **My applications**.
 | **My CV** | CV Studio | Your CV in five designs, to download or share |
 | **My website** | Portfolio, public page | Your personal website |
 | **Account settings** | Settings | Name, password, email, your data |
-| **Appearance** | theme settings | Light, dark or match my device, and a colour palette |
-| **Classic**, **Lagoon**, **Orchid**, **Fern** | tape, themes 1–4 | The colour palettes (`tape` is Classic's internal name) |
+| **Appearance** | theme settings | Light, dark or match my device |
 | **Working on it** | task queue, jobs, background tasks | The list of slow work running for you, beside the bell |
 
 ## Style

@@ -1,56 +1,48 @@
-import { ChevronRight, ExternalLink } from "lucide-react";
+import { ChevronRight, CircleAlert, ExternalLink } from "lucide-react";
 import { Link } from "react-router";
 import { FitTape } from "@/components/ui/FitTape";
-import { cn } from "@/lib/cn";
+import { sentStamp } from "@/features/tracker/dates";
 import { STAGE_LABEL } from "@/features/tracker/stages";
 import type { Kit } from "../api";
 import { siteName } from "../options";
 import { isApplied } from "../status";
 
-function shortDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-MY", {
-    day: "numeric",
-    month: "short",
-  }).format(new Date(iso));
-}
-
-/** Where the application stands, in a word or two, with a colour to match. */
-function StatusPill({ kit }: { kit: Kit }) {
+/**
+ * Where the application stands, in the folder's marks: a stage tab while it's being
+ * written or checked, the violet date stamp once it's sent, a stage tab after that.
+ */
+function StatusMark({ kit }: { kit: Kit }) {
   const application = kit.application;
-  const [text, tint, dot] =
-    kit.status === "building"
-      ? [
-          "Being written",
-          "bg-[color-mix(in_oklab,var(--tape)_22%,var(--surface))]",
-          "bg-tape-deep",
-        ]
-      : kit.status === "failed"
-        ? ["Didn't finish", "bg-pin-soft", "bg-pin"]
-        : application && isApplied(kit)
-          ? [
-              application.stage === "applied" && application.applied_at
-                ? `Applied ${shortDate(application.applied_at)}`
-                : STAGE_LABEL[application.stage],
-              "bg-[color-mix(in_oklab,var(--fit-strong)_14%,var(--surface))]",
-              "bg-fit-strong",
-            ]
-          : ["Ready to check and send", "bg-chalk-soft", "bg-chalk"];
+  if (kit.status === "failed")
+    return (
+      <span className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-pin">
+        <CircleAlert className="size-4" aria-hidden />
+        Didn't finish
+      </span>
+    );
+  if (kit.status === "building")
+    return (
+      <span data-stage="preparing" className="index-tab type-tab">
+        Being written
+      </span>
+    );
+  if (application && isApplied(kit)) {
+    const stamp =
+      application.stage === "applied"
+        ? sentStamp(application.applied_at)
+        : null;
+    if (stamp) return <span className="date-stamp">{stamp}</span>;
+    const stage =
+      application.stage === "rejected" ? "closed" : application.stage;
+    return (
+      <span data-stage={stage} className="index-tab type-tab">
+        {STAGE_LABEL[application.stage]}
+      </span>
+    );
+  }
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-2 rounded-full px-3 py-1 text-[0.875rem] font-semibold text-ink",
-        tint,
-      )}
-    >
-      <span
-        aria-hidden
-        className={cn(
-          "size-2 rounded-full",
-          dot,
-          kit.status === "building" && "animate-pulse",
-        )}
-      />
-      {text}
+    <span data-stage="preparing" className="index-tab type-tab">
+      Ready to check and send
     </span>
   );
 }
@@ -60,7 +52,7 @@ function Crumb({ to, children }: { to: string; children: string }) {
     <li className="flex min-w-0 items-center gap-1.5">
       <Link
         to={to}
-        className="font-medium text-ink-2 [overflow-wrap:anywhere] hover:text-ink hover:underline"
+        className="font-semibold text-ink-2 [overflow-wrap:anywhere] underline-offset-4 hover:text-ink hover:underline"
       >
         {children}
       </Link>
@@ -86,23 +78,23 @@ export function KitHeader({ kit }: { kit: Kit }) {
         </ol>
       </nav>
 
-      <header className="mt-6 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
-        <div className="min-w-[min(100%,20rem)] flex-1">
-          <p className="text-[0.9375rem] font-medium text-ink-2">
-            Your application for
-          </p>
-          <h1 className="type-title mt-1">
-            {kit.job_title}{" "}
-            <span className="font-normal text-ink-2">at {kit.company}</span>
+      <header className="mt-6 grid items-end gap-x-10 gap-y-5 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="min-w-0">
+          <h1 className="type-title">
+            <span className="sr-only">Your application for </span>
+            {kit.job_title}
+            <span className="mt-1 block text-[0.55em] font-[650] text-ink-2 [font-stretch:85%]">
+              at {kit.company}
+            </span>
           </h1>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <StatusPill kit={kit} />
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <StatusMark kit={kit} />
             {kit.job_url.startsWith("http") && (
               <a
                 href={kit.job_url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-chalk hover:underline"
+                className="inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-chalk underline-offset-4 hover:underline"
               >
                 View the ad on {site}
                 <ExternalLink className="size-3.5" aria-hidden />

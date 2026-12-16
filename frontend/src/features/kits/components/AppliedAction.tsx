@@ -38,7 +38,7 @@ export function AppliedAction({
     return (
       <Link
         to={`/applications/${application.id}`}
-        className="inline-flex min-h-8 items-center gap-2 rounded-full bg-surface-2 px-3.5 py-1 text-[0.875rem] font-medium text-ink hover:bg-surface-3"
+        className="inline-flex min-h-8 items-center gap-2 rounded-control border-[1.5px] border-line-strong px-3 py-1 text-[0.875rem] font-semibold text-ink transition-colors hover:bg-surface-2"
       >
         <Check className="size-4 text-fit-strong" aria-hidden />
         {label}

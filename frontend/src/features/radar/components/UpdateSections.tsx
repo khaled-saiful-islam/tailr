@@ -1,8 +1,8 @@
 import { Slider, ToggleChips } from "@/components/ui/choice";
-import { Panel, Select, Switch } from "@/components/ui/controls";
+import { Select, Switch } from "@/components/ui/controls";
 import { FitTape } from "@/components/ui/FitTape";
 import { BRIEF_TIMES, DAY_LABEL, formatClock } from "../labels";
-import type { SectionProps } from "./SettingsSections";
+import { Section, type SectionProps } from "./Section";
 
 /** When Tailr searches, how far back, and whether it emails you. */
 export function DailyUpdateSection({
@@ -11,9 +11,10 @@ export function DailyUpdateSection({
   nextUpdate,
 }: SectionProps & { nextUpdate: string | null }) {
   return (
-    <Panel
+    <Section
       id="daily-update"
       title="Daily job update"
+      sub
       description={
         settings.paused
           ? "Paused: Tailr won't search until you turn this back on."
@@ -77,16 +78,17 @@ export function DailyUpdateSection({
           onCheckedChange={(paused) => set({ paused })}
         />
       </div>
-    </Panel>
+    </Section>
   );
 }
 
 /** The line between "good matches" and the rest of the Jobs page. */
 export function MinimumMatchSection({ settings, set }: SectionProps) {
   return (
-    <Panel
+    <Section
       id="minimum-match"
       title="Minimum match"
+      sub
       description="Jobs at or above this are your good matches. The rest still show, lower on the Jobs page."
     >
       <Slider
@@ -99,13 +101,8 @@ export function MinimumMatchSection({ settings, set }: SectionProps) {
         format={(value) => `${value}%`}
       />
       <div className="mt-3">
-        <FitTape
-          score={settings.min_fit}
-          size="sm"
-          animated={false}
-          showLabel
-        />
+        <FitTape score={settings.min_fit} size="sm" showLabel />
       </div>
-    </Panel>
+    </Section>
   );
 }

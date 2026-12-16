@@ -5,7 +5,6 @@
  * answer can be practised with feedback, and marked "confident" or "needs practice".
  */
 import { Play } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -35,7 +34,7 @@ function Readiness({ confident, total, share }: ReturnType<typeof readiness>) {
         <span className="font-semibold">
           Ready for {confident} of {total}
         </span>
-        <span className="text-ink-2">{share}%</span>
+        <span className="type-figure text-ink-2">{share}%</span>
       </div>
       <div
         role="progressbar"
@@ -43,13 +42,11 @@ function Readiness({ confident, total, share }: ReturnType<typeof readiness>) {
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={confident}
-        className="mt-2 h-2.5 overflow-hidden rounded-full bg-surface-3"
+        className="mt-2 h-2 overflow-hidden rounded-[2px] bg-surface-3"
       >
-        <motion.div
-          className="h-full rounded-full bg-fit-strong"
-          initial={false}
-          animate={{ width: `${share}%` }}
-          transition={{ type: "spring", stiffness: 120, damping: 20 }}
+        <div
+          className="h-full bg-fit-strong transition-[width] duration-300"
+          style={{ width: `${share}%` }}
         />
       </div>
     </div>
@@ -93,7 +90,7 @@ function Filters({
             aria-pressed={on}
             onClick={() => onChange(option.key)}
             className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-[0.875rem] font-medium transition-colors",
+              "inline-flex min-h-9 items-center gap-1.5 rounded-[5px] border-[1.5px] px-3 text-[0.875rem] font-semibold transition-colors",
               on
                 ? "border-primary bg-primary text-primary-ink"
                 : "border-line-strong text-ink-2 hover:border-ink-3 hover:text-ink",
@@ -101,7 +98,7 @@ function Filters({
           >
             {option.label}
             <span
-              className={cn("tabular-nums", on ? "opacity-80" : "text-ink-3")}
+              className={cn("tabular-nums", on ? "opacity-90" : "text-ink-2")}
             >
               {option.count}
             </span>
@@ -151,16 +148,19 @@ export function InterviewPrep({
     >
       <header className="flex flex-col gap-4">
         <div>
-          <h2 id="interview-heading" className="type-heading">
+          <h2
+            id="interview-heading"
+            className="type-heading border-b-2 border-ink pb-3"
+          >
             Interview prep
           </h2>
-          <p className="mt-1 text-ink-2">
+          <p className="mt-3 text-ink-2">
             {plan
               ? `${cards.length} questions this interviewer is likely to ask, each with your best story from your profile. Mark each one when you're confident.`
               : `${cards.length === 1 ? "A question" : `${cards.length} questions`} they'll probably ask, and the story from your profile that answers ${cards.length === 1 ? "it" : "each"}.`}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-4 rounded-panel border border-line bg-surface p-4">
+        <div className="flex flex-wrap items-center gap-4 border-y border-line py-4">
           <Readiness {...ready} />
           <Button
             variant="tape"
@@ -200,23 +200,21 @@ export function InterviewPrep({
         </div>
       )}
 
-      <ul className="flex flex-col gap-3">
-        <AnimatePresence initial={false} mode="popLayout">
-          {shown.map((card) => (
-            <QuestionCard
-              key={card.id}
-              kitId={kitId}
-              card={card}
-              facts={facts}
-              mark={marks[card.id]}
-              attempt={practice[card.id]}
-              onMark={(value) => mark(card.id, value)}
-            />
-          ))}
-        </AnimatePresence>
+      <ul className="border-t border-line">
+        {shown.map((card) => (
+          <QuestionCard
+            key={card.id}
+            kitId={kitId}
+            card={card}
+            facts={facts}
+            mark={marks[card.id]}
+            attempt={practice[card.id]}
+            onMark={(value) => mark(card.id, value)}
+          />
+        ))}
       </ul>
       {shown.length === 0 && (
-        <p className="rounded-panel border border-dashed border-line-strong p-5 text-center text-ink-2">
+        <p className="py-2 text-ink-2">
           You're confident about every question here. Practise them once more
           the day before.
         </p>

@@ -1,13 +1,14 @@
 import { Eye, FileUp, X } from "lucide-react";
-import { ProfileTabs } from "@/features/profile/components/ProfileTabs";
-import { motion } from "motion/react";
 import { Dialog } from "radix-ui";
 import { useMemo } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
+import { ProfileHeader } from "../components/ProfileHeader";
+import { PROFILE_PAGE, TEXT_ACTION } from "../layout";
 import { ResumePreview } from "../components/ResumePreview";
 import { SaveIndicator } from "../components/SaveIndicator";
+import { SetupNext } from "../components/SetupNext";
 import {
   BasicsSection,
   SummarySection,
@@ -73,66 +74,54 @@ export function ProfilePage() {
   const sectionProps = { doc, update: editor.update, issues };
 
   return (
-    <div className="mx-auto w-full max-w-[100rem] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-      <ProfileTabs />
-      <header className="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="min-w-[min(100%,20rem)] flex-1">
-          <h1 className="type-title">My profile</h1>
-          <p className="mt-2 max-w-[40rem] text-ink-2">
-            Everything Tailr knows about your experience. Your CV, website and
-            applications are made from it. Changes save as you type.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <SaveIndicator
-            status={editor.status}
-            onRetry={editor.retry}
-            onReload={() => void editor.reload()}
-          />
-          <Button
-            variant="secondary"
-            icon={<FileUp className="size-4" />}
-            asChild
-          >
-            <Link to="/profile/import">Upload your CV</Link>
-          </Button>
-          <PreviewDialog doc={doc} />
-        </div>
-      </header>
+    <div className={PROFILE_PAGE}>
+      <ProfileHeader
+        title="My profile"
+        lede={
+          isBlank
+            ? "Have a CV? Upload it and Tailr fills in every section for you. No CV? Fill in what you can below: your name, the job you do or want and a few skills are enough to start."
+            : "Everything Tailr knows about your work. Your CV, website and applications are made from it, and changes save as you type."
+        }
+        actions={
+          <>
+            <SaveIndicator
+              status={editor.status}
+              onRetry={editor.retry}
+              onReload={() => void editor.reload()}
+            />
+            {isBlank ? (
+              <Button size="lg" icon={<FileUp className="size-4" />} asChild>
+                <Link to="/profile/import">Upload your CV</Link>
+              </Button>
+            ) : (
+              <>
+                <PreviewDialog doc={doc} />
+                <Link to="/profile/import" className={TEXT_ACTION}>
+                  Upload a new CV
+                </Link>
+              </>
+            )}
+          </>
+        }
+      />
+      <SetupNext />
 
-      {isBlank && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-panel border border-tape/60 bg-[color-mix(in_oklab,var(--tape)_10%,var(--surface))] p-5"
-        >
-          <div className="min-w-[min(100%,18rem)] flex-1">
-            <p className="font-semibold">The fastest start: upload your CV</p>
-            <p className="mt-1 text-[0.9375rem] text-ink-2">
-              Tailr fills in every section for you. You can still edit anything.
-            </p>
-          </div>
-          <Button variant="tape" asChild>
-            <Link to="/profile/import">Upload your CV</Link>
-          </Button>
-        </motion.div>
-      )}
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] 2xl:grid-cols-[16rem_minmax(0,1fr)_27rem]">
-        <aside className="lg:sticky lg:top-6 lg:self-start">
+      <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14 xl:gap-20">
+        <aside className="lg:sticky lg:top-8 lg:self-start">
           <StrengthPanel strength={strength} />
-          <nav aria-label="Profile sections" className="mt-4 hidden lg:block">
-            <ul className="flex flex-col">
+          <nav aria-label="Profile sections" className="mt-8 hidden lg:block">
+            <p className="type-label text-ink-3">On this page</p>
+            <ul className="mt-2 border-t border-line">
               {SECTIONS.map((section) => (
-                <li key={section.id}>
+                <li key={section.id} className="border-b border-line">
                   <button
                     type="button"
                     onClick={() => scrollToSection(section.id)}
-                    className="flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-left text-[0.9375rem] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+                    className="flex w-full items-baseline justify-between py-2 text-left text-[0.9375rem] text-ink-2 transition-colors hover:text-ink hover:underline"
                   >
                     {section.label}
                     {section.count && (
-                      <span className="text-[0.8125rem] text-ink-3">
+                      <span className="type-figure text-[0.875rem] text-ink-3">
                         {section.count(doc)}
                       </span>
                     )}
@@ -143,7 +132,7 @@ export function ProfilePage() {
           </nav>
         </aside>
 
-        <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-14">
           <BasicsSection {...sectionProps} />
           <SummarySection {...sectionProps} />
           <ExperienceSection {...sectionProps} />
@@ -153,13 +142,6 @@ export function ProfilePage() {
           <CertificationsSection {...sectionProps} />
           <LanguagesSection {...sectionProps} />
         </div>
-
-        <aside className="hidden 2xl:block">
-          <div className="pattern-paper sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-sheet border border-line p-5">
-            <p className="type-label mb-3 text-ink-2">Live preview</p>
-            <ResumePreview doc={doc} />
-          </div>
-        </aside>
       </div>
     </div>
   );
@@ -169,19 +151,15 @@ function PreviewDialog({ doc }: { doc: ProfileDoc }) {
   return (
     <Dialog.Root>
       <Dialog.Trigger asChild>
-        <Button
-          variant="secondary"
-          icon={<Eye className="size-4" />}
-          className="2xl:hidden"
-        >
+        <Button size="lg" icon={<Eye className="size-4" />}>
           Preview
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-overlay backdrop-blur-[2px]" />
-        <Dialog.Content className="pattern-paper fixed inset-y-0 right-0 z-50 flex w-full max-w-[44rem] flex-col border-l border-line shadow-sheet focus:outline-none">
+        <Dialog.Content className="fixed inset-y-0 right-0 bg-canvas z-50 flex w-full max-w-[44rem] flex-col border-l border-line shadow-sheet focus:outline-none">
           <div className="flex items-center justify-between border-b border-line bg-surface px-5 py-3">
-            <Dialog.Title className="type-heading">Resume preview</Dialog.Title>
+            <Dialog.Title className="type-heading">Preview</Dialog.Title>
             <Dialog.Close
               className="grid size-9 place-items-center rounded-[9px] text-ink-3 hover:bg-surface-2 hover:text-ink"
               aria-label="Close preview"

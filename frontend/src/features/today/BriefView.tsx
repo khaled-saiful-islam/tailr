@@ -26,7 +26,7 @@ export function BriefView() {
   const hasPreferences = today.data?.radar_ready ?? true;
 
   return (
-    <div className="mx-auto w-full max-w-[80rem] px-5 pb-16 pt-8 sm:px-8 lg:px-16 lg:pt-12">
+    <div className="mx-auto w-full max-w-[80rem] px-5 pb-16 pt-8 sm:px-8 lg:px-10 xl:px-16 lg:pt-12">
       <header className="max-w-[52rem]">
         <h1 className="type-display" aria-live="polite">
           {today.isPending
@@ -67,12 +67,12 @@ export function BriefView() {
         </div>
       </header>
 
-      <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+      <div className="mt-12 grid gap-x-12 gap-y-12 xl:grid-cols-12">
+        <div className="xl:col-span-7">
           <NeedsYou items={board.data?.items ?? []} />
           {today.data && <WeekLine className="mt-6" />}
         </div>
-        <div className="lg:col-span-5 lg:border-l lg:border-line lg:pl-12">
+        <div className="xl:col-span-5 xl:border-l xl:border-line xl:pl-12">
           {today.isPending ? (
             <div className="grid min-h-[12rem] place-items-center">
               <Spinner className="size-7 text-ink-3" />

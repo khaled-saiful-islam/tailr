@@ -2,7 +2,7 @@ import { Laptop, LogOut } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
-import { Panel } from "@/components/ui/controls";
+import { Section } from "@/features/profile/components/Section";
 import { PasswordField } from "@/components/ui/Field";
 import { Spinner } from "@/components/ui/Spinner";
 import { relativeTime } from "@/lib/format";
@@ -52,7 +52,6 @@ function PasswordForm() {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <h3 className="type-heading text-[1.0625rem]">Change your password</h3>
       <PasswordField
         label="Current password"
         autoComplete="current-password"
@@ -103,15 +102,17 @@ function Devices() {
 
   return (
     <div>
-      <h3 className="type-heading text-[1.0625rem]">Where you're signed in</h3>
       {devices.isPending ? (
         <Spinner className="mt-4 size-5 text-ink-3" />
       ) : devices.isError ? (
         <p className="mt-3 text-ink-2">{devices.error.message}</p>
       ) : (
-        <ul className="mt-3 divide-y divide-line rounded-control border border-line">
+        <ul className="border-t border-line">
           {shown.map((device) => (
-            <li key={device.id} className="flex items-start gap-3 px-4 py-3">
+            <li
+              key={device.id}
+              className="flex items-start gap-3 border-b border-line py-3"
+            >
               <Laptop
                 className="mt-0.5 size-5 shrink-0 text-ink-3"
                 aria-hidden
@@ -120,7 +121,7 @@ function Devices() {
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
                   {device.device}
                   {device.current && (
-                    <span className="rounded-full bg-chalk-soft px-2 py-0.5 text-[0.75rem] font-semibold text-chalk">
+                    <span className="rounded-[3px] bg-chalk-soft px-1.5 py-0.5 text-[0.75rem] font-semibold text-chalk">
                       This device
                     </span>
                   )}
@@ -180,18 +181,24 @@ function Devices() {
   );
 }
 
-/** Your password and the devices signed in to your account. */
+/** Your password. Changing it signs out every other device. */
 export function SecurityPanel() {
   return (
-    <Panel
+    <Section
       id="security"
-      title="Security"
+      title="Password"
       description="Changing your password signs out every other device."
     >
-      <div className="flex flex-col gap-10">
-        <PasswordForm />
-        <Devices />
-      </div>
-    </Panel>
+      <PasswordForm />
+    </Section>
+  );
+}
+
+/** The devices signed in to your account, and a way to sign them all out. */
+export function DevicesPanel() {
+  return (
+    <Section id="devices" title="Where you're signed in">
+      <Devices />
+    </Section>
   );
 }

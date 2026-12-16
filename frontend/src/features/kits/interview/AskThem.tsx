@@ -39,15 +39,12 @@ export function AskThem({ kitId, plan }: { kitId: string; plan: Plan }) {
   const askThem = plan.ask_them ?? [];
   const checklist = plan.checklist ?? [];
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
       {askThem.length > 0 && (
-        <section
-          aria-labelledby="ask-them-heading"
-          className="rounded-panel border border-line bg-surface p-5"
-        >
+        <section aria-labelledby="ask-them-heading">
           <h3
             id="ask-them-heading"
-            className="type-heading flex items-center gap-2"
+            className="type-heading flex items-center gap-2 border-b border-line pb-3"
           >
             <MessageCircleQuestion
               className="size-5 shrink-0 text-chalk"
@@ -55,7 +52,7 @@ export function AskThem({ kitId, plan }: { kitId: string; plan: Plan }) {
             />
             Questions to ask them
           </h3>
-          <p className="mt-1 text-[0.9375rem] text-ink-2">
+          <p className="mt-3 text-[0.9375rem] text-ink-2">
             Asking good questions shows you've thought about the job. Pick two
             or three.
           </p>
@@ -70,11 +67,11 @@ export function AskThem({ kitId, plan }: { kitId: string; plan: Plan }) {
         </section>
       )}
       {checklist.length > 0 && (
-        <section
-          aria-labelledby="checklist-heading"
-          className="rounded-panel border border-line bg-surface p-5"
-        >
-          <h3 id="checklist-heading" className="type-heading">
+        <section aria-labelledby="checklist-heading">
+          <h3
+            id="checklist-heading"
+            className="type-heading border-b border-line pb-3"
+          >
             Before the day
           </h3>
           <p className="mt-1 text-[0.9375rem] text-ink-2">
@@ -90,12 +87,12 @@ export function AskThem({ kitId, plan }: { kitId: string; plan: Plan }) {
                     role="checkbox"
                     aria-checked={done}
                     onClick={() => toggle(item)}
-                    className="flex w-full gap-3 rounded-control p-1.5 text-left hover:bg-surface-2"
+                    className="flex w-full gap-3 rounded-control px-1.5 py-2 text-left hover:bg-surface-2"
                   >
                     <span
                       aria-hidden
                       className={cn(
-                        "mt-0.5 grid size-5 shrink-0 place-items-center rounded-[6px] border transition-colors",
+                        "mt-0.5 grid size-5 shrink-0 place-items-center rounded-[4px] border-[1.5px] transition-colors",
                         done
                           ? "border-fit-strong bg-fit-strong text-surface"
                           : "border-line-strong",

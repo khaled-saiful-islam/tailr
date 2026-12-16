@@ -1,5 +1,4 @@
 import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { useId, useState, type ReactNode } from "react";
 import { Field } from "@/components/ui/Field";
 import { IconButton, Select } from "@/components/ui/controls";
@@ -113,8 +112,8 @@ export function MonthField({
 }
 
 /**
- * One item in a list (a role, a degree, a project): a header you can click to
- * open, with move and delete actions.
+ * One item in a list (a role, a degree, a project): a row on a hairline you can click
+ * to open, with move and delete actions. Opening it shows the fields underneath.
  */
 export function ItemCard({
   title,
@@ -140,33 +139,33 @@ export function ItemCard({
   const [open, setOpen] = useState(defaultOpen);
   const bodyId = useId();
   return (
-    <div
-      className={cn(
-        "rounded-panel border bg-surface transition-colors",
-        open ? "border-line-strong" : "border-line",
-      )}
-    >
-      <div className="flex items-start gap-2 p-2 pl-4">
+    <div className="border-b border-line">
+      <div className="flex items-start gap-2 py-2">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls={bodyId}
-          className="flex min-w-0 flex-1 items-start gap-3 rounded-[8px] py-2 text-left"
+          className="group flex min-w-0 flex-1 items-start gap-3 rounded-[6px] py-2 text-left"
         >
           <ChevronDown
             className={cn(
-              "mt-1 size-4 shrink-0 text-ink-3 transition-transform duration-200",
+              "mt-1 size-4 shrink-0 text-ink-3 transition-transform duration-200 motion-reduce:transition-none",
               open && "rotate-180",
             )}
             aria-hidden
           />
           <span className="min-w-0 flex-1">
-            <span className={cn("block font-semibold", !title && "text-ink-3")}>
+            <span
+              className={cn(
+                "block text-[1.0625rem] font-semibold leading-snug group-hover:underline",
+                !title && "text-ink-3",
+              )}
+            >
               {title || "Untitled"}
             </span>
             {(subtitle || meta) && (
-              <span className="mt-0.5 flex flex-wrap gap-x-3 text-[0.875rem] text-ink-2">
+              <span className="mt-0.5 flex flex-wrap gap-x-3 text-[0.9375rem] text-ink-2">
                 {subtitle && <span>{subtitle}</span>}
                 {meta && <span className="text-ink-3">{meta}</span>}
               </span>
@@ -189,27 +188,16 @@ export function ItemCard({
           </IconButton>
         </div>
       </div>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            id={bodyId}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
-            <div className="border-t border-line px-4 pb-5 pt-5 sm:px-5">
-              {children}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div id={bodyId} className="pb-7 pt-2 sm:pl-7">
+          {children}
+        </div>
+      )}
     </div>
   );
 }
 
-/** A full-width "add another" button with a stitched outline. */
+/** "Add another": a quiet line of words under the list, not a box. */
 export function AddButton({
   children,
   onClick,
@@ -221,7 +209,7 @@ export function AddButton({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center justify-center gap-2 rounded-panel border border-dashed border-line-strong px-4 py-3.5 text-[0.9375rem] font-semibold text-ink-2 transition-colors hover:border-ink-3 hover:bg-surface-2 hover:text-ink"
+      className="-ml-2 mt-2 inline-flex h-10 w-fit items-center gap-2 rounded-control px-2 text-[0.9375rem] font-semibold text-chalk transition-colors hover:bg-chalk-soft"
     >
       <Plus className="size-4" aria-hidden />
       {children}

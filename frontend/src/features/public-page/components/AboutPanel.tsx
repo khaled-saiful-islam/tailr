@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Segmented } from "@/components/ui/choice";
-import { Panel, Switch } from "@/components/ui/controls";
+import { Switch } from "@/components/ui/controls";
+import { Section } from "@/features/profile/components/Section";
 import { Field } from "@/components/ui/Field";
 import { initials } from "@/lib/format";
 import { imageUrl, type ImageOut } from "../api";
@@ -24,7 +25,7 @@ export function AboutPanel({ draft, name, update, onImage }: Props) {
     update((d) => ({ ...d, settings: { ...d.settings, ...changes } }));
 
   return (
-    <Panel title="About you" description="What visitors see first.">
+    <Section title="About you" description="What visitors see first.">
       <div className="flex flex-wrap items-center gap-4">
         {settings.photo_id ? (
           <img
@@ -105,7 +106,7 @@ export function AboutPanel({ draft, name, update, onImage }: Props) {
           Only the city and state; never a street address.
         </p>
       </div>
-    </Panel>
+    </Section>
   );
 }
 

@@ -1,46 +1,52 @@
-# Job preferences (the radar)
+# Search settings (the radar)
 
 **Status:** shipped in M2.
 
-> **Users see:** *Job preferences* (`/preferences`). "Radar" is the internal name. Saving with **Save and find jobs** starts a search straight away and opens the Jobs page.
+> **Users see:** *Search settings* (`/preferences`), linked from the Jobs page and the foot of the side rail. "Radar" is the internal name. Saving with **Save and find jobs** starts a search straight away and opens the Jobs page.
 
 The radar is what Tailr looks for every morning: which roles, where, at what level and pay,
-what to skip, and when the daily search runs. A quick look (**Check now**) scans the real job
-sites for the current settings, so you see the effect of your choices before searching for
-real. It runs only when you ask.
+what to skip, and when the daily search runs. A **Quick check** (**Check**) counts what the
+real job sites have for the current settings, so you see the effect of your choices before
+searching for real. It runs only when you ask.
 
 ## What users see (`/preferences`)
 
+One column, with **Save and find jobs** at the top and the foot. Three groups are always
+open; the rarely changed ones sit under **More options** (a link to one of them, such as
+`/preferences#minimum-match`, opens the fold).
+
 | Section | Settings |
 |---|---|
-| **What job?** | Up to six job titles, and words a job must mention (optional). **Suggest from my CV** (AI, in the background: "Suggesting…") proposes titles, each with a one-line reason, and the levels your experience fits; they stay on the page until you **Hide suggestions**, even if you leave and come back within the hour. |
-| **Where?** | Anywhere in Malaysia, or chosen states (a state covers its cities: Selangor includes Petaling Jaya, Cyberjaya, Shah Alam…). On-site, hybrid and/or remote; remote jobs are always kept when remote is allowed. |
-| **Pay and job type** | Lowest monthly salary in RM (slider) and **Include jobs that don't show a salary**. Level: intern, entry, mid, senior, lead, manager (none means any). Job type: full-time, contract, part-time, internship. |
-| **Leave out** | Words to skip and companies to skip. |
-| **Minimum match** | The match % above which jobs are your good matches (30–95%); the rest still show, lower on the Jobs page. |
-| **Job sites** | LinkedIn and JobStreet on/off; Indeed and Glassdoor shown as needing Tailr Desktop (coming soon). |
-| **Daily job update** | Time (5:00 am to 11:30 am), days of the week, **Only jobs posted in the** last 24 hours / 3 days / week, **Email me the update**, **Pause the daily update**. Shows the next update time. |
+| **Job titles** | Up to six. **Suggest from my CV** (pen icon; AI, in the background: "Suggesting…") proposes titles, each with a one-line reason and **Add**, and the levels your experience fits (**Use these levels**); they stay on the page until you **Hide suggestions**, even if you leave and come back within the hour. |
+| **Where** | **Anywhere in Malaysia**, or chosen states (a state covers its cities: Selangor includes Petaling Jaya, Cyberjaya, Shah Alam…). **Remote, hybrid or on-site**; remote jobs are always kept when remote is allowed. |
+| **Pay** | **Lowest monthly salary** in RM (slider) and **Include jobs that don't show a salary**. |
+| **More options** › **Level and job type** | Level: intern, entry, mid, senior, lead, manager (none means any). Job type: full-time, contract, part-time, internship. |
+| **More options** › **Must mention** | Words a job must mention (optional). |
+| **More options** › **Leave out** | Words to skip and companies to skip. |
+| **More options** › **Daily job update** | **Time** (5:00 am to 11:30 am), **Days**, **Only jobs posted in the** last 24 hours / 3 days / week, **Email me the update**, **Pause the daily update**. Shows the next update time. |
+| **More options** › **Minimum match** | The match % above which jobs are your good matches (30–95%), shown on the tape; the rest still show, lower on the Jobs page. |
+| **More options** › **Job sites** | LinkedIn and JobStreet on/off; Indeed and Glassdoor shown as needing Tailr Desktop (coming soon). |
 
-**Save and find jobs** saves the preferences, starts a search straight away and opens the
+**Save and find jobs** saves the settings, starts a search straight away and opens the
 Jobs page, where the search shows as a banner while it runs.
 
-**A quick look** (beside the settings, on top on phones): the radar scope with one contact
-per matching job, the count ("16 recent jobs match your preferences, out of 54 posted in the
-last 3 days"), results per site, *why* the others were left out (in plain words), and the
-newest jobs found, linking to the job sites. It's only a preview: nothing is added to the
+**Quick check** (one line between **Pay** and **More options**): the count ("About 16
+recent jobs fit these settings, out of 54 posted in the last 3 days.") and, behind **Why 38
+were left out**, the reasons in plain words. It's only a preview: nothing is added to the
 Jobs page. The page never searches on its own:
 
-- It shows the last check and when it ran ("Checked 3 hours ago"), from any visit or device.
-- When your preferences changed since that check: "You've changed your preferences since
-  then. **Check again**".
-- It searches only on **Check now** (first time) or **Check again**. A check runs in the
-  background (about half a minute) and the rest of the page stays editable; the previous
-  answer stays on screen while a new one runs.
+- It shows the last check and when it ran ("Checked 3 hours ago."), from any visit or device.
+- When your settings changed since that check: "You've changed your settings since."
+- It searches only on **Check** (first time) or **Check again**. A check runs in the
+  background (about half a minute: "Checking LinkedIn and JobStreet. About half a minute;
+  keep editing.") and the rest of the page stays editable; the previous answer stays on
+  screen, faded, while a new one runs.
 
-First visit: the preferences are filled in from the profile (latest title without "Senior",
-city mapped to its state, level from the title), with a note "We filled this in from your
-CV". **Save and find jobs** saves them and completes onboarding. After that, changes autosave
-with version checks (like the profile).
+First visit: the settings are filled in from the profile (latest title without "Senior",
+city mapped to its state, level from the title), with the note "We filled this in from your
+CV. Check the job titles and places, then save: Tailr starts searching right away." and
+**Back to my profile**. **Save and find jobs** saves them and completes onboarding. After
+that, changes save as you make them, with version checks (like the profile).
 
 ## How the preview works
 

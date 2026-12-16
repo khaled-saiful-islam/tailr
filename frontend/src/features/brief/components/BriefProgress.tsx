@@ -1,4 +1,3 @@
-import { motion } from "motion/react";
 import { Spinner } from "@/components/ui/Spinner";
 import type { Brief } from "../api";
 
@@ -27,21 +26,19 @@ function Bar({ current }: { current: number }) {
       aria-hidden
       className="relative h-1 overflow-hidden rounded-full bg-surface-3"
     >
-      <motion.div
+      <div
         className="absolute inset-y-0 left-0 rounded-full bg-tape"
-        initial={{ width: "4%" }}
-        animate={{
+        style={{
           width: `${Math.max(8, ((current + 0.5) / STAGES.length) * 100)}%`,
         }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
       />
     </div>
   );
 }
 
 /**
- * A slim banner while Tailr searches for jobs. The search runs on the server, so the page
- * below stays as it is and fully usable; new jobs appear when it's done.
+ * A slim line while Tailr searches for jobs, on hairlines rather than in a box. The search
+ * runs on the server, so the page stays usable; new jobs appear when it's done.
  */
 export function SearchBanner({ brief }: { brief: Brief }) {
   const current = Math.max(
@@ -51,13 +48,7 @@ export function SearchBanner({ brief }: { brief: Brief }) {
   const stage = STAGES[current]!;
   const note = detail(stage.key, brief.stats);
   return (
-    <motion.section
-      aria-live="polite"
-      initial={{ opacity: 0, y: -6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-panel border border-tape-deep/40 bg-tape-soft px-4 py-3.5 sm:px-5"
-    >
+    <section aria-live="polite" className="border-y border-line py-4">
       <div className="flex gap-3">
         <span aria-hidden className="mt-0.5 shrink-0">
           <Spinner className="size-4" />
@@ -67,8 +58,7 @@ export function SearchBanner({ brief }: { brief: Brief }) {
             Searching LinkedIn and JobStreet for new jobs.
           </p>
           <p className="mt-0.5 text-[0.9375rem] text-ink-2">
-            This takes a minute or two; you can keep using Tailr. We'll tell you
-            when they're ready.
+            It takes a minute or two, and you can keep using Tailr meanwhile.
           </p>
           <p className="mt-1.5 text-[0.875rem] text-ink-3">
             Step {current + 1} of {STAGES.length}: {stage.label}
@@ -79,6 +69,6 @@ export function SearchBanner({ brief }: { brief: Brief }) {
       <div className="mt-3">
         <Bar current={current} />
       </div>
-    </motion.section>
+    </section>
   );
 }

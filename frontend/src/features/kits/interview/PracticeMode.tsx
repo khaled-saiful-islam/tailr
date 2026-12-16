@@ -4,7 +4,6 @@
  * C and P mark it, T starts the two-minute timer.
  */
 import { ArrowLeft, ArrowRight, Eye } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
@@ -95,64 +94,50 @@ export function PracticeMode({
         </p>
         <Timer timer={timer} />
       </div>
-      <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface-3">
-        <motion.div
-          className="h-full rounded-full bg-tape"
-          animate={{ width: `${((index + 1) / cards.length) * 100}%` }}
+      <div className="mt-2 h-1 overflow-hidden rounded-[1px] bg-surface-3">
+        <div
+          className="h-full bg-tape-deep"
+          style={{ width: `${((index + 1) / cards.length) * 100}%` }}
         />
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={card.id}
-          initial={{ opacity: 0, x: 24 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -24 }}
-          transition={{ duration: 0.2 }}
-          className="mt-5"
-        >
-          <KindTag kind={card.kind} />
-          <h3 className="mt-2 text-[1.375rem] font-semibold leading-snug">
-            {card.question}
-          </h3>
-          <p className="mt-1.5 text-ink-2">{card.why}</p>
+      <div key={card.id} className="mt-5">
+        <KindTag kind={card.kind} />
+        <h3 className="mt-2 text-[1.375rem] font-semibold leading-snug">
+          {card.question}
+        </h3>
+        <p className="mt-1.5 text-ink-2">{card.why}</p>
 
-          <div className="mt-5 [perspective:900px]">
-            {revealed ? (
-              <motion.div
-                initial={{ rotateX: -80, opacity: 0 }}
-                animate={{ rotateX: 0, opacity: 1 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="origin-top rounded-panel border border-line bg-surface-2/60 p-4"
-              >
-                {card.strong.length > 0 && (
-                  <ul className="mb-4 flex flex-col gap-1 text-[0.9375rem]">
-                    {card.strong.map((point) => (
-                      <li key={point} className="flex gap-2">
-                        <span
-                          aria-hidden
-                          className="mt-2.5 size-1.5 shrink-0 rounded-full bg-chalk"
-                        />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <StoryBlock card={card} facts={facts} />
-              </motion.div>
-            ) : (
-              <Button
-                variant="secondary"
-                onClick={() => setRevealed(true)}
-                icon={<Eye className="size-4" aria-hidden />}
-                aria-keyshortcuts="S"
-              >
-                Show my story
-              </Button>
-            )}
-          </div>
-        </motion.div>
-      </AnimatePresence>
+        <div className="mt-5">
+          {revealed ? (
+            <div className="border-t-2 border-ink pt-4">
+              {card.strong.length > 0 && (
+                <ul className="mb-4 flex flex-col gap-1 text-[0.9375rem]">
+                  {card.strong.map((point) => (
+                    <li key={point} className="flex gap-2">
+                      <span
+                        aria-hidden
+                        className="mt-2.5 size-1.5 shrink-0 rounded-[1px] bg-chalk"
+                      />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <StoryBlock card={card} facts={facts} />
+            </div>
+          ) : (
+            <Button
+              variant="secondary"
+              onClick={() => setRevealed(true)}
+              icon={<Eye className="size-4" aria-hidden />}
+              aria-keyshortcuts="S"
+            >
+              Show my story
+            </Button>
+          )}
+        </div>
+      </div>
 
       <div className="mt-6 flex flex-col gap-4 border-t border-line pt-4">
         <MarkButtons

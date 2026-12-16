@@ -1,6 +1,5 @@
 /** Feedback on a practice answer: four scores, what worked, what to change, a tighter version. */
 import { ArrowRight, Check, Copy, Info } from "lucide-react";
-import { motion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/cn";
@@ -38,13 +37,10 @@ function Meter({ label, score }: { label: string; score: number }) {
         className="mt-1.5 grid grid-cols-5 gap-1"
       >
         {[1, 2, 3, 4, 5].map((step) => (
-          <motion.span
+          <span
             key={step}
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ delay: step * 0.06, duration: 0.25 }}
             className={cn(
-              "h-1.5 origin-left rounded-full",
+              "h-1.5 rounded-[1px]",
               step <= score ? tone(score) : "bg-surface-3",
             )}
           />
@@ -89,10 +85,8 @@ function List({
 export function FeedbackView({ attempt }: { attempt: Attempt }) {
   const feedback = attempt.feedback;
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col gap-5 rounded-panel border border-line bg-surface-2/60 p-4 sm:p-5"
+    <div
+      className="flex flex-col gap-5 border-t-2 border-ink pt-4"
       aria-live="polite"
     >
       <div>
@@ -141,6 +135,6 @@ export function FeedbackView({ attempt }: { attempt: Attempt }) {
         items={feedback.unsupported ?? []}
         icon="info"
       />
-    </motion.div>
+    </div>
   );
 }

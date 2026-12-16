@@ -1,8 +1,8 @@
 import { Check } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Segmented } from "@/components/ui/choice";
-import { Panel, Switch } from "@/components/ui/controls";
+import { Switch } from "@/components/ui/controls";
 import { ImagePicker } from "@/features/public-page/components/ImagePicker";
 import { imageUrl } from "@/features/public-page/api";
 import { cn } from "@/lib/cn";
@@ -14,14 +14,6 @@ import {
   type CvOptions,
   type CvTemplate,
 } from "../api";
-
-export interface DesignDraft {
-  template: CvTemplate;
-  accent: Accent;
-  options: CvOptions;
-}
-
-type Update = (recipe: (draft: DesignDraft) => DesignDraft) => void;
 
 const SECTIONS: {
   key: NonNullable<CvOptions["hidden_sections"]>[number];
@@ -36,7 +28,7 @@ const SECTIONS: {
   { key: "languages", label: "Languages" },
 ];
 
-/** A thumbnail of your own CV in a design: the real document, small. */
+/** The top of your own CV in a design: the real document, small and cropped. */
 function Thumbnail({
   template,
   accent,
@@ -47,12 +39,12 @@ function Thumbnail({
   stamp: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.2);
+  const [scale, setScale] = useState(0.18);
   useLayoutEffect(() => {
     const element = box.current;
     if (!element) return;
     const observer = new ResizeObserver(() =>
-      setScale((element.clientWidth - 24) / 794),
+      setScale(element.clientWidth / 794),
     );
     observer.observe(element);
     return () => observer.disconnect();
@@ -60,8 +52,8 @@ function Thumbnail({
   return (
     <div
       ref={box}
-      className="relative overflow-hidden bg-surface-2"
-      style={{ height: 1123 * scale * 0.62 + 12 }}
+      className="relative overflow-hidden rounded-doc bg-white"
+      style={{ height: 1123 * scale * 0.56 }}
       aria-hidden
     >
       <iframe
@@ -69,7 +61,7 @@ function Thumbnail({
         title=""
         tabIndex={-1}
         loading="lazy"
-        className="pointer-events-none absolute left-3 top-3 origin-top-left bg-white shadow-sheet"
+        className="pointer-events-none absolute left-0 top-0 origin-top-left bg-white"
         style={{
           width: 794,
           height: 1123,
@@ -81,111 +73,141 @@ function Thumbnail({
   );
 }
 
-export function DesignPanel({
-  draft,
-  update,
+/**
+ * The five designs in a row, each showing your own CV. The one in use carries the
+ * Profile tab; its one-line description sits under the row.
+ */
+export function DesignRow({
+  template,
+  accent,
   stamp,
+  onTemplate,
 }: {
-  draft: DesignDraft;
-  update: Update;
+  template: CvTemplate;
+  accent: Accent;
   /** Changes when the words or photo change, so thumbnails redraw only then. */
   stamp: string;
+  onTemplate: (template: CvTemplate) => void;
 }) {
-  const options = draft.options;
-  const setOptions = (changes: Partial<CvOptions>) =>
-    update((d) => ({ ...d, options: { ...d.options, ...changes } }));
-  const hidden = options.hidden_sections ?? [];
-
+  const current = TEMPLATES.find((t) => t.key === template);
   return (
-    <div className="flex flex-col gap-6">
-      <Panel
-        title="Design"
-        description="Five designs, each made to print. Your words stay the same when you switch."
+    <div>
+      <div
+        role="radiogroup"
+        aria-label="Design"
+        className="-mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 pt-0.5 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0"
       >
-        <div
-          role="radiogroup"
-          aria-label="Design"
-          className="grid grid-cols-2 gap-3"
-        >
-          {TEMPLATES.map((template) => {
-            const on = draft.template === template.key;
-            return (
-              <button
-                key={template.key}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                onClick={() =>
-                  update((d) => ({ ...d, template: template.key }))
-                }
+        {TEMPLATES.map((item) => {
+          const on = template === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={item.name}
+              onClick={() => onTemplate(item.key)}
+              className="group w-[8.5rem] shrink-0 snap-start text-left sm:w-auto"
+            >
+              <span
                 className={cn(
-                  "overflow-hidden rounded-panel border text-left transition-[border-color,box-shadow]",
-                  on
-                    ? "border-ink shadow-[0_0_0_2px_var(--ink)]"
-                    : "border-line-strong hover:border-ink-3",
-                )}
-              >
-                <Thumbnail
-                  template={template.key}
-                  accent={draft.accent}
-                  stamp={stamp}
-                />
-                <div className="border-t border-line bg-surface px-3 py-2.5">
-                  <p className="flex items-center gap-1.5 font-semibold">
-                    {template.name}
-                    {on && <Check className="size-4" aria-hidden />}
-                  </p>
-                  <p className="mt-0.5 text-[0.8125rem] leading-snug text-ink-2">
-                    {template.note}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        <p className="type-label mt-6">Colour</p>
-        <div
-          role="radiogroup"
-          aria-label="Colour"
-          className="mt-2 flex flex-wrap gap-2"
-        >
-          {ACCENTS.map((accent) => {
-            const on = draft.accent === accent.key;
-            return (
-              <button
-                key={accent.key}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                aria-label={accent.label}
-                title={accent.label}
-                onClick={() => update((d) => ({ ...d, accent: accent.key }))}
-                className={cn(
-                  "grid size-10 place-items-center rounded-full ring-offset-2 ring-offset-surface transition-shadow",
+                  "block rounded-doc transition-shadow",
                   on
                     ? "ring-2 ring-ink"
-                    : "hover:ring-2 hover:ring-line-strong",
+                    : "ring-1 ring-line-strong group-hover:ring-ink-3",
                 )}
-                style={{ background: accent.hex }}
               >
-                {on && <Check className="size-4 text-white" aria-hidden />}
-              </button>
-            );
-          })}
-        </div>
-      </Panel>
+                <Thumbnail template={item.key} accent={accent} stamp={stamp} />
+              </span>
+              <span className="mt-2 flex h-6 items-center">
+                {on ? (
+                  <span className="index-tab type-tab bg-hue-profile text-hue-profile-ink">
+                    <Check className="size-3" aria-hidden />
+                    {item.name}
+                  </span>
+                ) : (
+                  <span className="text-[0.9375rem] font-semibold text-ink-2 group-hover:text-ink">
+                    {item.name}
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {current && (
+        <p className="mt-2 text-[0.9375rem] text-ink-2">
+          <span className="font-semibold text-ink">{current.name}.</span>{" "}
+          {current.note} Your words stay the same when you switch.
+        </p>
+      )}
+    </div>
+  );
+}
 
-      <Panel title="Layout" description="Photo, spacing, paper and labels.">
+/** The CV's accent colour, as a row of swatches. */
+export function ColourPicker({
+  accent,
+  onAccent,
+}: {
+  accent: Accent;
+  onAccent: (accent: Accent) => void;
+}) {
+  return (
+    <div>
+      <p className="type-label">Colour</p>
+      <div
+        role="radiogroup"
+        aria-label="Colour"
+        className="mt-2 flex flex-wrap gap-2"
+      >
+        {ACCENTS.map((item) => {
+          const on = accent === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={item.label}
+              title={item.label}
+              onClick={() => onAccent(item.key)}
+              className={cn(
+                "grid size-9 place-items-center rounded-full ring-offset-2 ring-offset-canvas transition-shadow dark:shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.22)]",
+                on ? "ring-2 ring-ink" : "hover:ring-2 hover:ring-line-strong",
+              )}
+              style={{ background: item.hex }}
+            >
+              {on && <Check className="size-4 text-white" aria-hidden />}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Photo, spacing, paper, heading language, contact lines and which sections print. */
+export function LayoutOptions({
+  options,
+  setOptions,
+}: {
+  options: CvOptions;
+  setOptions: (changes: Partial<CvOptions>) => void;
+}) {
+  const hidden = options.hidden_sections ?? [];
+  return (
+    <div className="flex flex-col">
+      <OptionGroup title="Photo">
         <div className="flex flex-wrap items-center gap-4">
           {options.photo_id ? (
             <img
               src={imageUrl(options.photo_id) ?? undefined}
               alt="Your photo"
-              className="size-16 rounded-full border border-line object-cover"
+              className="size-14 rounded-full border border-line object-cover"
             />
           ) : (
-            <span className="grid size-16 place-items-center rounded-full bg-surface-2 text-[0.75rem] text-ink-3">
+            <span className="grid size-14 place-items-center rounded-full bg-surface-2 text-[0.75rem] text-ink-3">
               No photo
             </span>
           )}
@@ -205,13 +227,15 @@ export function DesignPanel({
               </Button>
             )}
           </div>
-          <p className="w-full text-[0.8125rem] text-ink-3">
-            Common on Malaysian CVs; some employers prefer none. Without a
-            photo, designs show your initials.
-          </p>
         </div>
+        <p className="mt-2 text-[0.8125rem] text-ink-3">
+          Common on Malaysian CVs; some employers prefer none. Without a photo,
+          designs show your initials.
+        </p>
+      </OptionGroup>
 
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+      <OptionGroup title="Page">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <p className="type-label">Spacing</p>
             <div className="mt-2">
@@ -255,11 +279,13 @@ export function DesignPanel({
             />
           </div>
           <p className="mt-1.5 text-[0.8125rem] text-ink-3">
-            To translate your words too, use AI edits.
+            To translate your words too, use Improve with AI.
           </p>
         </div>
+      </OptionGroup>
 
-        <div className="mt-5 flex flex-col gap-3">
+      <OptionGroup title="Contact">
+        <div className="flex flex-col gap-3">
           <Switch
             label="Show my email"
             checked={options.show_email !== false}
@@ -274,12 +300,9 @@ export function DesignPanel({
             A shared CV never shows your phone number.
           </p>
         </div>
-      </Panel>
+      </OptionGroup>
 
-      <Panel
-        title="Sections"
-        description="Leave out what doesn't help this CV."
-      >
+      <OptionGroup title="Sections" hint="Leave out what doesn't help this CV.">
         <div className="grid gap-3 sm:grid-cols-2">
           {SECTIONS.map((section) => (
             <Switch
@@ -296,7 +319,25 @@ export function DesignPanel({
             />
           ))}
         </div>
-      </Panel>
+      </OptionGroup>
     </div>
+  );
+}
+
+function OptionGroup({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="border-t border-line py-5 first:border-t-0 first:pt-0">
+      <h3 className="text-[1.0625rem] font-semibold">{title}</h3>
+      {hint && <p className="mt-0.5 text-[0.875rem] text-ink-2">{hint}</p>}
+      <div className="mt-3">{children}</div>
+    </section>
   );
 }

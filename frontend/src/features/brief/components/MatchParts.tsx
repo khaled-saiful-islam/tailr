@@ -1,4 +1,4 @@
-import { ArrowUpRight, Bookmark, BookmarkCheck, X } from "lucide-react";
+import { ArrowUpRight, Bookmark, BookmarkCheck, Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { relativeTime } from "@/lib/format";
@@ -44,24 +44,25 @@ export function MatchMeta({
   );
 }
 
-/** Save, hide ("not interested") and open on the job site. */
+/** Save, hide ("not interested") and open on the job site: quiet, so the page keeps one primary action. */
 export function MatchActions({
   match,
-  compact = false,
+  className,
 }: {
   match: Match;
-  compact?: boolean;
+  className?: string;
 }) {
   const update = useUpdateMatch();
   const saved = match.status === "saved";
+  const hidden = match.status === "dismissed";
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className={cn("-ml-3 flex flex-wrap items-center gap-1", className)}>
       <Button
         size="sm"
-        variant={saved ? "primary" : "secondary"}
+        variant="ghost"
         icon={
           saved ? (
-            <BookmarkCheck className="size-4" />
+            <BookmarkCheck className="size-4 text-hue-jobs-text" />
           ) : (
             <Bookmark className="size-4" />
           )
@@ -76,23 +77,23 @@ export function MatchActions({
       <Button
         size="sm"
         variant="ghost"
-        icon={<X className="size-4" />}
-        onClick={() => update.mutate({ id: match.id, status: "dismissed" })}
+        icon={hidden ? <Undo2 className="size-4" /> : <X className="size-4" />}
+        onClick={() =>
+          update.mutate({ id: match.id, status: hidden ? "seen" : "dismissed" })
+        }
       >
-        Not interested
+        {hidden ? "Show it in my jobs again" : "Not interested"}
       </Button>
-      {!compact && (
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={<ArrowUpRight className="size-4" />}
-          asChild
-        >
-          <a href={match.job.url} target="_blank" rel="noreferrer">
-            View on {sourceLabel(match.job.source)}
-          </a>
-        </Button>
-      )}
+      <Button
+        size="sm"
+        variant="ghost"
+        icon={<ArrowUpRight className="size-4" />}
+        asChild
+      >
+        <a href={match.job.url} target="_blank" rel="noreferrer">
+          View on {sourceLabel(match.job.source)}
+        </a>
+      </Button>
     </div>
   );
 }

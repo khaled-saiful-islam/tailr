@@ -20,8 +20,6 @@ import {
 } from "../nav";
 import { AccountMenu } from "./AccountMenu";
 
-const slide = { type: "spring", stiffness: 520, damping: 40 } as const;
-
 /**
  * A rail item is an index tab: every inactive one shows its colour as a small tab
  * peeking from the rail's edge; the active one becomes the whole tab, in its colour.
@@ -38,15 +36,14 @@ function RailLink({ item, active }: { item: NavItem; active: boolean }) {
       )}
     >
       {active ? (
-        <motion.span
-          layoutId="rail-tab"
+        <span
+          aria-hidden
           className="absolute inset-0 rounded-l-[10px] bg-[var(--tab)]"
-          transition={slide}
         />
       ) : (
         <span
           aria-hidden
-          className="absolute right-0 top-1/2 h-6 w-1.5 -translate-y-1/2 rounded-l-[3px] bg-[var(--tab)] transition-[width] duration-200 ease-tailor group-hover:w-2.5"
+          className="absolute right-0 top-1/2 h-6 w-1.5 -translate-y-1/2 rounded-l-[3px] bg-[var(--tab)] group-hover:w-2.5"
         />
       )}
       <span
@@ -61,7 +58,7 @@ function RailLink({ item, active }: { item: NavItem; active: boolean }) {
   );
 }
 
-/** Phone tab bar: the active tab rises as a coloured index tab behind its icon. */
+/** Phone tab bar: the active tab rises as a coloured index tab behind its icon; the others peek. */
 function TabLink({ item, active }: { item: NavItem; active: boolean }) {
   return (
     <Link
@@ -74,11 +71,16 @@ function TabLink({ item, active }: { item: NavItem; active: boolean }) {
       )}
     >
       <span className="relative grid h-8 w-14 place-items-center">
-        {active && (
-          <motion.span
-            layoutId="tab-pill"
+        {active ? (
+          <span
+            aria-hidden
             className="absolute inset-0 rounded-t-[10px] rounded-b-[3px] bg-[var(--tab)]"
-            transition={slide}
+          />
+        ) : (
+          // Every area keeps its hue on the phone too: a tab peeking under the icon.
+          <span
+            aria-hidden
+            className="absolute bottom-0 left-1/2 h-1 w-6 -translate-x-1/2 rounded-t-[3px] bg-[var(--tab)]"
           />
         )}
         <item.icon

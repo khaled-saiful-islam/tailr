@@ -1,5 +1,4 @@
 import { ArrowRight, ArrowUpRight, Send } from "lucide-react";
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/Button";
@@ -17,12 +16,7 @@ function Step({
   children: ReactNode;
 }) {
   return (
-    <motion.li
-      initial={{ opacity: 0, x: -8 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.35, delay: n * 0.07, ease: [0.22, 1, 0.36, 1] }}
-      className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line py-4 first:pt-0 last:border-b-0 last:pb-0"
-    >
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line py-4 first:pt-0 last:border-b-0 last:pb-0">
       <span
         className="type-figure grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink text-[0.875rem]"
         aria-hidden
@@ -34,19 +28,7 @@ function Step({
         {title}
       </p>
       <div className="flex flex-wrap gap-2">{children}</div>
-    </motion.li>
-  );
-}
-
-/** A running stitch: the application is being written. */
-function Stitching() {
-  return (
-    <div
-      aria-hidden
-      className="relative mt-5 h-1.5 overflow-hidden rounded-full bg-surface-3"
-    >
-      <span className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-tape motion-safe:animate-[cv-slide_1.4s_ease-in-out_infinite]" />
-    </div>
+    </li>
   );
 }
 
@@ -64,12 +46,10 @@ export function PreparingNow({ app, onMove }: NowProps) {
   if (app.kit_status === "building")
     return (
       <NowShell
-        tone="wait"
         title="Tailr is writing your application"
         lead="Your CV and cover letter for this job, from your real experience. About a minute. You can leave this page; Tailr will let you know when it's ready."
       >
-        <Stitching />
-        <Button asChild variant="secondary" className="mt-5">
+        <Button asChild variant="secondary">
           <Link to={`/apply/${kit}`}>
             <Spinner className="size-4" label="Writing" />
             Watch it being written
@@ -83,7 +63,7 @@ export function PreparingNow({ app, onMove }: NowProps) {
         title="Preparing didn't finish"
         lead="Open your application to try again. Nothing you wrote is lost."
       >
-        <Button asChild variant="tape">
+        <Button asChild>
           <Link to={`/apply/${kit}`}>
             Open my application <ArrowRight className="size-4" aria-hidden />
           </Link>
@@ -97,7 +77,7 @@ export function PreparingNow({ app, onMove }: NowProps) {
     >
       <ol>
         <Step n={1} title="Check your CV and cover letter">
-          <Button asChild variant="tape" size="sm">
+          <Button asChild size="sm">
             <Link to={`/apply/${kit}`}>
               Open my application <ArrowRight className="size-4" aria-hidden />
             </Link>
@@ -110,14 +90,14 @@ export function PreparingNow({ app, onMove }: NowProps) {
             </a>
           </Button>
         </Step>
-        <Step n={3} title="Tell Tailr you've applied">
+        <Step n={3} title="Tell Tailr it's sent">
           <Button
             variant="secondary"
             size="sm"
             icon={<Send className="size-3.5" />}
             onClick={() => onMove("applied")}
           >
-            I've applied
+            Mark as sent
           </Button>
         </Step>
       </ol>

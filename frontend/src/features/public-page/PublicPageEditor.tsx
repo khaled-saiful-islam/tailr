@@ -1,13 +1,16 @@
 import { ExternalLink } from "lucide-react";
 import { Tabs } from "radix-ui";
-import { ProfileTabs } from "@/features/profile/components/ProfileTabs";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Segmented } from "@/components/ui/choice";
 import { Spinner } from "@/components/ui/Spinner";
+import { MoreOptions } from "@/features/profile/components/MoreOptions";
+import { ProfileHeader } from "@/features/profile/components/ProfileHeader";
+import { ProfileTabs } from "@/features/profile/components/ProfileTabs";
 import { SaveIndicator } from "@/features/profile/components/SaveIndicator";
+import { PROFILE_PAGE } from "@/features/profile/layout";
 import { isApiError } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { useVersionedAutosave } from "@/lib/useVersionedAutosave";
@@ -43,14 +46,15 @@ import {
 } from "./draft";
 import { useSuggestions } from "./useSuggestions";
 
+/** Four tabs; the less-used parts of each sit under More options. */
 const TABS = [
   { value: "publish", label: "Publish" },
+  { value: "content", label: "Content" },
   { value: "design", label: "Design" },
-  { value: "about", label: "About" },
-  { value: "highlights", label: "Highlights" },
-  { value: "projects", label: "Projects" },
   { value: "inbox", label: "Messages" },
 ] as const;
+
+const PANELS = "flex flex-col gap-12 focus-visible:outline-none";
 
 const STATUS_LABEL: Record<PageDraft["visibility"], string> = {
   off: "Not published",
@@ -151,15 +155,18 @@ export function PublicPageEditor() {
   }
   if (preview.isError) {
     return (
-      <div className="mx-auto max-w-[36rem] px-5 py-16 text-center">
-        <h1 className="type-title">Your website starts with your profile</h1>
-        <p className="mt-3 text-ink-2">
-          Fill in your profile first. Your website is made from it, so it's
-          never out of date.
-        </p>
-        <Button asChild className="mt-6">
-          <Link to="/profile">Fill in my profile</Link>
-        </Button>
+      <div className={PROFILE_PAGE}>
+        <ProfileTabs />
+        <div className="max-w-[36rem] py-16">
+          <h1 className="type-title">Your website starts with your profile</h1>
+          <p className="mt-3 text-ink-2">
+            Fill in your profile first. Your website is made from it, so it's
+            never out of date.
+          </p>
+          <Button asChild size="lg" className="mt-6">
+            <Link to="/profile">Fill in my profile</Link>
+          </Button>
+        </div>
       </div>
     );
   }
@@ -174,51 +181,40 @@ export function PublicPageEditor() {
   const unread = inbox.data?.unread ?? 0;
 
   return (
-    <div className="mx-auto w-full max-w-[110rem] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-      <ProfileTabs />
-      <header className="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="min-w-[min(100%,20rem)] flex-1">
-          <h1 className="type-title">My website</h1>
-          <p className="mt-2 max-w-[42rem] text-ink-2">
-            A personal website made from your profile: your story, your projects
-            and a way to reach you. Changes save as you type.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <SaveIndicator
-            status={editor.status}
-            onRetry={editor.retry}
-            onReload={() => void editor.reload()}
-          />
-          <span
-            className={cn(
-              "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[0.875rem] font-semibold",
-              saved.visibility === "off"
-                ? "bg-surface-2 text-ink-2"
-                : "bg-[color-mix(in_oklab,var(--fit-strong)_14%,transparent)] text-ink",
-            )}
-          >
-            <span
-              className={cn(
-                "size-2 rounded-full",
-                saved.visibility === "off" ? "bg-ink-3" : "bg-fit-strong",
-              )}
-              aria-hidden
+    <div className={PROFILE_PAGE}>
+      <ProfileHeader
+        title="My website"
+        lede="A personal website made from your profile: your story, your projects and a way to reach you. Changes save as you type."
+        actions={
+          <>
+            <SaveIndicator
+              status={editor.status}
+              onRetry={editor.retry}
+              onReload={() => void editor.reload()}
             />
-            {STATUS_LABEL[saved.visibility]}
-          </span>
-          {saved.visibility !== "off" && (
-            <Button variant="secondary" asChild>
-              <a href={saved.url} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="size-4" aria-hidden />
-                Open my website
-              </a>
-            </Button>
-          )}
-        </div>
-      </header>
+            <span className="inline-flex items-center gap-2 text-[0.9375rem] font-semibold">
+              <span
+                className={cn(
+                  "size-2.5 rounded-full",
+                  saved.visibility === "off" ? "bg-ink-3" : "bg-fit-strong",
+                )}
+                aria-hidden
+              />
+              {STATUS_LABEL[saved.visibility]}
+            </span>
+            {saved.visibility !== "off" && (
+              <Button size="lg" asChild>
+                <a href={saved.url} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="size-4" aria-hidden />
+                  Open my website
+                </a>
+              </Button>
+            )}
+          </>
+        }
+      />
 
-      <div className="mt-6 lg:hidden">
+      <div className="mt-8 lg:hidden">
         <Segmented
           label="Show"
           options={[
@@ -230,51 +226,33 @@ export function PublicPageEditor() {
         />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-8 lg:mt-8 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] xl:gap-10">
-        <div className={cn(view === "preview" && "hidden lg:block")}>
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:mt-10 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] xl:gap-14">
+        <div className={cn("min-w-0", view === "preview" && "hidden lg:block")}>
           <Tabs.Root value={tab} onValueChange={setTab}>
             <Tabs.List
               aria-label="Website tools"
-              className="mb-5 flex flex-wrap border-b border-line"
+              className="mb-8 flex flex-wrap gap-x-5 border-b border-line"
             >
               {TABS.map((item) => (
                 <Tabs.Trigger
                   key={item.value}
                   value={item.value}
-                  className="relative -mb-px inline-flex h-11 items-center gap-1.5 border-b-[3px] border-transparent px-2.5 text-[0.9375rem] font-medium text-ink-2 transition-colors hover:text-ink data-[state=active]:border-tape data-[state=active]:text-ink"
+                  className="relative -mb-px inline-flex h-11 items-center gap-1.5 border-b-2 border-transparent text-[0.9375rem] font-semibold text-ink-2 transition-colors hover:text-ink data-[state=active]:border-ink data-[state=active]:text-ink"
                 >
                   {item.label}
                   {item.value === "inbox" && unread > 0 && (
-                    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-pin px-1 text-[0.6875rem] font-bold text-white">
+                    <span className="type-figure grid h-5 min-w-5 place-items-center rounded-[4px] bg-pin px-1 text-[0.75rem] text-white">
                       {unread}
                     </span>
                   )}
                 </Tabs.Trigger>
               ))}
             </Tabs.List>
-            <Tabs.Content
-              value="publish"
-              className="flex flex-col gap-6 focus-visible:outline-none"
-            >
+            <Tabs.Content value="publish" className={PANELS}>
               <PublishPanel draft={draft} saved={saved} update={update} />
               <ViewsPanel stats={saved.stats} />
             </Tabs.Content>
-            <Tabs.Content
-              value="design"
-              className="flex flex-col gap-6 focus-visible:outline-none"
-            >
-              <LookPanel
-                draft={draft}
-                update={update}
-                projectImages={projectImages}
-              />
-              <SitePanel portfolio={portfolio} update={updatePortfolio} />
-              <SectionsPanel draft={draft} update={update} />
-            </Tabs.Content>
-            <Tabs.Content
-              value="about"
-              className="flex flex-col gap-6 focus-visible:outline-none"
-            >
+            <Tabs.Content value="content" className={PANELS}>
               <AboutPanel
                 draft={draft}
                 name={page.name}
@@ -286,31 +264,11 @@ export function PublicPageEditor() {
                 update={updatePortfolio}
                 slot={suggestions.story}
               />
-              <ExpertisePanel
-                portfolio={portfolio}
-                update={updatePortfolio}
-                slot={suggestions.expertise}
-              />
-            </Tabs.Content>
-            <Tabs.Content
-              value="highlights"
-              className="flex flex-col gap-6 focus-visible:outline-none"
-            >
               <HighlightsPanel
                 draft={draft}
                 update={update}
                 slot={suggestions.highlights}
               />
-              <AwardsPanel portfolio={portfolio} update={updatePortfolio} />
-              <TestimonialsPanel
-                portfolio={portfolio}
-                update={updatePortfolio}
-              />
-            </Tabs.Content>
-            <Tabs.Content
-              value="projects"
-              className="flex flex-col gap-6 focus-visible:outline-none"
-            >
               <ProjectsPanel
                 draft={draft}
                 update={update}
@@ -318,6 +276,29 @@ export function PublicPageEditor() {
                 onImage={onImage}
                 slot={suggestions.case_studies}
               />
+              <MoreOptions hint="What you do, awards, what people say">
+                <ExpertisePanel
+                  portfolio={portfolio}
+                  update={updatePortfolio}
+                  slot={suggestions.expertise}
+                />
+                <AwardsPanel portfolio={portfolio} update={updatePortfolio} />
+                <TestimonialsPanel
+                  portfolio={portfolio}
+                  update={updatePortfolio}
+                />
+              </MoreOptions>
+            </Tabs.Content>
+            <Tabs.Content value="design" className={PANELS}>
+              <LookPanel
+                draft={draft}
+                update={update}
+                projectImages={projectImages}
+              />
+              <MoreOptions hint="Pages, contact form, which sections show">
+                <SitePanel portfolio={portfolio} update={updatePortfolio} />
+                <SectionsPanel draft={draft} update={update} />
+              </MoreOptions>
             </Tabs.Content>
             <Tabs.Content value="inbox" className="focus-visible:outline-none">
               <InboxPanel />
@@ -326,7 +307,7 @@ export function PublicPageEditor() {
         </div>
         <div
           className={cn(
-            "lg:sticky lg:top-6 lg:self-start",
+            "min-w-0 lg:sticky lg:top-8 lg:self-start",
             view === "edit" && "hidden lg:block",
           )}
         >

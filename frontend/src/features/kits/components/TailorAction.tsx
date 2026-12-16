@@ -7,7 +7,7 @@ import { Segmented } from "@/components/ui/choice";
 import { Spinner } from "@/components/ui/Spinner";
 import { askToNotify } from "@/lib/browserNotifications";
 import { useCreateKit, useKitForMatch, type Language } from "../api";
-import { LANGUAGE_OPTIONS } from "../options";
+import { LANGUAGE_OPTIONS, languageName } from "../options";
 
 /** Prepare an application for this job, or open the one already prepared. */
 export function TailorAction({ matchId }: { matchId: string }) {
@@ -15,6 +15,8 @@ export function TailorAction({ matchId }: { matchId: string }) {
   const create = useCreateKit();
   const navigate = useNavigate();
   const [language, setLanguage] = useState<Language>("en");
+  // The language is a quiet choice: most ads are in English, so it folds behind a link.
+  const [choosing, setChoosing] = useState(false);
 
   if (existing.isPending) {
     return (
@@ -38,11 +40,11 @@ export function TailorAction({ matchId }: { matchId: string }) {
             {!building && <ArrowRight className="size-4" aria-hidden />}
           </Link>
         </Button>
-        <p className="mt-2 text-center text-[0.8125rem] text-ink-3">
-          {building
-            ? "Keep browsing. Tailr will let you know when it's ready."
-            : "CV, cover letter, answers and interview prep, ready to check."}
-        </p>
+        {building && (
+          <p className="mt-2 text-center text-[0.8125rem] text-ink-2">
+            Keep browsing. Tailr will let you know when it's ready.
+          </p>
+        )}
       </>
     );
   }
@@ -68,17 +70,7 @@ export function TailorAction({ matchId }: { matchId: string }) {
   };
 
   return (
-    <div className="flex flex-col items-stretch gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[0.875rem] text-ink-2">Write it in</span>
-        <Segmented
-          size="sm"
-          label="Language"
-          options={LANGUAGE_OPTIONS}
-          value={language}
-          onChange={setLanguage}
-        />
-      </div>
+    <div className="flex flex-col items-stretch gap-2.5">
       <Button
         className="w-full"
         variant="tape"
@@ -88,10 +80,30 @@ export function TailorAction({ matchId }: { matchId: string }) {
       >
         Prepare my application
       </Button>
-      <p className="text-center text-[0.8125rem] text-ink-3">
-        Tailr writes a CV and cover letter for this job using only your real
-        experience. Takes about a minute.
-      </p>
+      {choosing ? (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <span className="text-[0.875rem] text-ink-2">Write it in</span>
+          <Segmented
+            size="sm"
+            label="Language"
+            options={LANGUAGE_OPTIONS}
+            value={language}
+            onChange={setLanguage}
+          />
+        </div>
+      ) : (
+        <p className="text-center text-[0.875rem] text-ink-2">
+          In {languageName(language)}
+          <span aria-hidden> · </span>
+          <button
+            type="button"
+            onClick={() => setChoosing(true)}
+            className="font-semibold text-ink underline decoration-[1.5px] underline-offset-4"
+          >
+            Change<span className="sr-only"> the language</span>
+          </button>
+        </p>
+      )}
     </div>
   );
 }

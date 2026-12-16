@@ -1,9 +1,9 @@
 import { Check, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { DropdownMenu } from "radix-ui";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { Panel, Select } from "@/components/ui/controls";
+import { Select } from "@/components/ui/controls";
+import { Section } from "../Section";
 import { inputClass } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
 import { removeById, updateById } from "@/lib/list";
@@ -49,7 +49,7 @@ export function SkillsSection({ doc, update }: SectionProps) {
   };
 
   return (
-    <Panel
+    <Section
       id="skills"
       title="Skills"
       description="Tailr matches jobs on these. Add every tool and skill you'd be happy to be asked about."
@@ -97,41 +97,28 @@ export function SkillsSection({ doc, update }: SectionProps) {
           if (!inGroup.length) return null;
           return (
             <div key={group}>
-              <h3 className="type-label text-ink-2">
-                {skillCategoryLabel[group]}{" "}
-                <span className="text-ink-3">({inGroup.length})</span>
+              <h3 className="flex items-baseline gap-2 text-[0.9375rem] font-semibold">
+                {skillCategoryLabel[group]}
+                <span className="type-figure text-ink-3">{inGroup.length}</span>
               </h3>
               <ul className="mt-2 flex flex-wrap gap-2">
-                <AnimatePresence initial={false}>
-                  {inGroup.map((skill) => (
-                    <motion.li
-                      key={skill.id}
-                      layout
-                      initial={{ opacity: 0, scale: 0.85 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.85 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 420,
-                        damping: 28,
-                      }}
-                    >
-                      <SkillChip
-                        skill={skill}
-                        onChange={(patch) =>
-                          set(updateById(skills, skill.id, patch))
-                        }
-                        onRemove={() => set(removeById(skills, skill.id))}
-                      />
-                    </motion.li>
-                  ))}
-                </AnimatePresence>
+                {inGroup.map((skill) => (
+                  <li key={skill.id}>
+                    <SkillChip
+                      skill={skill}
+                      onChange={(patch) =>
+                        set(updateById(skills, skill.id, patch))
+                      }
+                      onRemove={() => set(removeById(skills, skill.id))}
+                    />
+                  </li>
+                ))}
               </ul>
             </div>
           );
         })}
       </div>
-    </Panel>
+    </Section>
   );
 }
 
@@ -164,10 +151,10 @@ function SkillChip({
   const itemClass =
     "flex cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-[0.875rem] outline-none data-[highlighted]:bg-surface-2";
   return (
-    <span className="flex items-center rounded-full border border-line-strong bg-surface pl-1 text-[0.875rem] transition-colors hover:border-ink-3">
+    <span className="flex items-center rounded-[4px] border border-line-strong bg-surface pl-0.5 text-[0.875rem] transition-colors hover:border-ink-3">
       <DropdownMenu.Root>
         <DropdownMenu.Trigger
-          className="flex items-center gap-2 rounded-full py-1.5 pl-2.5 pr-1.5 font-medium data-[state=open]:bg-surface-2"
+          className="flex items-center gap-2 rounded-[3px] py-1.5 pl-2 pr-1.5 font-medium data-[state=open]:bg-surface-2"
           aria-label={`${skill.name}${skill.level ? `, ${skillLevelLabel[skill.level]}` : ""}. Change level or type`}
         >
           {skill.name}
@@ -232,7 +219,7 @@ function SkillChip({
         type="button"
         onClick={onRemove}
         aria-label={`Remove ${skill.name}`}
-        className="mr-1 grid size-6 place-items-center rounded-full text-ink-3 hover:bg-pin-soft hover:text-pin"
+        className="mr-0.5 grid size-6 place-items-center rounded-[3px] text-ink-3 hover:bg-pin-soft hover:text-pin"
       >
         <X className="size-3.5" />
       </button>

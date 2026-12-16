@@ -42,3 +42,14 @@ export function sentStamp(iso: string | null | undefined): string | null {
   }).format(new Date(iso));
   return `Sent ${date}`;
 }
+
+/** When it was sent: the stored date, or today if it was marked sent just now. */
+export function sentOn(
+  app: { applied_at: string | null; stage_changed_at: string },
+  justNow: boolean,
+): string {
+  return (
+    app.applied_at ??
+    (justNow ? new Date().toISOString() : app.stage_changed_at)
+  );
+}

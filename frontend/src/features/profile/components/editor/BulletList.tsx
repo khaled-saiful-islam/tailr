@@ -1,5 +1,4 @@
-import { ArrowDown, ArrowUp, Sparkles, Trash2 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { ArrowDown, ArrowUp, PenLine, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { IconButton, TextArea } from "@/components/ui/controls";
@@ -49,45 +48,36 @@ export function BulletList({
           checkout time by 30% by…".
         </p>
       )}
-      <ul className="flex flex-col gap-2">
-        <AnimatePresence initial={false}>
-          {bullets.map((bullet, index) => (
-            <motion.li
-              key={bullet.id}
-              layout
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.22 }}
-            >
-              <BulletRow
-                bullet={bullet}
-                issues={issues.get(bullet.id) ?? []}
-                context={context}
-                autoFocus={focusId === bullet.id}
-                onText={(text) =>
-                  onChange(updateById(bullets, bullet.id, { text }))
-                }
-                onRemove={() => onChange(removeById(bullets, bullet.id))}
-                onMoveUp={
-                  index > 0
-                    ? () => onChange(moveById(bullets, bullet.id, -1))
-                    : undefined
-                }
-                onMoveDown={
-                  index < bullets.length - 1
-                    ? () => onChange(moveById(bullets, bullet.id, 1))
-                    : undefined
-                }
-              />
-            </motion.li>
-          ))}
-        </AnimatePresence>
+      <ul className="flex flex-col border-t border-line">
+        {bullets.map((bullet, index) => (
+          <li key={bullet.id} className="border-b border-line">
+            <BulletRow
+              bullet={bullet}
+              issues={issues.get(bullet.id) ?? []}
+              context={context}
+              autoFocus={focusId === bullet.id}
+              onText={(text) =>
+                onChange(updateById(bullets, bullet.id, { text }))
+              }
+              onRemove={() => onChange(removeById(bullets, bullet.id))}
+              onMoveUp={
+                index > 0
+                  ? () => onChange(moveById(bullets, bullet.id, -1))
+                  : undefined
+              }
+              onMoveDown={
+                index < bullets.length - 1
+                  ? () => onChange(moveById(bullets, bullet.id, 1))
+                  : undefined
+              }
+            />
+          </li>
+        ))}
       </ul>
       <button
         type="button"
         onClick={add}
-        className="mt-1 w-fit rounded-[8px] px-2 py-1.5 text-[0.9375rem] font-semibold text-chalk hover:bg-chalk-soft"
+        className="-ml-2 mt-1 inline-flex h-10 w-fit items-center rounded-control px-2 text-[0.9375rem] font-semibold text-chalk hover:bg-chalk-soft"
       >
         + {addLabel}
       </button>
@@ -136,7 +126,7 @@ function BulletRow({
   };
 
   return (
-    <div className="group rounded-[12px] border border-transparent bg-surface-2/60 p-2 transition-colors focus-within:border-line-strong focus-within:bg-surface hover:bg-surface-2">
+    <div className="group py-1 transition-colors focus-within:bg-surface hover:bg-surface-2/50">
       <div className="flex items-start gap-1.5">
         <span
           aria-hidden
@@ -157,7 +147,7 @@ function BulletRow({
             onClick={ask}
             disabled={!canCoach || coach.running}
           >
-            <Sparkles className="size-4" />
+            <PenLine className="size-4" />
           </IconButton>
           {onMoveUp && (
             <IconButton label="Move up" onClick={onMoveUp}>
@@ -184,7 +174,7 @@ function BulletRow({
           {issues.map((issue) => (
             <span
               key={issue}
-              className="rounded-full bg-chalk-soft px-2 py-0.5 text-[0.75rem] font-medium text-chalk"
+              className="rounded-[3px] bg-chalk-soft px-1.5 py-0.5 text-[0.75rem] font-medium text-chalk"
             >
               {ISSUE_TEXT[issue]}
             </span>
@@ -201,77 +191,70 @@ function BulletRow({
         </div>
       )}
 
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="ml-6 mr-1 mt-2 rounded-[10px] border border-chalk/30 bg-chalk-soft/50 p-4">
-              {coach.running && (
-                <p
-                  role="status"
-                  className="flex items-center gap-2 text-[0.9375rem] text-ink-2"
-                >
-                  <Spinner className="size-4 shrink-0 text-chalk" />
-                  <span>Writing a stronger version… You can keep editing.</span>
+      {open && (
+        <div>
+          <div className="mb-3 ml-6 mr-1 mt-2 border-l border-chalk py-1 pl-4">
+            {coach.running && (
+              <p
+                role="status"
+                className="flex items-center gap-2 text-[0.9375rem] text-ink-2"
+              >
+                <Spinner className="size-4 shrink-0 text-chalk" />
+                <span>Writing a stronger version… You can keep editing.</span>
+              </p>
+            )}
+            {failed && (
+              <p className="text-[0.9375rem] text-pin" role="alert">
+                {coach.error}
+              </p>
+            )}
+            {answer && (
+              <>
+                <p className="type-label text-chalk">Tailr's suggestion</p>
+                <p className="chalk-mark mt-1.5 text-[0.9375rem] leading-relaxed">
+                  {answer.suggestion}
                 </p>
-              )}
-              {failed && (
-                <p className="text-[0.9375rem] text-pin" role="alert">
-                  {coach.error}
+                <p className="mt-2 text-[0.875rem] text-ink-2">
+                  {answer.reason}
                 </p>
-              )}
+                {answer.questions.length > 0 && (
+                  <ul className="mt-3 list-disc space-y-1 pl-5 text-[0.875rem] text-ink-2">
+                    {answer.questions.map((question) => (
+                      <li key={question}>{question}</li>
+                    ))}
+                  </ul>
+                )}
+                {answer.suggestion.includes("[") && (
+                  <p className="mt-3 text-[0.8125rem] text-ink-3">
+                    Replace the [brackets] with your real numbers.
+                  </p>
+                )}
+              </>
+            )}
+            <div className="mt-4 flex flex-wrap gap-2">
               {answer && (
-                <>
-                  <p className="type-label text-chalk">Tailr's suggestion</p>
-                  <p className="chalk-mark mt-1.5 text-[0.9375rem] leading-relaxed">
-                    {answer.suggestion}
-                  </p>
-                  <p className="mt-2 text-[0.875rem] text-ink-2">
-                    {answer.reason}
-                  </p>
-                  {answer.questions.length > 0 && (
-                    <ul className="mt-3 list-disc space-y-1 pl-5 text-[0.875rem] text-ink-2">
-                      {answer.questions.map((question) => (
-                        <li key={question}>{question}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {answer.suggestion.includes("[") && (
-                    <p className="mt-3 text-[0.8125rem] text-ink-3">
-                      Replace the [brackets] with your real numbers.
-                    </p>
-                  )}
-                </>
-              )}
-              <div className="mt-4 flex flex-wrap gap-2">
-                {answer && (
-                  <Button
-                    size="sm"
-                    onClick={() => {
-                      onText(answer.suggestion);
-                      close();
-                    }}
-                  >
-                    Use this
-                  </Button>
-                )}
-                {(answer || failed) && (
-                  <Button size="sm" variant="secondary" onClick={ask}>
-                    Try again
-                  </Button>
-                )}
-                <Button size="sm" variant="ghost" onClick={close}>
-                  Keep mine
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    onText(answer.suggestion);
+                    close();
+                  }}
+                >
+                  Use this
                 </Button>
-              </div>
+              )}
+              {(answer || failed) && (
+                <Button size="sm" variant="secondary" onClick={ask}>
+                  Try again
+                </Button>
+              )}
+              <Button size="sm" variant="ghost" onClick={close}>
+                Keep mine
+              </Button>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

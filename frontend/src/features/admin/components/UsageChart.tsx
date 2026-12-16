@@ -1,4 +1,3 @@
-import { motion } from "motion/react";
 import { cn } from "@/lib/cn";
 import { compact, dayLabel, exact } from "../format";
 
@@ -37,19 +36,12 @@ export function UsageChart({
               title={`${dayLabel(day.day)}: ${exact(day.tokens)} tokens`}
               className="flex h-full flex-1 items-end"
             >
-              <motion.div
+              <div
                 className={cn(
-                  "w-full origin-bottom rounded-t-[3px]",
+                  "w-full rounded-t-[3px]",
                   today ? "bg-tape" : day.tokens ? "bg-ink" : "bg-surface-3",
                 )}
                 style={{ height: `${height}%` }}
-                initial={{ scaleY: 0 }}
-                animate={{ scaleY: 1 }}
-                transition={{
-                  duration: 0.5,
-                  delay: index * 0.025,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
               />
             </div>
           );

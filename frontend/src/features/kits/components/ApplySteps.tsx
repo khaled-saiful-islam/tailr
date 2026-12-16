@@ -1,5 +1,4 @@
 import { ArrowDown, Check, ExternalLink } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -11,41 +10,21 @@ import { AppliedAction } from "./AppliedAction";
 
 export type DocumentTab = "resume" | "letter";
 
-function StepBadge({ number, done }: { number: number; done: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-8 shrink-0 place-items-center overflow-hidden rounded-full border-2 text-[0.875rem] font-semibold transition-colors duration-300",
-        done
-          ? "border-fit-strong bg-fit-strong text-white"
-          : "border-ink text-ink",
-      )}
-    >
-      <AnimatePresence initial={false} mode="popLayout">
-        {done ? (
-          <motion.span
-            key="done"
-            initial={{ scale: 0, rotate: -60 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: "spring", stiffness: 520, damping: 20 }}
-          >
-            <Check className="size-4" strokeWidth={3} />
-          </motion.span>
-        ) : (
-          <motion.span
-            key="number"
-            exit={{ scale: 0.4, opacity: 0 }}
-            transition={{ duration: 0.15 }}
-          >
-            {number}
-          </motion.span>
-        )}
-      </AnimatePresence>
+/** The step's number in condensed figures, or a check once it's done. */
+function StepFigure({ number, done }: { number: number; done: boolean }) {
+  return done ? (
+    <Check aria-hidden className="size-7 text-fit-strong" strokeWidth={3} />
+  ) : (
+    <span aria-hidden className="type-figure block text-[2rem] leading-7">
+      {number}
     </span>
   );
 }
 
+/**
+ * One step, topped by a strip of tape: green once done, yellow for the next step, grey
+ * after. Side by side the four strips read as the application's progress.
+ */
 function Step({
   number,
   title,
@@ -64,29 +43,25 @@ function Step({
   return (
     <li
       className={cn(
-        "relative flex flex-col gap-3 rounded-panel border bg-surface p-4 transition-[border-color,box-shadow] duration-300 sm:p-5",
-        next
-          ? "border-tape-deep shadow-[0_0_0_3px_color-mix(in_oklab,var(--tape)_35%,transparent)]"
-          : "border-line",
+        "flex flex-col gap-3 border-t-[3px] pt-4",
+        done
+          ? "border-fit-strong"
+          : next
+            ? "border-tape"
+            : "border-line-strong",
       )}
     >
       <div className="flex items-start gap-3">
-        <StepBadge number={number} done={done} />
+        <StepFigure number={number} done={done} />
         <div className="min-w-0 flex-1">
-          <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold leading-snug">
+          <h3
+            className={cn("font-semibold leading-snug", done && "text-ink-2")}
+          >
             <span className="sr-only">
               Step {number}
               {done ? ", done" : next ? ", next" : ""}:{" "}
             </span>
             {title}
-            {next && (
-              <span
-                aria-hidden
-                className="rounded-full bg-tape px-2 py-0.5 text-[0.75rem] font-semibold text-tape-ink"
-              >
-                Next
-              </span>
-            )}
           </h3>
           <p className="mt-0.5 text-[0.875rem] text-ink-2">{text}</p>
         </div>
@@ -98,7 +73,8 @@ function Step({
 
 /**
  * What to do with a prepared application, in order. The first two steps open the CV and
- * the cover letter below; each step ticks itself when it's done.
+ * the cover letter below; each step ticks itself when it's done. Only the next step's
+ * button is the primary one.
  */
 export function ApplySteps({
   kit,
@@ -124,26 +100,16 @@ export function ApplySteps({
 
   return (
     <section aria-labelledby="steps-heading">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <h2 id="steps-heading" className="type-heading">
-          Four steps to apply
-        </h2>
-        <div className="flex min-w-[12rem] items-center gap-3 text-[0.875rem] text-ink-2">
-          <span>{finished === 4 ? "All done" : `${finished} of 4 done`}</span>
-          <span
-            aria-hidden
-            className="h-2 flex-1 overflow-hidden rounded-full bg-surface-3"
-          >
-            <motion.span
-              className="block h-full rounded-full bg-fit-strong"
-              initial={false}
-              animate={{ width: `${(finished / 4) * 100}%` }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            />
-          </span>
-        </div>
-      </div>
-      <ol className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <h2
+        id="steps-heading"
+        className="type-heading flex flex-wrap items-baseline gap-x-3 gap-y-1"
+      >
+        Four steps to apply
+        <span className="type-figure text-base text-ink-2">
+          {finished === 4 ? "All done" : `${finished} of 4 done`}
+        </span>
+      </h2>
+      <ol className="mt-4 grid gap-x-5 gap-y-7 sm:grid-cols-2 xl:grid-cols-4">
         <Step
           number={1}
           title="Check your CV"
@@ -201,7 +167,7 @@ export function ApplySteps({
               </a>
             </Button>
           ) : (
-            <span className="text-[0.875rem] text-ink-3">
+            <span className="text-[0.875rem] text-ink-2">
               Use the link you found the job with.
             </span>
           )}

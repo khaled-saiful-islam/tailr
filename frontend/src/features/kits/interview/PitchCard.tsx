@@ -28,17 +28,18 @@ export function PitchCard({
   return (
     <section
       aria-labelledby="pitch-heading"
-      className="relative overflow-hidden rounded-sheet border border-line bg-surface p-5 shadow-sheet sm:p-6"
+      className="border-b border-line pb-6"
     >
-      <span aria-hidden className="absolute inset-y-0 left-0 w-1.5 bg-tape" />
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
         <div className="min-w-[min(100%,16rem)] flex-1">
-          <p className="type-label text-ink-2">Most interviews open with</p>
-          <h3 id="pitch-heading" className="type-heading mt-1">
+          <h3 id="pitch-heading" className="type-heading">
             "Tell me about yourself"
           </h3>
+          <p className="mt-1 text-[0.9375rem] text-ink-2">
+            Most interviews open with it.
+          </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-[0.8125rem] font-medium text-ink-2">
+        <span className="inline-flex items-center gap-1.5 text-[0.875rem] font-semibold text-ink-2">
           <Mic className="size-3.5" aria-hidden />
           About {duration(pitch.seconds)} to say
         </span>

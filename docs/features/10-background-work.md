@@ -16,9 +16,9 @@ done.
 | Prepare an application | A job | The application page; a notification |
 | Improve my CV with AI | My CV | The new version, with undo; a notification |
 | Add a job by link or pasted text | Jobs | The job appears on your Jobs page; a notification links to it |
-| Suggest job titles from my CV | Job preferences | Suggestions to pick from |
-| A quick look at what your preferences find (only when you press **Check now**) | Job preferences | Sample jobs and counts, kept with when they were checked |
-| Improve this point / write my summary | My profile | A suggestion to accept or ignore |
+| Suggest job titles from my CV | Search settings | Suggestions to pick from |
+| A quick check of what your settings find (only when you press **Check**) | Search settings | A count of the jobs that fit and why the rest were left out, kept with when they were checked |
+| **Improve this point** / **Write it for me** (summary) | My profile | A suggestion to accept or ignore |
 | Suggest key numbers / draft with AI | My website | Suggestions to use or dismiss; a notification for drafts |
 | Draft a follow-up email | An application's page | The draft, saved on the application; a notification |
 | Build my full interview plan | Your application › Interview prep | The plan; a notification |
@@ -30,10 +30,10 @@ short, no job titles to search for), so mistakes show where you made them.
 ## What you see
 
 - **Working on it**, next to the notification bell (side rail on a computer, top bar on a
-  phone): an hourglass, which turns into a spinner with a count while anything runs. Its
-  list shows each task with its title, what it's doing now ("Reading each job ad"), how long
-  ("Running for 2 minutes", "Finished 5 minutes ago"), and **Open** when it's done; a
-  failed task shows its reason. Empty: "Nothing running. Slow work like job searches and AI
+  phone): it appears only while something runs (or its list is open), as a spinner with a
+  count; idle, the bell is enough. Its list shows each task with its title, what it's
+  doing now ("Reading each job ad"), how long ("Running for 2 minutes", "Finished 5
+  minutes ago"), and **Open** when it's done; a failed task shows its reason. Empty: "Nothing running. Slow work like job searches and AI
   writing happens here, so you can keep using Tailr." Keyboard accessible; Escape returns
   focus to the button.
 - The button you pressed says what's happening ("Suggesting…", "Drafting…", "Writing…")
@@ -44,11 +44,11 @@ short, no job titles to search for), so mistakes show where you made them.
 
   | Notifies when done (and when it fails) | A small message instead, only if you're elsewhere |
   |---|---|
-  | job search, CV read, application prepared, CV edit, job added, website draft, follow-up email, interview plan | job title ideas, a quick look, key numbers, improve a point, your summary, practice feedback |
+  | job search, CV read, application prepared, CV edit, job added, website draft, follow-up email, interview plan | job title ideas, a quick check, key numbers, improve a point, your summary, practice feedback |
 
 - Coming back to a page picks up where it left off: a page shows its latest task of that kind
   if it's still running, or if it finished recently and you haven't used or dismissed the
-  result (within an hour for suggestions and drafts; the latest quick look always shows).
+  result (within an hour for suggestions and drafts; the latest quick check always shows).
 
 ## How it works
 

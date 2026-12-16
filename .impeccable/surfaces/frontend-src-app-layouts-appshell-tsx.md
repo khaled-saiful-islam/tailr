@@ -17,10 +17,17 @@ Any job seeker in Malaysia, on a phone in the morning or a laptop when preparing
 
 The Application Folder (decision round 2026-12-16, code-led; chosen sketch `.impeccable/mocks/decision/assigned.html`). Memorable moment: marking an application sent lands a violet date stamp on its row.
 
+## Confirmed cuts (2026-12-16)
+
+- Menu: four areas (Home, Jobs, Applications, Profile); Preferences becomes Search settings under Jobs; the task tray shows only while work runs; theme lives in the account menu.
+- Home: one fact headline, one button, Needs you now + Best matches, a one-line This week.
+- Jobs: New / Saved / All tabs; two-line rows on the tape; job page side column is the tape plus one button, breakdown and ad folded.
+- Applications: one list grouped by stage with a Move-to-next button per row; drag between groups on wide screens.
+- Profile: My CV is one preview-led screen with a design row and one Improve button; Search settings shows three fields, the rest under More options.
+
 ## Unresolved
 
-- Exact simplification cuts per screen (board columns, CV sub-tabs, job page length) still need the user's confirmation.
-- Whether sign-in and sign-up get a fuller treatment than the shell's palette and type.
+- None blocking. Sign-in and sign-up join the folder world (pressboard panel, drawn folder rows).
 
 ## Direction contract
 

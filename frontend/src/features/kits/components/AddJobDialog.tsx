@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Button";
+import { Button, type ButtonProps } from "@/components/ui/Button";
 import { Segmented } from "@/components/ui/choice";
 import { Labelled, TextArea } from "@/components/ui/controls";
 import { Dialog } from "@/components/ui/Dialog";
@@ -20,8 +20,15 @@ const SWITCH_TO_TEXT = new Set([
   "missing_title",
 ]);
 
-/** Bring in a job Tailr didn't find: paste its link, or its title, company and description. */
-export function AddJobDialog() {
+/**
+ * Bring in a job Tailr didn't find: paste its link, or its title, company and description.
+ * The trigger is outlined unless a page makes it its main action (`variant="primary"`).
+ */
+export function AddJobDialog({
+  variant = "secondary",
+}: {
+  variant?: ButtonProps["variant"];
+} = {}) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("link");
   const [url, setUrl] = useState("");
@@ -75,7 +82,7 @@ export function AddJobDialog() {
   return (
     <>
       <Button
-        variant="secondary"
+        variant={variant}
         icon={<Plus className="size-4" />}
         onClick={() => setOpen(true)}
       >

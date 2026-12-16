@@ -156,30 +156,30 @@ there; and pages opened through nginx keep working while `make dev` runs.
   `surface`/`surface-2`/`surface-3`, `ink`/`ink-2`/`ink-3`, `line`/`line-strong`,
   `primary`, `tape` (the measuring-tape accent) with `tape-deep`/`tape-ink`/`tape-soft`,
   `chalk`/`chalk-soft` (links and focus), `pin` (errors), the `fit-*` colours for match
-  levels, `overlay`, `shade`, `shadow-sheet`, `shadow-lift`, `glow-1`/`glow-2` and
-  `grid-dot`. No hex values in components.
-- Two attributes on `<html>` choose the values: `data-theme` (`light` or `dark`) and
-  `data-palette` (`tape`, `lagoon`, `orchid`, `fern`). A small script in `index.html` sets
-  both before the first paint from the last choice on this device; the account's choice is
-  applied on sign-in (`src/app/appearance.ts`, `features/settings/useAppearance.ts`).
-  Palettes override accents and tint neutrals; fit colours and shadows come from the theme.
-- Every page has a faint glow of the palette at the top (`glow-1`, `glow-2`). In dark mode
-  cards get a soft light along their top edge and the canvas a fine grain, so dark pages
-  have depth rather than flat colour.
-- Contrast: every text token meets WCAG AA on canvas and surfaces in all eight
-  combinations.
+  levels, `overlay`, `shade`, `shadow-sheet` and `shadow-lift`, plus the area hues below. No hex values in components.
+- `data-theme` (`light` or `dark`) on `<html>` chooses the values. A small script in
+  `index.html` sets it before the first paint from the last choice on this device; the
+  account's choice is applied on sign-in (`src/app/appearance.ts`,
+  `features/settings/useAppearance.ts`). The colour palettes were removed in the folder
+  redesign; the account's `palette` field is kept but ignored.
+- The look is an application folder: a pressboard-blue rail, rows on hairlines instead of
+  cards, and one index-tab hue per area (`--hue-home`, `--hue-jobs`, `--hue-apps`,
+  `--hue-profile`, `--hue-saved`, each with `-ink` for text on the hue and `-text` for the
+  hue as text). Stage tabs reuse them (`index-tab` with `data-stage`); a sent application
+  gets the violet `date-stamp`. Shadows only on things that float (menus, dialogs).
+- Contrast: every text token meets WCAG AA on canvas and surfaces in light and dark.
 
 ### Motion
 
 - `MotionConfig reducedMotion="user"` wraps the app; everything respects reduced motion.
-- Route changes fade and rise (about 260 ms) in the shell; the nav's active marker and the
-  phone tab pill slide between items (`layoutId`).
-- Shared primitives in `src/components/motion/`: `Reveal` (fade and rise into view, once),
-  `Stagger`/`StaggerItem` (lists arriving one by one), `CountUp` (numbers counting up).
-- CSS utilities: `hover-lift` (cards rise slightly on hover), `press` (a quick give under
-  the finger; filled buttons use it), `animate-pop` (menus and popovers open from their
-  trigger).
-- Pages pick one orchestrated moment rather than animating everything.
+- Three moments only: marking an application sent lands the date stamp
+  (`animate-stamp`, 180 ms); a stage tab changes colour when its application moves
+  (`index-tab` transition); changing area runs that area's colour band across the top
+  of the page. Menus and dialogs fade in as plain feedback; nothing else moves.
+- `Reveal` and `Stagger` in `src/components/motion/` now render their content at once;
+  they stay so callers don't break. `FitTape` draws without animating unless asked.
+- CSS utilities: `hover-lift` (a background tint on hover), `press` (a quick give under
+  the finger), `animate-pop` (menus and popovers open from their trigger).
 
 ## Data
 

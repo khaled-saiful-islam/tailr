@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
-import { Panel } from "@/components/ui/controls";
+import { Section } from "@/features/profile/components/Section";
 import { Dialog } from "@/components/ui/Dialog";
 import { PasswordField } from "@/components/ui/Field";
 import { EXPORT_URL, useDeleteAccount } from "../api";
@@ -95,7 +95,7 @@ function DeleteDialog({
 export function DataPanel() {
   const [deleting, setDeleting] = useState(false);
   return (
-    <Panel
+    <Section
       id="data"
       title="Your data"
       description="It's yours: take a copy any time, or delete your account."
@@ -132,6 +132,6 @@ export function DataPanel() {
         </div>
       </div>
       <DeleteDialog open={deleting} onOpenChange={setDeleting} />
-    </Panel>
+    </Section>
   );
 }

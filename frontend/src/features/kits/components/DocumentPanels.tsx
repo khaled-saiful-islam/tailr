@@ -68,10 +68,10 @@ export function DocumentPanel({
   const [view, setView] = useState<"edit" | "preview">("edit");
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-panel border border-line bg-surface-2 px-4 py-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line pb-5">
         <div className="min-w-[min(100%,18rem)] flex-1">
-          <h2 className="font-semibold">{title}</h2>
-          <p className="text-[0.875rem] text-ink-2">
+          <h2 className="type-heading">{title}</h2>
+          <p className="mt-1 text-[0.9375rem] text-ink-2">
             Change anything below. Edits save as you type and show up in the
             preview and the PDF.
           </p>

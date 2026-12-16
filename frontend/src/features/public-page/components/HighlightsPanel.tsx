@@ -1,5 +1,6 @@
 import { Trash2 } from "lucide-react";
-import { IconButton, Panel, TextArea } from "@/components/ui/controls";
+import { IconButton, TextArea } from "@/components/ui/controls";
+import { Section } from "@/features/profile/components/Section";
 import type { Highlight } from "../api";
 import type { PageDraft } from "../draft";
 import type { Slot } from "../useSuggestions";
@@ -23,7 +24,7 @@ export function HighlightsPanel({
   const found = slot.value;
 
   return (
-    <Panel
+    <Section
       title="Key numbers"
       description="Up to four results from your profile, shown big. Every number must match a fact you wrote."
       actions={
@@ -112,6 +113,6 @@ export function HighlightsPanel({
           ))}
         </ul>
       )}
-    </Panel>
+    </Section>
   );
 }

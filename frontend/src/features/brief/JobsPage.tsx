@@ -1,15 +1,17 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Clock, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
+import { tabVars } from "@/app/nav";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/cn";
 import { AddJobDialog } from "@/features/kits/components/AddJobDialog";
+import { MarketPulse } from "@/features/momentum/components/MarketPulse";
 import { useRadar } from "@/features/radar/api";
 import { useJobList, useToday, type Match, type MatchStatus } from "./api";
 import { SearchBanner } from "./components/BriefProgress";
-import { JobGroups } from "./components/JobGroups";
+import { JobList } from "./components/JobList";
 import { useFindNow } from "./useFindNow";
 
 type Tab = "all" | MatchStatus;
@@ -17,8 +19,8 @@ type Tab = "all" | MatchStatus;
 /** How long found jobs stay listed, until the first page says (the server decides). */
 const KEPT_DAYS = 14;
 
+/** The three tabs; hidden jobs are reached from a quiet link under the list. */
 const TABS: { key: Tab; label: string; empty: string }[] = [
-  { key: "all", label: "All", empty: "" },
   {
     key: "new",
     label: "New",
@@ -29,12 +31,10 @@ const TABS: { key: Tab; label: string; empty: string }[] = [
     label: "Saved",
     empty: "Save jobs you like and they'll wait for you here.",
   },
-  {
-    key: "dismissed",
-    label: "Hidden",
-    empty: "Jobs you hide go here, in case you change your mind.",
-  },
+  { key: "all", label: "All", empty: "" },
 ];
+
+const HIDDEN_EMPTY = "Jobs you hide go here, in case you change your mind.";
 
 function nextSearch(iso: string | null | undefined): string | null {
   if (!iso) return null;
@@ -55,12 +55,69 @@ function Empty({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-sheet border border-dashed border-line-strong px-6 py-10 text-center">
+    <div className="max-w-[40rem] py-10">
       {title && <h2 className="type-heading">{title}</h2>}
-      <p className={cn("mx-auto max-w-[34rem] text-ink-2", title && "mt-2")}>
-        {body}
-      </p>
-      {action && <div className="mt-5 flex justify-center">{action}</div>}
+      <p className={cn("text-ink-2", title && "mt-2")}>{body}</p>
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
+}
+
+/** Index tabs standing on the list's ink rule; the chosen one takes the Jobs green. */
+function Tabs({
+  tab,
+  onChange,
+  countFor,
+}: {
+  tab: Tab;
+  onChange: (tab: Tab) => void;
+  countFor: (tab: Tab) => number;
+}) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Show"
+      style={tabVars("jobs")}
+      className="flex items-end gap-1 border-b-2 border-ink"
+    >
+      {TABS.map((item) => {
+        const selected = tab === item.key;
+        return (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onChange(item.key)}
+            className={cn(
+              "type-tab flex items-center gap-2 rounded-t-[6px] px-4 transition-colors",
+              selected
+                ? "h-10 bg-[var(--tab)] text-[var(--tab-ink)]"
+                : "h-9 bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink",
+            )}
+          >
+            {item.label}
+            <span className="type-figure text-[0.8125rem]">
+              {countFor(item.key)}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function HiddenHeading({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b-2 border-ink pb-3">
+      <h2 className="type-heading">Hidden jobs</h2>
+      <button
+        type="button"
+        onClick={onBack}
+        className="font-semibold text-chalk hover:underline"
+      >
+        Back to all jobs
+      </button>
     </div>
   );
 }
@@ -79,6 +136,7 @@ export function JobsPage() {
   const ready = today.data?.radar_ready && today.data?.profile_ready;
   const bar = radar.data?.settings.min_fit ?? 60;
   const next = nextSearch(today.data?.next_brief_at);
+  const hiddenView = tab === "dismissed";
 
   // When a search finishes, show what it found.
   const wasSearching = useRef(searching);
@@ -94,108 +152,82 @@ export function JobsPage() {
     key === "all"
       ? (counts.new ?? 0) + (counts.seen ?? 0) + (counts.saved ?? 0)
       : (counts[key] ?? 0);
+  const hiddenCount = counts.dismissed ?? 0;
   const items: Match[] = (list.data?.pages ?? [])
     .flatMap((page) => page.items)
-    .filter((m) => (tab === "dismissed") === (m.status === "dismissed"))
-    .filter((m) => tab === "all" || tab === "dismissed" || m.status === tab);
-  const current = TABS.find((t) => t.key === tab) ?? TABS[0]!;
-
-  const findButton = (
-    <Button
-      variant="secondary"
-      icon={<RefreshCw className={cn("size-4", searching && "animate-spin")} />}
-      onClick={findNow}
-      disabled={searching || starting || !ready}
-    >
-      {searching ? "Searching" : "Find new jobs now"}
-    </Button>
-  );
+    .filter((m) => hiddenView === (m.status === "dismissed"))
+    .filter((m) => tab === "all" || hiddenView || m.status === tab);
+  const emptyText = hiddenView
+    ? HIDDEN_EMPTY
+    : (TABS.find((t) => t.key === tab)?.empty ?? "");
 
   return (
-    <div className="mx-auto w-full max-w-[64rem] px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="min-w-[min(100%,22rem)] flex-1">
-          <h1 className="type-title">Jobs</h1>
-          <p className="mt-2 max-w-[40rem] text-ink-2">
-            Jobs Tailr found for you on LinkedIn and JobStreet, best match
-            first. Tailr adds new ones every morning.
-          </p>
-          <p className="mt-2 flex max-w-[40rem] gap-2 text-[0.875rem] text-ink-3">
-            <Clock className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>
-              Jobs stay here for {keptDays} days after Tailr finds them. Jobs
-              you save or add yourself stay until you remove them.
-              {next && ready ? ` Next search: ${next}.` : ""}
-            </span>
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {findButton}
+    <div className="mx-auto w-full max-w-[80rem] px-5 pb-16 pt-8 sm:px-8 lg:px-10 xl:px-16 lg:pt-12">
+      <header className="max-w-[52rem]">
+        <h1 className="type-title">Jobs</h1>
+        <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-2">
+          Jobs Tailr found for you on LinkedIn and JobStreet, best match first.
+          {next && ready ? ` The next search is ${next}.` : ""}
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <Button
+            icon={
+              <RefreshCw
+                className={cn("size-4", searching && "animate-spin")}
+              />
+            }
+            onClick={findNow}
+            disabled={searching || starting || !ready}
+          >
+            {searching ? "Searching" : "Find new jobs now"}
+          </Button>
           <AddJobDialog />
+          <Link
+            to="/preferences"
+            className="font-semibold text-chalk underline-offset-4 hover:underline"
+          >
+            Search settings
+          </Link>
         </div>
       </header>
 
       {searching && brief && (
-        <div className="mt-6">
+        <div className="mt-8 max-w-[52rem]">
           <SearchBanner brief={brief} />
         </div>
       )}
 
-      <div
-        role="tablist"
-        aria-label="Show"
-        className="mt-8 flex flex-wrap gap-2"
-      >
-        {TABS.map((item) => {
-          const selected = tab === item.key;
-          return (
-            <button
-              key={item.key}
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setTab(item.key)}
-              className={cn(
-                "flex h-9 items-center gap-2 rounded-full border px-4 text-[0.875rem] font-medium transition-colors",
-                selected
-                  ? "border-primary bg-primary text-primary-ink"
-                  : "border-line-strong text-ink-2 hover:text-ink",
-              )}
-            >
-              {item.label}
-              <span className={selected ? "opacity-75" : "text-ink-3"}>
-                {countFor(item.key)}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <div className="mt-10 max-w-[56rem]">
+        {hiddenView ? (
+          <HiddenHeading onBack={() => setTab("all")} />
+        ) : (
+          <Tabs tab={tab} onChange={setTab} countFor={countFor} />
+        )}
 
-      <div className="mt-6">
         {list.isPending || today.isPending ? (
           <div className="grid min-h-[30vh] place-items-center">
             <Spinner className="size-7 text-ink-3" />
           </div>
         ) : list.isError ? (
-          <p role="alert" className="text-pin">
+          <p role="alert" className="py-6 text-pin">
             {list.error.message}
           </p>
         ) : items.length > 0 ? (
           <>
-            <JobGroups items={items} bar={bar} hidden={tab === "dismissed"} />
+            <JobList items={items} bar={bar} hidden={hiddenView} />
             {list.hasNextPage && (
-              <div className="mt-6 flex justify-center">
-                <Button
-                  variant="secondary"
-                  loading={list.isFetchingNextPage}
-                  onClick={() => void list.fetchNextPage()}
-                >
-                  Show older jobs
-                </Button>
-              </div>
+              <Button
+                variant="secondary"
+                className="mt-6"
+                loading={list.isFetchingNextPage}
+                onClick={() => void list.fetchNextPage()}
+              >
+                Show older jobs
+              </Button>
             )}
           </>
         ) : tab !== "all" ? (
-          <Empty body={current.empty} />
+          <Empty body={emptyText} />
         ) : !today.data?.profile_ready ? (
           <Empty
             title="Add your CV first"
@@ -209,10 +241,10 @@ export function JobsPage() {
         ) : !today.data?.radar_ready ? (
           <Empty
             title="Tell Tailr what job you want"
-            body="Pick the roles, places and pay you're looking for. Tailr then searches LinkedIn and JobStreet and lists the jobs here."
+            body="Pick the job titles, places and pay you're after. Tailr then searches LinkedIn and JobStreet and lists the jobs here."
             action={
               <Button asChild>
-                <Link to="/preferences">Set your job preferences</Link>
+                <Link to="/preferences">Set up your search</Link>
               </Button>
             }
           />
@@ -221,7 +253,7 @@ export function JobsPage() {
             title={
               brief ? `No jobs from the last ${keptDays} days` : "No jobs yet"
             }
-            body={`Tailr searches every morning${next ? `; the next search is ${next}` : ""}. Or search right now; it runs in the background while you carry on.`}
+            body={`Tailr searches every morning${next ? `; the next search is ${next}` : ""}. Or search now: it runs in the background while you carry on.`}
             action={
               <Button onClick={findNow} loading={starting}>
                 Find new jobs now
@@ -229,7 +261,32 @@ export function JobsPage() {
             }
           />
         )}
+
+        {!hiddenView && (
+          <p className="mt-6 text-[0.875rem] text-ink-3">
+            Jobs stay here for {keptDays} days after Tailr finds them; saved
+            jobs and jobs you add stay until you remove them.
+            {hiddenCount > 0 && (
+              <>
+                {" "}
+                <button
+                  type="button"
+                  onClick={() => setTab("dismissed")}
+                  className="font-semibold text-ink-2 underline underline-offset-4 hover:text-ink"
+                >
+                  Show hidden ({hiddenCount})
+                </button>
+              </>
+            )}
+          </p>
+        )}
       </div>
+
+      {!hiddenView && (
+        <div className="mt-16 max-w-[56rem]">
+          <MarketPulse />
+        </div>
+      )}
     </div>
   );
 }

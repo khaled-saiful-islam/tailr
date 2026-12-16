@@ -1,19 +1,23 @@
-import { Download, RefreshCw } from "lucide-react";
-import { Tabs } from "radix-ui";
+import { Download, PenLine, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
-import { Segmented } from "@/components/ui/choice";
+import { Dialog } from "@/components/ui/Dialog";
 import { Spinner } from "@/components/ui/Spinner";
 import { ResumeEditor } from "@/features/kits/components/ResumeEditor";
+import { ProfileHeader } from "@/features/profile/components/ProfileHeader";
 import { ProfileTabs } from "@/features/profile/components/ProfileTabs";
 import { SaveIndicator } from "@/features/profile/components/SaveIndicator";
-import { cn } from "@/lib/cn";
+import { PROFILE_PAGE, TEXT_ACTION } from "@/features/profile/layout";
 import { useVersionedAutosave } from "@/lib/useVersionedAutosave";
 import { documentUrl, useCv, useResetCv, useSaveCv, type Cv } from "./api";
 import { AiPanel } from "./components/AiPanel";
-import { DesignPanel } from "./components/DesignPanel";
+import {
+  ColourPicker,
+  DesignRow,
+  LayoutOptions,
+} from "./components/DesignPanel";
 import { LiveDocument } from "./components/LiveDocument";
 import { SharePanel } from "./components/SharePanel";
 
@@ -21,6 +25,9 @@ type Draft = Pick<
   Cv,
   "template" | "accent" | "options" | "content" | "visibility"
 >;
+
+/** The dialogs the page can open: one at a time. */
+type Sheet = "ai" | "words" | "layout" | "share";
 
 function draftFrom(cv: Cv): Draft {
   return {
@@ -40,20 +47,15 @@ function fingerprint(text: string): string {
   return (hash >>> 0).toString(36);
 }
 
-const TABS = [
-  { value: "design", label: "Design" },
-  { value: "words", label: "Words" },
-  { value: "ai", label: "Improve with AI" },
-  { value: "share", label: "Share" },
-] as const;
-
-/** /profile/cv: design, edit (by hand or with AI), download and share your CV. */
+/**
+ * /profile/cv: one screen. The CV leads, large, with the five designs in a row above it.
+ * Download is the main action; sharing, AI edits, the words and layout open in dialogs.
+ */
 export function CvStudio() {
   const cv = useCv();
   const save = useSaveCv();
   const reset = useResetCv();
-  const [tab, setTab] = useState<string>("design");
-  const [view, setView] = useState<"edit" | "preview">("edit");
+  const [sheet, setSheet] = useState<Sheet | null>(null);
 
   const editor = useVersionedAutosave<Cv, Draft>({
     data: cv.data,
@@ -106,12 +108,12 @@ export function CvStudio() {
   }
   if (cv.isError) {
     return (
-      <div className="mx-auto w-full max-w-[110rem] px-5 py-8 sm:px-8 lg:px-10">
+      <div className={PROFILE_PAGE}>
         <ProfileTabs />
-        <div className="mx-auto max-w-[36rem] py-16 text-center">
+        <div className="max-w-[36rem] py-16">
           <h1 className="type-title">Your CV starts with your profile</h1>
           <p className="mt-3 text-ink-2">{cv.error.message}</p>
-          <Button asChild className="mt-6">
+          <Button asChild size="lg" className="mt-6">
             <Link to="/profile">Fill in my profile</Link>
           </Button>
         </div>
@@ -124,41 +126,45 @@ export function CvStudio() {
   const busy = editor.status === "pending" || editor.status === "saving";
   const working = saved.status === "working";
   const update = editor.update;
+  const close = (open: boolean) => !open && setSheet(null);
 
   return (
-    <div className="mx-auto w-full max-w-[110rem] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-      <ProfileTabs />
-      <header className="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="min-w-[min(100%,20rem)] flex-1">
-          <h1 className="type-title">My CV</h1>
-          <p className="mt-2 max-w-[42rem] text-ink-2">
-            Your CV in five designs. Download it as a PDF or share a link. It's
-            made from your profile, and changes save as you type.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <SaveIndicator
-            status={editor.status}
-            onRetry={editor.retry}
-            onReload={() => void editor.reload()}
-          />
-          {busy ? (
-            <Button variant="tape" loading>
-              Download PDF
-            </Button>
-          ) : (
-            <Button variant="tape" asChild>
-              <a href="/api/v1/cv/cv.pdf" download>
-                <Download className="size-4" aria-hidden />
+    <div className={PROFILE_PAGE}>
+      <ProfileHeader
+        title="My CV"
+        lede="Your profile as a CV, in the design you choose. Changes save as you type."
+        actions={
+          <>
+            <SaveIndicator
+              status={editor.status}
+              onRetry={editor.retry}
+              onReload={() => void editor.reload()}
+            />
+            {busy ? (
+              <Button size="lg" loading>
                 Download PDF
-              </a>
-            </Button>
-          )}
-        </div>
-      </header>
+              </Button>
+            ) : (
+              <Button size="lg" asChild>
+                <a href="/api/v1/cv/cv.pdf" download>
+                  <Download className="size-4" aria-hidden />
+                  Download PDF
+                </a>
+              </Button>
+            )}
+            <button
+              type="button"
+              className={TEXT_ACTION}
+              onClick={() => setSheet("share")}
+            >
+              {saved.visibility === "off" ? "Share a link" : "Shared by link"}
+            </button>
+          </>
+        }
+      />
 
       {saved.stale && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-tape/60 bg-[color-mix(in_oklab,var(--tape)_10%,var(--surface))] p-4">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
           <p className="min-w-[min(100%,18rem)] flex-1 text-[0.9375rem]">
             <span className="font-semibold">
               Your profile changed since this CV was written.
@@ -184,96 +190,61 @@ export function CvStudio() {
         </div>
       )}
 
-      <div className="mt-6 lg:hidden">
-        <Segmented
-          label="Show"
-          options={[
-            { value: "edit", label: "Edit" },
-            { value: "preview", label: "Preview" },
-          ]}
-          value={view}
-          onChange={setView}
-        />
-      </div>
-
-      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] xl:gap-10">
-        <div className={cn(view === "preview" && "hidden lg:block")}>
-          <Tabs.Root value={tab} onValueChange={setTab}>
-            <Tabs.List
-              aria-label="CV tools"
-              className="mb-5 flex flex-wrap gap-x-1 border-b border-line"
-            >
-              {TABS.map((item) => (
-                <Tabs.Trigger
-                  key={item.value}
-                  value={item.value}
-                  className="relative -mb-px h-11 border-b-[3px] border-transparent px-3 text-[0.9375rem] font-medium text-ink-2 transition-colors hover:text-ink data-[state=active]:border-tape data-[state=active]:text-ink"
-                >
-                  {item.label}
-                </Tabs.Trigger>
-              ))}
-            </Tabs.List>
-            <Tabs.Content value="design" className="focus-visible:outline-none">
-              <DesignPanel
-                draft={{
-                  template: draft.template,
-                  accent: draft.accent,
-                  options: draft.options,
-                }}
-                update={(recipe) =>
-                  update((d) => {
-                    const next = recipe({
-                      template: d.template,
-                      accent: d.accent,
-                      options: d.options,
-                    });
-                    return { ...d, ...next };
-                  })
-                }
-                stamp={stamp}
-              />
-            </Tabs.Content>
-            <Tabs.Content value="words" className="focus-visible:outline-none">
-              {working ? (
-                <p className="rounded-panel bg-surface-2 p-5 text-ink-2">
-                  The AI is editing your words. You can edit again in a moment.
-                </p>
-              ) : (
-                <ResumeEditor
-                  resume={draft.content}
-                  onChange={(recipe) =>
-                    update((d) => ({ ...d, content: recipe(d.content) }))
-                  }
-                  facts={saved.facts}
-                  sections={saved.sections}
-                />
-              )}
-            </Tabs.Content>
-            <Tabs.Content value="ai" className="focus-visible:outline-none">
-              <AiPanel
-                cv={saved}
-                busy={busy}
-                onChanged={() => void editor.reload()}
-              />
-            </Tabs.Content>
-            <Tabs.Content value="share" className="focus-visible:outline-none">
-              <SharePanel
-                cv={saved}
-                visibility={draft.visibility}
-                onVisibility={(visibility) =>
-                  update((d) => ({ ...d, visibility }))
-                }
-              />
-            </Tabs.Content>
-          </Tabs.Root>
+      <div className="mt-10 grid gap-8 xl:grid-cols-[minmax(0,1fr)_16.5rem] xl:gap-x-12">
+        <div className="min-w-0 xl:col-start-1">
+          <DesignRow
+            template={draft.template}
+            accent={draft.accent}
+            stamp={stamp}
+            onTemplate={(template) => update((d) => ({ ...d, template }))}
+          />
         </div>
 
-        <div
-          className={cn(
-            "lg:sticky lg:top-6 lg:self-start",
-            view === "edit" && "hidden lg:block",
-          )}
+        <aside
+          aria-label="CV tools"
+          className="flex flex-col gap-6 xl:sticky xl:top-8 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-start"
         >
+          <ColourPicker
+            accent={draft.accent}
+            onAccent={(accent) => update((d) => ({ ...d, accent }))}
+          />
+          <div className="flex flex-wrap gap-3 xl:flex-col">
+            <Button
+              variant="secondary"
+              icon={<PenLine className="size-4" />}
+              onClick={() => setSheet("ai")}
+              className="xl:w-full xl:justify-start"
+            >
+              Improve with AI
+            </Button>
+            <Button
+              variant="secondary"
+              icon={<PenLine className="size-4" />}
+              onClick={() => setSheet("words")}
+              className="xl:w-full xl:justify-start"
+            >
+              Edit words
+            </Button>
+            <button
+              type="button"
+              onClick={() => setSheet("layout")}
+              className={`${TEXT_ACTION} h-11 xl:h-auto xl:pt-1`}
+            >
+              More options
+            </button>
+          </div>
+          {working && (
+            <p
+              role="status"
+              className="flex items-center gap-2 text-[0.9375rem] text-ink-2"
+            >
+              <Spinner className="size-4 shrink-0" />
+              Tailr is editing your CV.
+            </p>
+          )}
+        </aside>
+
+        <div className="min-w-0 xl:col-start-1">
           <LiveDocument
             src={documentUrl(saved.version)}
             paper={saved.options.paper ?? "A4"}
@@ -281,6 +252,80 @@ export function CvStudio() {
           />
         </div>
       </div>
+
+      <Dialog
+        open={sheet === "ai"}
+        onOpenChange={close}
+        title="Improve with AI"
+        description="Tailr rewrites your CV using only what's in your profile, then checks every line against it. Anything that goes too far goes back to your own words."
+        className="max-w-[38rem]"
+      >
+        <AiPanel
+          cv={saved}
+          busy={busy}
+          onChanged={() => void editor.reload()}
+        />
+      </Dialog>
+
+      <Dialog
+        open={sheet === "words"}
+        onOpenChange={close}
+        title="Edit words"
+        description={
+          <>
+            Changes here are for this CV only, and save as you type. To change
+            your facts everywhere, edit{" "}
+            <Link to="/profile" className="font-semibold text-chalk underline">
+              My profile
+            </Link>
+            .
+          </>
+        }
+        className="max-w-[48rem]"
+      >
+        {working ? (
+          <p className="text-ink-2">
+            The AI is editing your words. You can edit again in a moment.
+          </p>
+        ) : (
+          <ResumeEditor
+            resume={draft.content}
+            onChange={(recipe) =>
+              update((d) => ({ ...d, content: recipe(d.content) }))
+            }
+            facts={saved.facts}
+            sections={saved.sections}
+          />
+        )}
+      </Dialog>
+
+      <Dialog
+        open={sheet === "layout"}
+        onOpenChange={close}
+        title="More options"
+        description="Photo, spacing, paper, contact details and which sections print."
+        className="max-w-[40rem]"
+      >
+        <LayoutOptions
+          options={draft.options}
+          setOptions={(changes) =>
+            update((d) => ({ ...d, options: { ...d.options, ...changes } }))
+          }
+        />
+      </Dialog>
+
+      <Dialog
+        open={sheet === "share"}
+        onOpenChange={close}
+        title="Share a link"
+        description="Send a link instead of an attachment. Your phone number never appears on a shared CV."
+      >
+        <SharePanel
+          cv={saved}
+          visibility={draft.visibility}
+          onVisibility={(visibility) => update((d) => ({ ...d, visibility }))}
+        />
+      </Dialog>
     </div>
   );
 }

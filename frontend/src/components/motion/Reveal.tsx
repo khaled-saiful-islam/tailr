@@ -3,24 +3,17 @@ import { motion, type HTMLMotionProps } from "motion/react";
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
 interface RevealProps extends HTMLMotionProps<"div"> {
-  /** Seconds to wait, to line a reveal up after another. */
+  /** Kept for callers; content no longer waits. */
   delay?: number;
-  /** How far it rises, in pixels. */
+  /** Kept for callers; content no longer rises. */
   rise?: number;
 }
 
 /**
- * Fades and rises into place the first time it scrolls into view. Use it for a page's
- * one orchestrated moment (a hero, a result), not on every block.
+ * A block that used to fade and rise into view. In the folder language only three moments
+ * move (the stamp, the tab slide and the hue band), so content shows at once. The API stays,
+ * so callers need no change.
  */
-export function Reveal({ delay = 0, rise = 14, ...props }: RevealProps) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: rise }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.5, ease: EASE, delay }}
-      {...props}
-    />
-  );
+export function Reveal({ delay: _delay, rise: _rise, ...props }: RevealProps) {
+  return <motion.div {...props} />;
 }

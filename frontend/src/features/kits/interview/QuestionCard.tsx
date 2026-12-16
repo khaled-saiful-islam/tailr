@@ -1,6 +1,5 @@
 /** One question: tap to open why they ask it, what a strong answer covers, and your story. */
 import { ChevronDown, MessageSquareText, TriangleAlert } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { useId, useState, type ReactNode } from "react";
 import type { FactRef } from "../api";
 import { cn } from "@/lib/cn";
@@ -55,28 +54,19 @@ export function QuestionCard({
   const [practising, setPractising] = useState(Boolean(attempt));
 
   return (
-    <motion.li
-      layout="position"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      className={cn(
-        "rounded-panel border bg-surface transition-colors",
-        open ? "border-line-strong shadow-sheet" : "border-line",
-      )}
-    >
+    <li className="border-b border-line">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-start gap-3 rounded-panel p-4 text-left sm:p-5"
+        className="flex w-full items-start gap-3 py-4 text-left transition-colors hover:bg-surface-2/60 sm:px-2"
       >
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
             <KindTag kind={card.kind} />
             {card.skill && (
-              <span className="text-[0.8125rem] text-ink-3">{card.skill}</span>
+              <span className="text-[0.8125rem] text-ink-2">{card.skill}</span>
             )}
           </span>
           <span className="mt-2 block text-[1.0625rem] font-semibold leading-snug">
@@ -95,87 +85,78 @@ export function QuestionCard({
         />
       </button>
 
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            id={id}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
-            <div className="flex flex-col gap-5 border-t border-line px-4 pb-5 pt-4 sm:px-5">
-              <Section title="Why they ask">
-                <p className="text-ink-2">{card.why}</p>
+      {open && (
+        <div id={id}>
+          <div className="flex flex-col gap-5 pb-6 pt-1 sm:px-2">
+            <Section title="Why they ask">
+              <p className="text-ink-2">{card.why}</p>
+            </Section>
+            {card.strong.length > 0 && (
+              <Section title="A strong answer covers">
+                <ul className="flex flex-col gap-1">
+                  {card.strong.map((point) => (
+                    <li key={point} className="flex gap-2">
+                      <span
+                        aria-hidden
+                        className="mt-2.5 size-1.5 shrink-0 rounded-[1px] bg-chalk"
+                      />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
               </Section>
-              {card.strong.length > 0 && (
-                <Section title="A strong answer covers">
-                  <ul className="flex flex-col gap-1">
-                    {card.strong.map((point) => (
-                      <li key={point} className="flex gap-2">
-                        <span
-                          aria-hidden
-                          className="mt-2.5 size-1.5 shrink-0 rounded-full bg-chalk"
-                        />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Section>
-              )}
-              <Section
-                title={
-                  card.kind === "gap" ? "Bridge from your work" : "Your story"
-                }
-              >
-                <StoryBlock card={card} facts={facts} />
+            )}
+            <Section
+              title={
+                card.kind === "gap" ? "Bridge from your work" : "Your story"
+              }
+            >
+              <StoryBlock card={card} facts={facts} />
+            </Section>
+            {card.followUps.length > 0 && (
+              <Section title="They may follow up with">
+                <ul className="flex flex-col gap-1 text-ink-2">
+                  {card.followUps.map((q) => (
+                    <li key={q}>{q}</li>
+                  ))}
+                </ul>
               </Section>
-              {card.followUps.length > 0 && (
-                <Section title="They may follow up with">
-                  <ul className="flex flex-col gap-1 text-ink-2">
-                    {card.followUps.map((q) => (
-                      <li key={q}>{q}</li>
-                    ))}
-                  </ul>
-                </Section>
-              )}
-              {card.pitfall && (
-                <p className="flex gap-2 rounded-control bg-pin-soft px-3.5 py-2.5 text-[0.9375rem]">
-                  <TriangleAlert
-                    className="mt-0.5 size-4 shrink-0 text-pin"
-                    aria-hidden
-                  />
-                  <span>
-                    <span className="font-semibold">Avoid: </span>
-                    {card.pitfall}
-                  </span>
-                </p>
-              )}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-line pt-4">
-                <MarkButtons mark={mark} onMark={onMark} />
-                {!practising && (
-                  <button
-                    type="button"
-                    onClick={() => setPractising(true)}
-                    className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-chalk hover:underline"
-                  >
-                    <MessageSquareText className="size-4" aria-hidden />
-                    Practise this answer
-                  </button>
-                )}
-              </div>
-              {practising && (
-                <PracticeBox
-                  kitId={kitId}
-                  questionId={card.id}
-                  attempt={attempt}
+            )}
+            {card.pitfall && (
+              <p className="flex gap-2 rounded-control bg-pin-soft px-3.5 py-2.5 text-[0.9375rem]">
+                <TriangleAlert
+                  className="mt-0.5 size-4 shrink-0 text-pin"
+                  aria-hidden
                 />
+                <span>
+                  <span className="font-semibold">Avoid: </span>
+                  {card.pitfall}
+                </span>
+              </p>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-line pt-4">
+              <MarkButtons mark={mark} onMark={onMark} />
+              {!practising && (
+                <button
+                  type="button"
+                  onClick={() => setPractising(true)}
+                  className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-chalk hover:underline"
+                >
+                  <MessageSquareText className="size-4" aria-hidden />
+                  Practise this answer
+                </button>
               )}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.li>
+            {practising && (
+              <PracticeBox
+                kitId={kitId}
+                questionId={card.id}
+                attempt={attempt}
+              />
+            )}
+          </div>
+        </div>
+      )}
+    </li>
   );
 }

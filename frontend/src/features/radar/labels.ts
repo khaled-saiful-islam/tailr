@@ -40,3 +40,10 @@ export function formatClock(value: string): string {
 export function formatRinggit(value: number | null): string {
   return value ? `RM ${value.toLocaleString("en-MY")}` : "Any";
 }
+
+/** A label map as chip options, in the map's order. */
+export const entries = <K extends string>(labels: Record<K, string>) =>
+  (Object.entries(labels) as [K, string][]).map(([value, label]) => ({
+    value,
+    label,
+  }));

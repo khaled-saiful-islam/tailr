@@ -20,7 +20,7 @@ export function KindTag({ kind }: { kind: Card["kind"] }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold",
+        "inline-flex items-center rounded-[4px] px-2 py-0.5 text-[0.8125rem] font-semibold",
         KIND_TONE[kind],
       )}
     >
@@ -60,7 +60,7 @@ export function MarkButtons({
             aria-keyshortcuts={keys ? option.key : undefined}
             onClick={() => onMark(on ? null : option.value)}
             className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-[0.875rem] font-semibold transition-colors",
+              "inline-flex min-h-9 items-center gap-1.5 rounded-[5px] border-[1.5px] px-3 text-[0.875rem] font-semibold transition-colors",
               on && option.value === "confident"
                 ? "border-fit-strong bg-fit-strong text-surface"
                 : on
@@ -143,7 +143,7 @@ export function StoryBlock({ card, facts }: { card: Card; facts: FactRef[] }) {
             <li key={part.key} className="flex gap-3">
               <span
                 aria-hidden
-                className="grid size-7 shrink-0 place-items-center rounded-full bg-chalk-soft text-[0.8125rem] font-bold text-chalk"
+                className="type-figure grid size-7 shrink-0 place-items-center rounded-[4px] bg-chalk-soft text-[0.875rem] text-chalk"
               >
                 {part.letter}
               </span>

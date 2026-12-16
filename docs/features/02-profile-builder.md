@@ -10,16 +10,16 @@ to keep up to date.
 
 ### Import (`/profile/import`)
 
-- **Drop a CV** on the cutting mat, or choose a file: PDF, Word (.docx), a photo/scan
+- **Drop a CV** on the drop area, or choose a file: PDF, Word (.docx), a photo/scan
   (PNG, JPG, WebP) or a .txt file, up to 10 MB. LinkedIn's "Save to PDF" works too.
 - **Paste as text** when a file won't open.
-- **Start from scratch** goes straight to the builder.
+- **No CV? Type it in instead** goes straight to the builder (see [Without a CV](#without-a-cv)).
 
 ### Reading and review (`/profile/import/:id`)
 
-While the CV is read, a **scanner** shows it: a CV page with a beam sweeping across it, the
-parts Tailr recognises appearing beside it, and a status in words ("Finding your job titles
-and employers", "Spotting achievements with numbers", ...), with the time so far ("It usually
+While the CV is read, the page shows the steps on hairlines, one live line in words
+("Finding your job titles and employers", "Spotting achievements with numbers", ...), and the
+time so far ("It usually
 takes 20 to 40 seconds, a little longer for a scan") and four steps: Upload, Read the text,
 Understand it, Ready. Progress is pushed over server-sent events (polling as a fallback),
 and reading continues on the server if you leave: **Your CV is read** (or **We couldn't
@@ -37,6 +37,13 @@ Nothing is saved until the user chooses **Save to my profile**. If a profile alr
 they choose **Add to my profile** (merge: adds what's new, never overwrites their edits) or
 **Replace my profile**. Scanned files carry a note to check names and numbers.
 
+### Without a CV
+
+Anyone can start without a CV. **No CV? Type it in** (on Home and the import page) opens the
+builder, whose opening line says so: a name, the job you do or want and a few skills are
+enough to start. As soon as anything is saved, setup step 1 is done and, while setting up, a
+**Step 2 of 3** band under the title points to **Set up your search**.
+
 ### Builder (`/profile`)
 
 - Sections: About you, Summary, Experience, Projects, Education, Skills, Certifications,
@@ -48,7 +55,7 @@ they choose **Add to my profile** (merge: adds what's new, never overwrites thei
   plain-language hints; click one to jump to its section.
 - **Achievement hints** on each bullet: *Fill in the [brackets]*, *Starts weakly*,
   *No number yet*, *Too short*, *Long: trim it*.
-- **Improve this point** (✨ on any achievement): rewrites it with a strong verb and visible
+- **Improve this point** (the pen on any achievement): rewrites it with a strong verb and visible
   impact, **never inventing numbers**; where a number would help it puts a `[placeholder]`
   and asks for it. It runs in the background ("Writing a stronger version… You can keep
   editing."), so every other field stays editable; the answer appears under the line as
@@ -57,7 +64,8 @@ they choose **Add to my profile** (merge: adds what's new, never overwrites thei
 - **Write it for me** (Summary): a 40–80 word summary built only from profile facts, also in
   the background ("Writing…"); it appears as **Tailr wrote this from your profile** with
   **Use this** or **Keep mine**.
-- Text Tailr wrote is shown as a tinted note with a sparkle and a label, never underlined,
+- Text Tailr wrote is shown as a pencilled note (a light chalk tint inside a dashed edge) with
+  a label, never underlined,
   so it can't be mistaken for a link.
 - **Live preview**: an A4 page in the same single-column, ATS-safe layout Tailr's PDFs use
   (beside the editor on wide screens; the Preview button elsewhere).
@@ -110,6 +118,6 @@ religion. Generated documents never include them.
 - `tests/integration/test_profile.py`: save/versioning/conflicts, PDF import end to end (real
   PDF, fake AI), image import via vision, paste + merge, failure messages, bad uploads,
   privacy between users, coach, summary.
-- Frontend: `features/profile/__tests__/types.test.ts` and `reading.test.ts` (the scanner's
-  timing), `features/tasks/__tests__/useResumableTask.test.ts` (results kept across visits),
+- Frontend: `features/profile/__tests__/types.test.ts` and `reading.test.ts` and `reading-status.test.tsx`
+  (the reading steps and timing), `features/tasks/__tests__/useResumableTask.test.ts` (results kept across visits),
   `lib/__tests__/list.test.ts`.

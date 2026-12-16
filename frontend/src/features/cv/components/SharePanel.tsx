@@ -3,7 +3,6 @@ import { Copy, ExternalLink, QrCode } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Segmented } from "@/components/ui/choice";
-import { Panel } from "@/components/ui/controls";
 import { usePageSettings, useSavePage } from "@/features/public-page/api";
 import { AddressField } from "@/features/public-page/components/PublishPanel";
 import { copyText } from "@/lib/clipboard";
@@ -15,7 +14,7 @@ const EXPLAIN = {
   public: "Anyone can find it, including search engines.",
 } as const;
 
-/** Share the CV as a link: a page that shows it and offers the PDF. */
+/** Share the CV as a link: a page that shows it and offers the PDF. Shown in a dialog. */
 export function SharePanel({
   cv,
   visibility,
@@ -31,10 +30,7 @@ export function SharePanel({
   const live = cv.visibility !== "off";
 
   return (
-    <Panel
-      title="Share"
-      description="Send a link instead of an attachment. Your phone number never appears on a shared CV."
-    >
+    <div>
       <Segmented
         label="Who can see your CV"
         options={[
@@ -92,6 +88,6 @@ export function SharePanel({
           </Button>
         </div>
       )}
-    </Panel>
+    </div>
   );
 }

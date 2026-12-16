@@ -1,7 +1,8 @@
-import { Sparkles, Trash2 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { ChevronDown, PenLine, Trash2 } from "lucide-react";
+import { useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { IconButton, Panel, TextArea } from "@/components/ui/controls";
+import { IconButton, TextArea } from "@/components/ui/controls";
+import { Section } from "../Section";
 import { Field } from "@/components/ui/Field";
 import { cn } from "@/lib/cn";
 import { removeById, updateById } from "@/lib/list";
@@ -16,7 +17,7 @@ export function BasicsSection({ doc, update }: SectionProps) {
     update((d) => ({ ...d, basics: { ...d.basics, ...patch } }));
 
   return (
-    <Panel
+    <Section
       id="basics"
       title="About you"
       description="How employers will see and reach you."
@@ -57,68 +58,8 @@ export function BasicsSection({ doc, update }: SectionProps) {
         />
       </div>
 
-      <div className="mt-6">
-        <p className="type-label">Links</p>
-        <ul className="mt-2 flex flex-col gap-2">
-          {basics.links.map((link, index) => (
-            <li
-              key={link.id}
-              className={cn(
-                "grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)_auto] items-end gap-2",
-                // Column labels once, on the first row.
-                index > 0 && "[&_label]:sr-only",
-              )}
-            >
-              <Field
-                label="Label"
-                value={link.label}
-                onChange={(e) =>
-                  set({
-                    links: updateById(basics.links, link.id, {
-                      label: e.target.value,
-                    }),
-                  })
-                }
-                placeholder="LinkedIn"
-              />
-              <Field
-                label="Address"
-                value={link.url}
-                onChange={(e) =>
-                  set({
-                    links: updateById(basics.links, link.id, {
-                      url: e.target.value,
-                    }),
-                  })
-                }
-                placeholder="linkedin.com/in/you"
-              />
-              <IconButton
-                label="Remove link"
-                tone="danger"
-                className="mb-1"
-                onClick={() =>
-                  set({ links: removeById(basics.links, link.id) })
-                }
-              >
-                <Trash2 className="size-4" />
-              </IconButton>
-            </li>
-          ))}
-        </ul>
-        <button
-          type="button"
-          onClick={() =>
-            set({
-              links: [...basics.links, { id: newId(), label: "", url: "" }],
-            })
-          }
-          className="mt-2 rounded-[8px] px-2 py-1.5 text-[0.9375rem] font-semibold text-chalk hover:bg-chalk-soft"
-        >
-          + Add a link
-        </button>
-      </div>
-    </Panel>
+      <Links links={basics.links} onChange={(links) => set({ links })} />
+    </Section>
   );
 }
 
@@ -131,7 +72,7 @@ export function SummarySection({ doc, update }: SectionProps) {
     update((d) => ({ ...d, basics: { ...d.basics, summary: value } }));
 
   return (
-    <Panel
+    <Section
       id="summary"
       title="Summary"
       description="Two or three sentences at the top of your resume."
@@ -139,7 +80,7 @@ export function SummarySection({ doc, update }: SectionProps) {
         <Button
           size="sm"
           variant="secondary"
-          icon={<Sparkles className="size-4" />}
+          icon={<PenLine className="size-4" />}
           loading={writer.running}
           onClick={() => writer.run()}
         >
@@ -173,42 +114,125 @@ export function SummarySection({ doc, update }: SectionProps) {
           {writer.error}
         </p>
       )}
-      <AnimatePresence>
-        {draft && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="mt-4 rounded-[12px] border border-chalk/30 bg-chalk-soft/50 p-4"
-          >
-            <p className="type-label text-chalk">
-              Tailr wrote this from your profile
-            </p>
-            <p className="chalk-mark mt-2 leading-relaxed">{draft.summary}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                onClick={() => {
-                  setSummary(draft.summary);
-                  writer.dismiss();
-                }}
-              >
-                Use this
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => writer.run()}
-              >
-                Write another
-              </Button>
-              <Button size="sm" variant="ghost" onClick={writer.dismiss}>
-                Keep mine
-              </Button>
-            </div>
-          </motion.div>
+      {draft && (
+        <div className="mt-5 border-y border-chalk/40 py-4">
+          <p className="type-label text-chalk">
+            Tailr wrote this from your profile
+          </p>
+          <p className="chalk-mark mt-2 leading-relaxed">{draft.summary}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              onClick={() => {
+                setSummary(draft.summary);
+                writer.dismiss();
+              }}
+            >
+              Use this
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => writer.run()}>
+              Write another
+            </Button>
+            <Button size="sm" variant="ghost" onClick={writer.dismiss}>
+              Keep mine
+            </Button>
+          </div>
+        </div>
+      )}
+    </Section>
+  );
+}
+
+type Link = SectionProps["doc"]["basics"]["links"][number];
+
+/** Links are optional: folded away until asked for, with a count when there are some. */
+function Links({
+  links,
+  onChange,
+}: {
+  links: Link[];
+  onChange: (links: Link[]) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const bodyId = useId();
+  return (
+    <div className="mt-6 border-t border-line pt-2">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={bodyId}
+        className="flex items-center gap-2 py-2 text-[0.9375rem] font-semibold text-ink-2 hover:text-ink"
+      >
+        <ChevronDown
+          className={cn(
+            "size-4 text-ink-3 transition-transform duration-200 motion-reduce:transition-none",
+            open && "rotate-180",
+          )}
+          aria-hidden
+        />
+        Links
+        {links.length > 0 && (
+          <span className="type-figure text-ink-3">{links.length}</span>
         )}
-      </AnimatePresence>
-    </Panel>
+        <span className="font-normal text-ink-3">
+          LinkedIn, portfolio, GitHub
+        </span>
+      </button>
+      {open && (
+        <div id={bodyId} className="pb-2 pt-2">
+          <ul className="flex flex-col gap-2">
+            {links.map((link, index) => (
+              <li
+                key={link.id}
+                className={cn(
+                  "grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)_auto] items-end gap-2",
+                  // Column labels once, on the first row.
+                  index > 0 && "[&_label]:sr-only",
+                )}
+              >
+                <Field
+                  label="Label"
+                  value={link.label}
+                  onChange={(e) =>
+                    onChange(
+                      updateById(links, link.id, { label: e.target.value }),
+                    )
+                  }
+                  placeholder="LinkedIn"
+                />
+                <Field
+                  label="Address"
+                  value={link.url}
+                  onChange={(e) =>
+                    onChange(
+                      updateById(links, link.id, { url: e.target.value }),
+                    )
+                  }
+                  placeholder="linkedin.com/in/you"
+                />
+                <IconButton
+                  label="Remove link"
+                  tone="danger"
+                  className="mb-1"
+                  onClick={() => onChange(removeById(links, link.id))}
+                >
+                  <Trash2 className="size-4" />
+                </IconButton>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={() =>
+              onChange([...links, { id: newId(), label: "", url: "" }])
+            }
+            className="-ml-2 mt-2 inline-flex h-10 items-center rounded-control px-2 text-[0.9375rem] font-semibold text-chalk hover:bg-chalk-soft"
+          >
+            + Add a link
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

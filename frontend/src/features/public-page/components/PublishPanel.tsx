@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Segmented } from "@/components/ui/choice";
-import { Panel } from "@/components/ui/controls";
+import { Section } from "@/features/profile/components/Section";
 import { inputClass } from "@/components/ui/styles";
 import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/cn";
@@ -34,7 +34,7 @@ export function PublishPanel({ draft, saved, update }: Props) {
   const live = saved.visibility !== "off";
   const pageUrl = saved.url;
   return (
-    <Panel
+    <Section
       title="Publish"
       description="Choose who can see your website. You can switch it off at any time."
     >
@@ -99,7 +99,7 @@ export function PublishPanel({ draft, saved, update }: Props) {
           </Button>
         </div>
       )}
-    </Panel>
+    </Section>
   );
 }
 

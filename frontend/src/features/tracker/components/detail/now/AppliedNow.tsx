@@ -11,7 +11,6 @@ export function AppliedNow({ app, onMove }: NowProps) {
   const followed = Boolean(app.followed_up_at);
   return (
     <NowShell
-      tone={due ? "act" : "wait"}
       title={
         due
           ? "Next: follow up"
@@ -27,7 +26,7 @@ export function AppliedNow({ app, onMove }: NowProps) {
             : `Replies usually take one to two weeks. ${followUpWhen(app, false)}`
       }
     >
-      <FollowUp app={app} intro={false} />
+      <FollowUp app={app} />
       <AsideRow>
         <span className="text-ink-2">Heard back?</span>
         <Button

@@ -1,35 +1,23 @@
 import { RefreshCw } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
+import { cn } from "@/lib/cn";
 import { useRegenerateKit, type Kit, type Language, type Tone } from "../api";
 import { languageName, rewriteLabel, toneName } from "../options";
-import { LanguageChoice, ToneChoice } from "./WritingChoices";
-
-/** A soft band sweeping across the card while Tailr writes. */
-function Shimmer() {
-  return (
-    <motion.span
-      aria-hidden
-      className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--tape)_22%,transparent),transparent)]"
-      initial={{ x: "-100%" }}
-      animate={{ x: "320%" }}
-      transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
-    />
-  );
-}
+import { LanguageChoice, ToneChoice, ToneSample } from "./WritingChoices";
 
 /**
- * How the application is written: its language and tone, each with a colour and an
- * example. Pick something else and Tailr writes it again; replacing a finished
- * application asks first, because edits are lost.
+ * How the application is written: one line saying the language and tone, with the two
+ * choices folded behind "Change". Pick something else and Tailr writes it again; replacing
+ * a finished application asks first, because edits are lost.
  */
 export function WritingCard({ kit }: { kit: Kit }) {
   const [language, setLanguage] = useState<Language>(kit.language);
   const [tone, setTone] = useState<Tone>(kit.tone);
   const [confirming, setConfirming] = useState(false);
+  const [open, setOpen] = useState(false);
   const regenerate = useRegenerateKit(kit.id);
   const writing = kit.status === "building";
   const failed = kit.status === "failed";
@@ -49,70 +37,63 @@ export function WritingCard({ kit }: { kit: Kit }) {
       },
     );
   const start = () => (kit.status === "ready" ? setConfirming(true) : run());
+  // A failed try keeps the choices open, so trying again is one press away.
+  const showChoices = open || failed;
 
   return (
     <section
       aria-labelledby="writing-heading"
       aria-busy={writing}
-      className="relative overflow-hidden rounded-sheet border border-line bg-surface p-5 sm:p-6"
+      className={cn(
+        "grid gap-x-10 gap-y-4 border-y border-line py-5",
+        showChoices && "lg:grid-cols-[15rem_minmax(0,1fr)]",
+      )}
     >
-      {writing && <Shimmer />}
-      <div className="relative flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-        <div className="min-w-[min(100%,18rem)] flex-1">
-          <h2 id="writing-heading" className="type-heading">
-            How it's written
-          </h2>
-          <p className="mt-1 text-[0.9375rem] text-ink-2" aria-live="polite">
-            {writing ? (
-              <>
-                Writing it now in <strong className="text-ink">{now}</strong>.
-              </>
-            ) : (
-              <>
-                Now: <strong className="text-ink">{now}</strong>. Pick another
-                language or tone and Tailr writes it again.
-              </>
+      <div>
+        <h2 id="writing-heading" className="text-[1.0625rem] font-bold">
+          How it's written
+        </h2>
+        <p className="mt-1 text-[0.9375rem] text-ink-2" aria-live="polite">
+          {writing ? "Writing it now in " : "Now: "}
+          <strong className="font-semibold text-ink">{now}</strong>.{" "}
+          {!failed && (
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls="writing-choices"
+              onClick={() => setOpen((value) => !value)}
+              className="font-semibold text-chalk underline-offset-4 hover:underline"
+            >
+              {open ? "Done" : "Change how it's written"}
+            </button>
+          )}
+        </p>
+      </div>
+
+      {showChoices && (
+        <div id="writing-choices" className="flex min-w-0 flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+            <LanguageChoice
+              value={language}
+              disabled={writing}
+              onChange={setLanguage}
+            />
+            <ToneChoice value={tone} disabled={writing} onChange={setTone} />
+            {kit.status === "ready" && !changed && (
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<RefreshCw className="size-3.5" />}
+                onClick={start}
+              >
+                Write it again
+              </Button>
             )}
-          </p>
-        </div>
-        {kit.status === "ready" && !changed && (
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={<RefreshCw className="size-3.5" />}
-            onClick={start}
-          >
-            Write it again
-          </Button>
-        )}
-      </div>
+          </div>
+          <ToneSample tone={tone} />
 
-      <div className="relative mt-5 grid gap-5 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
-        <LanguageChoice
-          value={language}
-          current={kit.language}
-          disabled={writing}
-          onChange={setLanguage}
-        />
-        <ToneChoice
-          value={tone}
-          current={kit.tone}
-          disabled={writing}
-          onChange={setTone}
-        />
-      </div>
-
-      <AnimatePresence initial={false}>
-        {!writing && (changed || failed) && (
-          <motion.div
-            key="rewrite"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="relative overflow-hidden"
-          >
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-control bg-surface-2 px-4 py-3">
+          {!writing && (changed || failed) && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-surface-2 px-4 py-3">
               <p className="min-w-[min(100%,16rem)] flex-1 text-[0.9375rem] text-ink-2">
                 {changed
                   ? "Tailr writes a fresh CV, cover letter and answers. Edits you made to this version are replaced."
@@ -141,9 +122,9 @@ export function WritingCard({ kit }: { kit: Kit }) {
                 </Button>
               </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </div>
+      )}
 
       <Dialog
         open={confirming}

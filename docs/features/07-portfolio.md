@@ -46,18 +46,29 @@ shrinks just enough (`src/public/portfolio/fit.ts`).
 
 ## The editor (Profile › My website)
 
-Tabs: **Publish** (visibility, address, QR, visits), **Design** (template, light or dark,
-one page or several, contact form, WhatsApp, which sections show), **About** (photo,
-availability, your line, about, "Currently", outside work, what you do), **Highlights**
-(key numbers, awards, recommendations), **Projects** (covers, the lead project, case
-studies with a gallery), and **Messages** (the inbox). Changes save as you type and show in
-the live preview at once, before saving; on phones the editor and preview switch with
-**Edit / Preview**.
+The header says where the site stands (**Not published**, **Online, link only** or
+**Online, public**), with **Open my website** once it's online. Four tabs, the less-used
+parts of each folded under **More options**:
+
+- **Publish**: who can see it, the address, **Copy link**, **Open page**, **QR code**, and
+  **Visits**.
+- **Content**: **About you** (photo, availability, city, contact email), **Your story**
+  (your line, about, "Currently", outside work), **Key numbers**, and **Projects** (covers,
+  the lead project, case studies with a gallery); under **More options**, **What you do**,
+  **Awards** and **What people say**.
+- **Design**: the template and **Colours** (match the visitor's device, light or dark);
+  under **More options**, **Pages and contact** (one page or several, contact form,
+  WhatsApp) and **Sections** (which show).
+- **Messages**: the inbox, with an unread count on the tab.
+
+Changes save as you type and show in the live preview at once, before saving; on phones the
+editor and preview switch with **Edit / Preview**.
 
 ## AI drafting, under the truth rules
 
-**Draft with AI** writes your line and about, your areas, or every case study, from the
-profile; **Suggest from my profile** (Key numbers) picks up to four results with numbers.
+**Draft with AI** (on **Your story** and **What you do**) and **Draft case studies with
+AI** write your line and about, your areas, or every case study, from the profile;
+**Suggest from my profile** (Key numbers) picks up to four results with numbers.
 Both run in the background: the button says **Drafting…** or **Finding numbers…**, a note
 shows the current step ("About 20 seconds. You can keep working; your draft will show up
 here."), and the rest of the editor stays usable. You see each draft before it replaces

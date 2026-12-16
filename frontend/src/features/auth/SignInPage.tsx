@@ -1,5 +1,4 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { motion } from "motion/react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router";
 import { z } from "zod";
@@ -71,7 +70,7 @@ export function SignInPage() {
           error={errors.password?.message}
           {...form.register("password")}
         />
-        <motion.div layout>
+        <div>
           <Button
             type="submit"
             size="lg"
@@ -80,7 +79,7 @@ export function SignInPage() {
           >
             {signIn.isPending ? "Signing in" : "Sign in"}
           </Button>
-        </motion.div>
+        </div>
       </form>
     </AuthLayout>
   );

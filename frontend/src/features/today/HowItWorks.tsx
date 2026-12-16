@@ -1,72 +1,55 @@
-import { FileText, KanbanSquare, Search, Target } from "lucide-react";
-import { motion } from "motion/react";
-import { MatchBadge } from "./BestMatches";
+import { FitTape } from "@/components/ui/FitTape";
 
 const STEPS = [
   {
-    icon: Search,
     title: "Find",
     body: "Every morning Tailr searches LinkedIn and JobStreet for the jobs you want.",
   },
   {
-    icon: Target,
     title: "Match",
-    body: "Each job gets a % match: how well it suits your CV and preferences.",
+    body: "Each job gets a % match: how well it suits your CV and what you're looking for.",
   },
   {
-    icon: FileText,
     title: "Prepare",
     body: "For a job you like, Tailr writes a CV and cover letter from your real experience.",
   },
   {
-    icon: KanbanSquare,
     title: "Track",
     body: "Keep every application in one place, with a reminder to follow up.",
   },
 ];
 
+// Illustrative roles and employers only, across kinds of work.
 const EXAMPLE_JOBS = [
   {
-    title: "Senior AI Engineer",
+    title: "Marketing Executive",
     company: "Selat Pay, Kuala Lumpur",
     score: 92,
   },
-  {
-    title: "ML Platform Engineer",
-    company: "Hijau Energy, Cyberjaya",
-    score: 86,
-  },
-  { title: "Data Scientist", company: "Rimba Health, Penang", score: 71 },
+  { title: "Staff Nurse", company: "Rimba Health, Penang", score: 86 },
+  { title: "Data Analyst", company: "Hijau Energy, Cyberjaya", score: 71 },
 ];
 
 /** Four steps, one line each: what Tailr does for you. */
 export function HowItWorks() {
   return (
     <section aria-labelledby="how-heading">
-      <h2 id="how-heading" className="type-heading">
+      <h2 id="how-heading" className="type-heading border-b-2 border-ink pb-3">
         How Tailr works
       </h2>
-      <ol className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-        {STEPS.map((step, index) => (
-          <motion.li
+      <dl>
+        {STEPS.map((step) => (
+          <div
             key={step.title}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25 + index * 0.06, duration: 0.4 }}
-            className="flex gap-3 rounded-panel border border-line bg-surface p-4"
+            className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 border-b border-line py-3.5"
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-ink">
-              <step.icon className="size-[18px]" aria-hidden />
-            </span>
-            <span>
-              <span className="block font-semibold">{step.title}</span>
-              <span className="mt-0.5 block text-[0.9375rem] leading-snug text-ink-2">
-                {step.body}
-              </span>
-            </span>
-          </motion.li>
+            <dt className="type-tab pt-1 text-[0.8125rem]">{step.title}</dt>
+            <dd className="text-[0.9375rem] leading-snug text-ink-2">
+              {step.body}
+            </dd>
+          </div>
         ))}
-      </ol>
+      </dl>
     </section>
   );
 }
@@ -75,31 +58,37 @@ export function HowItWorks() {
 export function ExampleJobs() {
   return (
     <section aria-labelledby="example-heading">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id="example-heading" className="type-heading">
-          Your Jobs page will look like this
-        </h2>
-        <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-[0.75rem] font-semibold text-ink-2">
+      <h2
+        id="example-heading"
+        className="type-heading flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b-2 border-ink pb-3"
+      >
+        Your Jobs page will look like this
+        <span className="type-tab rounded-[3px] border border-line-strong px-1.5 py-1 text-ink-2">
           Example
         </span>
-      </div>
-      <ul className="mt-4 overflow-hidden rounded-panel border border-line bg-surface">
+      </h2>
+      <ul>
         {EXAMPLE_JOBS.map((job) => (
           <li
             key={job.title}
-            className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-t border-line p-4 first:border-t-0"
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-line py-3.5"
           >
-            <span className="min-w-[min(100%,12rem)] flex-1">
-              <span className="block font-semibold">{job.title}</span>
+            <span className="min-w-0">
+              <span className="block font-semibold leading-snug">
+                {job.title}
+              </span>
               <span className="block text-[0.875rem] text-ink-2">
                 {job.company}
               </span>
             </span>
-            <MatchBadge score={job.score} />
+            <span className="type-figure text-right text-[1.375rem] leading-none">
+              {job.score}%
+            </span>
+            <FitTape score={job.score} size="row" className="col-span-2" />
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[0.875rem] text-ink-3">
+      <p className="mt-3 text-[0.875rem] text-ink-2">
         Yours will show real jobs, matched to your own CV.
       </p>
     </section>

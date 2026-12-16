@@ -13,7 +13,7 @@ export function Timer({ timer }: { timer: TimerState }) {
     <div className="flex items-center gap-2">
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.875rem] font-semibold tabular-nums",
+          "inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[0.875rem] font-semibold tabular-nums",
           done
             ? "bg-pin-soft text-pin"
             : timer.left <= 20 && timer.running
@@ -37,7 +37,7 @@ export function Timer({ timer }: { timer: TimerState }) {
               ? "Restart the timer"
               : "Start a two-minute timer"
         }
-        className="grid size-9 place-items-center rounded-full border border-line-strong text-ink-2 hover:border-ink-3 hover:text-ink"
+        className="grid size-9 place-items-center rounded-control border-[1.5px] border-line-strong text-ink-2 hover:border-ink-3 hover:text-ink"
       >
         <Icon className="size-4" aria-hidden />
       </button>

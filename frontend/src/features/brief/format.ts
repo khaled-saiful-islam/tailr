@@ -34,6 +34,32 @@ export function payLabel(job: Match["job"]): string | null {
   return job.salary_text ?? null;
 }
 
+/** Who, where and pay, for a list row: ["Grab", "Petaling Jaya", "RM 9,000 to 12,000 a month"]. */
+export function jobParts(job: Match["job"]): string[] {
+  return [job.company, placeLabel(job.location), payLabel(job)].filter(
+    (part): part is string => Boolean(part),
+  );
+}
+
+/** "Grab · Petaling Jaya · RM 9,000 to 12,000 a month". */
+export function jobLine(job: Match["job"]): string {
+  return jobParts(job).join(" · ");
+}
+
+const byScore = (a: Match, b: Match) => b.score - a.score;
+
+/** Jobs at or above the minimum match, and the rest; each best first. */
+export function splitAtBar(
+  items: readonly Match[],
+  bar: number,
+): { good: Match[]; other: Match[] } {
+  const sorted = [...items].sort(byScore);
+  return {
+    good: sorted.filter((m) => m.score >= bar),
+    other: sorted.filter((m) => m.score < bar),
+  };
+}
+
 export const WORK_MODE: Record<string, string> = {
   onsite: "On-site",
   hybrid: "Hybrid",
@@ -46,7 +72,7 @@ export const PART_LABEL: Record<string, string> = {
   experience: "Experience",
   location: "Location and work mode",
   pay: "Pay",
-  similarity: "Overall",
+  similarity: "Similar wording",
 };
 
 export const PART_ORDER = [

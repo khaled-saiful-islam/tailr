@@ -49,3 +49,16 @@ export function isStage(value: string | null): value is Stage {
 export function step(stage: Stage): number {
   return PATH.indexOf(stage);
 }
+
+/** The one step forward from each stage, worded for the button that takes it. */
+export const NEXT_MOVE: Partial<Record<Stage, { to: Stage; label: string }>> = {
+  saved: { to: "preparing", label: "Start preparing" },
+  preparing: { to: "applied", label: "Mark as sent" },
+  applied: { to: "interview", label: "Got an interview" },
+  interview: { to: "offer", label: "Got an offer" },
+};
+
+/** Reaching Applied from before it is sending the application: that's when the stamp lands. */
+export function isSending(from: Stage, to: Stage): boolean {
+  return to === "applied" && (from === "saved" || from === "preparing");
+}
