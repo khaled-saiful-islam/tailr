@@ -6,6 +6,7 @@ import hashlib
 import uuid
 from collections.abc import Callable, Hashable, Sequence
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.client import get_ai
@@ -36,6 +37,7 @@ from app.modules.profile.schemas import (
     SummaryOut,
 )
 from app.modules.profile.strength import Strength, score_profile
+from app.modules.radar.models import Radar
 from app.storage.files import get_storage
 
 IMPORTS_PER_HOUR = 12
@@ -144,7 +146,11 @@ class ProfileService:
             OnboardingStep.IMPORT,
             OnboardingStep.REVIEW,
         }:
-            user.onboarding_step = OnboardingStep.RADAR
+            # Home links every setup step, so the search may already be set up.
+            has_search = await self.db.scalar(
+                select(Radar.id).where(Radar.user_id == user.id).limit(1)
+            )
+            user.onboarding_step = OnboardingStep.DONE if has_search else OnboardingStep.RADAR
         return profile
 
     # ── CV import ────────────────────────────────────────────────────────

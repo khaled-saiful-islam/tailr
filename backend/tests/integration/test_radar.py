@@ -99,6 +99,20 @@ async def test_save_versions_and_finishes_onboarding(signed_in: httpx.AsyncClien
     assert paused.json()["next_brief_at"] is None
 
 
+async def test_search_set_up_before_the_profile_still_finishes_onboarding(
+    signed_in: httpx.AsyncClient,
+) -> None:
+    """Home links every setup step, so people can set up the search before the profile."""
+    settings = (await signed_in.get(RADAR)).json()["settings"]
+    settings["roles"] = ["Staff Nurse"]
+    saved = await signed_in.put(RADAR, json={"settings": settings, "version": 0})
+    assert saved.status_code == 200, saved.text
+    assert (await signed_in.get("/api/v1/auth/me")).json()["onboarding_step"] == "import"
+
+    await _with_profile(signed_in)
+    assert (await signed_in.get("/api/v1/auth/me")).json()["onboarding_step"] == "done"
+
+
 async def test_save_needs_a_role(signed_in: httpx.AsyncClient) -> None:
     settings = (await signed_in.get(RADAR)).json()["settings"]
     settings["roles"] = []
