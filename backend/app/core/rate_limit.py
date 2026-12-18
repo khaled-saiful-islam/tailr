@@ -26,5 +26,14 @@ async def enforce(key: str, *, limit: int, window_seconds: int, message: str) ->
         raise RateLimitedError(message, details={"retry_after_seconds": window_seconds})
 
 
+async def refund(key: str) -> None:
+    """Take back one hit, for work that failed before it cost anything."""
+    redis = get_redis()
+    full_key = f"ratelimit:{key}"
+    # At zero (or a window that ran out meanwhile) the key goes, never left below zero.
+    if await redis.decr(full_key) <= 0:
+        await redis.delete(full_key)
+
+
 async def reset(key: str) -> None:
     await get_redis().delete(f"ratelimit:{key}")

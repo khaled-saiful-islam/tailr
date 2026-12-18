@@ -9,7 +9,8 @@ see them.
 Add your CV. Tell Tailr what job you want. Every morning it searches LinkedIn and JobStreet
 and shows every job on your **Jobs** page, best match first. For a job you like, it prepares
 your application (a CV and cover letter written from your real experience). You apply, and
-track it under **My applications**.
+track it under **My applications**. On **Learn**, Tailr picks the AI news worth your time for
+the work you do or want, each with something to learn or try.
 
 ## Glossary
 
@@ -57,6 +58,24 @@ track it under **My applications**.
 | **Account settings** | Settings | Name, password, email, your data |
 | **Appearance** | theme settings | Light, dark or match my device |
 | **Working on it** | task queue, jobs, background tasks | The list of slow work running for you, beside the bell |
+| **Learn** | AI news, feed, learn module | The page of AI news picked for your work every morning |
+| **today's edition** | feed, digest, brief | The posts Learn picked for you this morning; it isn't a feed and earlier editions aren't kept |
+| **Picked for …** | personalised, curated for | Who the edition is for, in plain words: "Picked for a Staff Nurse who uses AI at work" |
+| **Next edition tomorrow 7:00 am** | next run, schedule | When the next edition comes |
+| **Big update** | breaking, alert | A post added during the day because it matters for your work |
+| **Just released** / **Worth learning** / **Hot right now** / **Becoming standard** / **Cutting edge** | new, trending, hype, emerging, experimental | The five labels; every post has exactly one |
+| **Why you** | Recommended for you, relevance score | One line on why a post is here: "7 of the jobs you want ask for LLM APIs" |
+| **5-min explainer** | deep dive, article | A short read at your level: what it is, why it matters, an example, key points |
+| **30-min lab** | tutorial, sandbox, exercise | Steps to try it in your own tools, with what you need and how to check your result; Tailr never runs anything |
+| **Example** | case study, scenario | An illustration from your field, always labelled, never a fact |
+| **Listen** / **Stop** | play audio, text-to-speech | Your browser reads the summary or explainer aloud |
+| **Save** / **Saved** | bookmark, favourite | Keep a post; saved posts stay until you remove them |
+| **Not for me** | dismiss, hide, downvote | Take a post out of today's edition; a reason is optional: Not my field, Too basic, Too advanced, Already know it |
+| **Change what you see** | Learn settings, preferences | How deep, topics, language and your fields, on the Learn page |
+| **How deep**: New to AI / Using AI at work / Building with AI | level, skill tier | How much you already know about AI |
+| **Your fields** | profession groups, segments | The work you want first, your current work second (at most two) |
+| **Report a mistake** | flag, feedback | Tell Tailr an explainer or lab is wrong; it's hidden for you and checked |
+| **Checked on 16 December 2026** | verified, generated at | The day an explainer's or lab's sources were checked |
 
 ## Style
 

@@ -17,6 +17,7 @@ export const NOTIFIES: ReadonlySet<string> = new Set([
   "cv.read",
   "cv.improve",
   "interview.plan",
+  "learn.lab",
 ]);
 
 /** What a finished alert says, for work that has no notification of its own. */
@@ -48,6 +49,11 @@ const WORDS: Record<
     done: "Feedback on your answer is ready",
     body: "Open your application's interview prep to read it.",
     failed: "Feedback on your answer didn't finish",
+  },
+  "learn.explainer": {
+    done: "Your 5-min explainer is ready",
+    body: "Open Learn to read it.",
+    failed: "Your 5-min explainer didn't finish",
   },
   "profile.summary": {
     done: "Your summary is ready",

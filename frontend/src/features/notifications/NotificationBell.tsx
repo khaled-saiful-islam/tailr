@@ -4,6 +4,7 @@ import {
   CalendarClock,
   CircleAlert,
   FileText,
+  GraduationCap,
   Mail,
 } from "lucide-react";
 import { Popover } from "radix-ui";
@@ -28,7 +29,9 @@ function KindIcon({ kind }: { kind: string }) {
         ? Mail
         : kind.startsWith("kit.") || kind.startsWith("cv.")
           ? FileText
-          : BriefcaseBusiness;
+          : kind.startsWith("learn.")
+            ? GraduationCap
+            : BriefcaseBusiness;
   return (
     <Icon
       className={cn(

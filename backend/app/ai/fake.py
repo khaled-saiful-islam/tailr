@@ -87,6 +87,22 @@ class FakeAIClient:
         words = set(query.lower().split())
         return [len(words & set(doc.lower().split())) / (len(words) or 1) for doc in documents]
 
+    async def speech(
+        self,
+        text: str,
+        *,
+        voice: str,
+        purpose: str,
+        user_id: uuid.UUID | None = None,
+        speed: float = 1.0,
+    ) -> bytes:
+        """Fake MP3 bytes that depend on the text and voice; a handler may replace them."""
+        messages: list[dict[str, Any]] = [{"input": text, "voice": voice, "speed": speed}]
+        self.calls.append(Call("speech", purpose, messages))
+        if purpose in self.handlers:
+            return bytes(self.handlers[purpose](messages, None))
+        return b"ID3fake-mp3:" + voice.encode() + b":" + text.encode()
+
     def _handler(self, purpose: str) -> Handler:
         if purpose not in self.handlers:
             raise UpstreamError(f"FakeAIClient has no handler for '{purpose}'")

@@ -1,0 +1,257 @@
+"""Editions: each person's set for the day, ranked from the shared pool, plus big updates.
+
+* Built at the person's morning (with their daily job update; 7:00 their time if none) by
+  `dispatch_due`, or in the background on their first visit of the day.
+* Up to `LEARN_EDITION_SIZE` posts above the bar; fewer on a thin day, none padded in.
+* A post is never shown to the same person twice (`learn_user_posts` is unique).
+* Summaries are written during the build, once per (post, depth, language), and shared.
+* Big updates: hourly, at most `LEARN_BIG_UPDATES_PER_DAY` a day, each rings the bell.
+"""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
+
+from app.core.clock import local_today, utcnow
+from app.core.config import get_settings
+from app.core.db import session_scope
+from app.core.logging import get_logger
+from app.modules.auth.models import User
+from app.modules.learn import summaries
+from app.modules.learn.models import EditionStatus, LearnEdition, LearnSettings, LearnUserPost
+from app.modules.learn.preferences import background_for, radar_for, refine
+from app.modules.learn.ranking import BAR, Candidate, Reader, Scored, pick
+from app.modules.learn.repository import LearnRepository
+from app.modules.learn.schedule import next_edition_at
+from app.modules.learn.why import demand, picked_for, why_line, why_lines
+from app.modules.matching.profile_vector import profile_vector
+from app.modules.notifications.service import notify
+
+log = get_logger(__name__)
+
+DISPATCH_BATCH = 100
+BIG_KIND = "learn.big_update"
+
+
+def reader_from(settings: LearnSettings, skills: list[list[str]]) -> Reader:
+    return Reader(
+        groups=tuple(settings.groups),
+        depth=settings.depth,
+        topics=tuple(settings.topics),
+        demand=demand(skills),
+    )
+
+
+async def _add(
+    user_id: uuid.UUID,
+    edition_id: uuid.UUID,
+    chosen: list[Scored],
+    settings: LearnSettings,
+    *,
+    big: bool,
+) -> list[uuid.UUID]:
+    """Record the posts as shown to this person; returns the ones actually added."""
+    added: list[uuid.UUID] = []
+    groups = tuple(settings.groups)
+    lines = why_lines(chosen, groups)
+    stamp = utcnow()  # one moment for the batch, so its order is by rank
+    async with session_scope() as db:
+        for rank, item in enumerate(chosen):
+            post_id = await db.scalar(
+                insert(LearnUserPost)
+                .values(
+                    id=uuid.uuid4(),
+                    user_id=user_id,
+                    post_id=item.candidate.post_id,
+                    edition_id=edition_id,
+                    rank=rank,
+                    score=int(item.score * 1000),
+                    why=lines[rank][:200],
+                    big=big,
+                    depth=settings.depth,
+                    language=settings.language,
+                    added_at=stamp,
+                )
+                .on_conflict_do_nothing(constraint="uq_learn_user_posts_user_post")
+                .returning(LearnUserPost.post_id)
+            )
+            if post_id is not None:
+                added.append(post_id)
+    return added
+
+
+@dataclass(frozen=True)
+class Gathered:
+    """What ranking needs for one person: the pool they haven't seen, and who they are."""
+
+    settings: LearnSettings
+    reader: Reader
+    candidates: list[Candidate]
+    title: str | None
+
+
+async def gather(user_id: uuid.UUID, now: datetime) -> Gathered | None:
+    """None when the person is gone or has no Learn settings."""
+    async with session_scope() as db:
+        user = await db.get(User, user_id)
+        repo = LearnRepository(db)
+        settings = await repo.settings(user_id)
+        if user is None or settings is None:
+            return None
+        info = await background_for(db, user)
+        vector = await profile_vector(user.id) if info.has_profile else None
+        candidates = await repo.candidates(user.id, now, vector)
+        reader = reader_from(settings, await repo.demand_skills(user.id, now))
+        db.expunge(settings)
+        title = info.title or (info.roles[0] if info.roles else None)
+    return Gathered(settings, reader, candidates, title)
+
+
+async def _build(edition_id: uuid.UUID) -> None:
+    async with session_scope() as db:
+        edition = await db.get(LearnEdition, edition_id)
+        if edition is None or edition.status != EditionStatus.BUILDING:
+            return
+        user = await db.get(User, edition.user_id)
+        if user is None:
+            return
+        await refine(db, user)
+    now = utcnow()
+    found = await gather(edition.user_id, now)
+    if found is None:
+        return
+    settings = found.settings
+    chosen = pick(found.candidates, found.reader, now, limit=get_settings().learn_edition_size)
+    await summaries.ensure_many(
+        [c.candidate.post_id for c in chosen], settings.depth, settings.language
+    )
+    added = await _add(edition.user_id, edition_id, chosen, settings, big=False)
+    async with session_scope() as db:
+        row = await db.get(LearnEdition, edition_id)
+        if row is not None:
+            row.status = EditionStatus.READY if added else EditionStatus.EMPTY
+            row.depth, row.language = settings.depth, settings.language
+            row.picked_for = picked_for(found.title, list(settings.groups), settings.depth)[:200]
+            row.built_at = utcnow()
+    log.info("learn_edition_built", edition=str(edition_id), posts=len(added))
+
+
+async def build(edition_id: uuid.UUID) -> None:
+    """Build one edition; a failure leaves an honest "failed" behind, never a stuck build."""
+    try:
+        await _build(edition_id)
+    except Exception as error:
+        log.exception("learn_edition_failed", edition=str(edition_id))
+        async with session_scope() as db:
+            row = await db.get(LearnEdition, edition_id)
+            if row is not None and row.status == EditionStatus.BUILDING:
+                row.status = EditionStatus.FAILED
+                row.error = str(error)[:500]
+
+
+async def dispatch_due(now: datetime | None = None) -> list[uuid.UUID]:
+    """Start the editions whose morning has come. Safe with several workers (rows locked)."""
+    now = now or utcnow()
+    started: list[uuid.UUID] = []
+    async with session_scope() as db:
+        rows = (
+            await db.execute(
+                select(LearnSettings, User)
+                .join(User, User.id == LearnSettings.user_id)
+                .where(
+                    LearnSettings.next_edition_at.is_not(None),
+                    LearnSettings.next_edition_at <= now,
+                )
+                .with_for_update(of=LearnSettings, skip_locked=True)
+                .limit(DISPATCH_BATCH)
+            )
+        ).all()
+        repo = LearnRepository(db)
+        for settings, user in rows:
+            # Move the clock first, so an edition can never be dispatched twice.
+            radar = await radar_for(db, user)
+            settings.next_edition_at = next_edition_at(
+                radar, user.timezone, now + timedelta(minutes=1)
+            )
+            if not user.is_active:
+                continue
+            edition_id = await repo.start_edition(
+                user.id, local_today(user.timezone), settings.depth, settings.language
+            )
+            if edition_id is not None:
+                started.append(edition_id)
+    return started
+
+
+async def _big_for(edition: LearnEdition, now: datetime) -> bool:
+    config = get_settings()
+    async with session_scope() as db:
+        repo = LearnRepository(db)
+        if await repo.big_count(edition.id) >= config.learn_big_updates_per_day:
+            return False
+        settings = await repo.settings(edition.user_id)
+        if settings is None or edition.built_at is None:
+            return False
+        candidates = await repo.candidates(
+            edition.user_id,
+            now,
+            None,
+            found_after=edition.built_at,
+            min_big=config.learn_big_score_min,
+        )
+        reader = reader_from(settings, await repo.demand_skills(edition.user_id, now))
+        db.expunge(settings)
+    # A big update must be big for the person's own field, not just mention a topic.
+    relevant = [c for c in candidates if c.for_everyone or set(c.groups) & set(reader.groups)]
+    chosen = pick(relevant, reader, now, limit=1, bar=BAR)
+    if not chosen:
+        return False
+    await summaries.ensure_many([chosen[0].candidate.post_id], settings.depth, settings.language)
+    added = await _add(edition.user_id, edition.id, chosen, settings, big=True)
+    if not added:
+        return False
+    item = chosen[0]
+    await notify(
+        edition.user_id,
+        kind=BIG_KIND,
+        title=item.candidate.title,
+        body=why_line(item, tuple(settings.groups)),
+        link="/learn",
+    )
+    return True
+
+
+async def big_updates(now: datetime | None = None) -> int:
+    """Add at most one big update per person per run to today's edition."""
+    now = now or utcnow()
+    async with session_scope() as db:
+        rows = (
+            await db.execute(
+                select(LearnEdition, User.timezone, User.is_active)
+                .join(User, User.id == LearnEdition.user_id)
+                .where(
+                    LearnEdition.local_date >= (now - timedelta(days=1)).date(),
+                    LearnEdition.status.in_([EditionStatus.READY, EditionStatus.EMPTY]),
+                )
+            )
+        ).all()
+        editions = []
+        for edition, timezone, active in rows:
+            if active and edition.local_date == local_today(timezone):
+                db.expunge(edition)
+                editions.append(edition)
+    added = 0
+    for edition in editions:
+        try:
+            if await _big_for(edition, now):
+                added += 1
+        except Exception:
+            log.exception("learn_big_update_failed", edition=str(edition.id))
+    if added:
+        log.info("learn_big_updates", added=added)
+    return added

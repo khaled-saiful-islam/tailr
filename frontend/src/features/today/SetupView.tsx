@@ -119,8 +119,8 @@ export function SetupView() {
   return (
     <div className="mx-auto w-full max-w-[80rem] px-5 pb-16 pt-8 sm:px-8 lg:px-10 xl:px-16 lg:pt-12">
       <header className="max-w-[52rem]">
-        <h1 className="type-display">Let's find your first jobs.</h1>
-        <p className="mt-4 text-[1.1875rem] leading-relaxed text-ink-2">
+        <h1 className="type-title">Let's find your first jobs.</h1>
+        <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-2">
           Three steps, about five minutes. Then Tailr brings you jobs that
           match, every morning.
         </p>

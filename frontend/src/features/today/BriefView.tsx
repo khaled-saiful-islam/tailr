@@ -8,6 +8,7 @@ import { useBoard } from "@/features/tracker/api";
 import { NeedsYou } from "@/features/tracker/components/NeedsYou";
 import { longDate } from "@/lib/format";
 import { BestMatches } from "./BestMatches";
+import { NewInLearn } from "./NewInLearn";
 import { headline, ledeLine, nextUpdateLabel, searchLine } from "./status";
 import { WeekLine } from "./WeekLine";
 import { WhileSearching } from "./WhileSearching";
@@ -28,14 +29,14 @@ export function BriefView() {
   return (
     <div className="mx-auto w-full max-w-[80rem] px-5 pb-16 pt-8 sm:px-8 lg:px-10 xl:px-16 lg:pt-12">
       <header className="max-w-[52rem]">
-        <h1 className="type-display" aria-live="polite">
+        <h1 className="type-title" aria-live="polite">
           {today.isPending
             ? " "
             : hasPreferences
               ? headline(brief)
               : "Tell Tailr what job you want."}
         </h1>
-        <p className="mt-4 text-[1.1875rem] leading-relaxed text-ink-2">
+        <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-2">
           <span className="text-ink">{longDate(new Date())}.</span>{" "}
           {today.isPending
             ? ""
@@ -90,6 +91,7 @@ export function BriefView() {
               finding={starting}
             />
           ) : null}
+          <NewInLearn className="mt-12" />
         </div>
       </div>
     </div>

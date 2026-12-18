@@ -35,6 +35,9 @@ colors:
   hue-profile: "#e8743b"
   hue-profile-ink: "#2a1206"
   hue-profile-text: "#a8461a"
+  hue-learn: "#1d9aa8"
+  hue-learn-ink: "#04262b"
+  hue-learn-text: "#0d6d78"
   hue-home-text: "#7d5e00"
   hue-saved: "#8a94a6"
   hue-saved-ink: "#141a24"
@@ -195,7 +198,7 @@ components:
 
 **Creative North Star: "The Application Folder"**
 
-Tailr is a filing system you keep on your desk. A pressboard-blue rail holds the app's four areas as index tabs; the page is cool bond-white paper; every job and application is a row on a hairline, not a card. Colour is never decoration: each index-tab hue belongs to one area of the app and one stage of an application, so yellow always means Home and Preparing, green Jobs and Offer, violet Applications and Sent, orange Profile and Interview. Hierarchy comes from type scale and ruled lines, not from boxes or shadows.
+Tailr is a filing system you keep on your desk. A pressboard-blue rail holds the app's five areas as index tabs; the page is cool bond-white paper; every job and application is a row on a hairline, not a card. Colour is never decoration: each index-tab hue belongs to one area of the app and one stage of an application, so yellow always means Home and Preparing, green Jobs and Offer, violet Applications and Sent, orange Profile and Interview, teal Learn. Hierarchy comes from type scale and ruled lines, not from boxes or shadows.
 
 The page is calm and plain so the few marks on it carry weight. A condensed Archivo headline states one fact ("4 new jobs today."); one primary button follows; lists sit on a 12-column grid underneath. The match is carried only by the length of the measuring tape (FitTape), the product's signature. Motion is capped at three moments: the date stamp landing when an application is marked sent, a stage tab changing colour when an application moves stage, and the hue band running across the page top on a change of area. Menus, popovers and dialogs fade in briefly as functional feedback, not as moments. Everything else appears at once.
 
@@ -226,6 +229,7 @@ A cool paper-and-pressboard neutral base with five full-strength index-tab hues,
 - **Stamp Violet** (hue-apps): Applications area, Applied/Sent stage, and the ink of the date stamp.
 - **Folder Orange** (hue-profile): Profile area, Interview stage.
 - **Manila Grey** (hue-saved): Saved stage and the Admin area.
+- **Acetate Teal** (hue-learn): the Learn area only; it has no stage. Dark mode lifts it to #45c2d1 with #032428 ink, and #7fd6e2 as text. Learn's five post labels are not area hues. Each has its own **mark tone** (`--mark` for the ink, `--mark-soft` for the tint, set by `data-mark`): Just released cobalt, Hot right now raspberry, Becoming standard olive, Cutting edge plum, Worth learning deep teal. A post's 2px top rule is in its mark ink and its label hangs from that rule as a **hang tab** (tint fill, mark ink, square top, rounded bottom), always with the label's icon, so colour is never the only cue. Every pair is at least 5:1 in light and dark. A **Big update** is an ink hang tab with canvas text.
 - Each hue has an `-ink` (text that sits on the swatch) and, where the swatch is too light to read as text on paper, a `-text` variant. Use the swatch only as a fill; use `-text` for coloured words.
 
 ### Neutral
@@ -252,8 +256,8 @@ A cool paper-and-pressboard neutral base with five full-strength index-tab hues,
 **Character:** One family doing two jobs. Squeezed to 72% width at 800 it reads like a label-maker's headline; at normal width it is a plain, sturdy UI face. Figures are always tabular.
 
 ### Hierarchy
-- **Display** (800, 72% width, clamp 2.75rem to 4.75rem, line-height 0.95): the single fact headline on Home. One per screen at most. (The sign-in cover pushes the same voice to poster scale; see Folder Cover.)
-- **Title** (780, 76% width, clamp 2rem to 3rem, line-height 1): page titles ("Applications", "Your CV").
+- **Display** (800, 72% width, clamp 2.75rem to 4.75rem, line-height 0.95): the 404 and error pages only. (The sign-in cover pushes the same voice to poster scale; see Folder Cover.)
+- **Title** (780, 76% width, clamp 2rem to 3rem, line-height 1): every page title, including the five areas' fact headlines ("No new jobs today.", "12 things for you today.", "Applications") and the explainer and lab pages. All five areas open at the same size.
 - **Headline** (700, 1.375rem, line-height 1.2): section headings on a 2px ink rule ("Needs you now", "Best matches"), dialog titles.
 - **Body** (400, 0.9375rem, line-height 1.55): everything else. Row titles go to 600 at 1rem to 1.0625rem; secondary lines are 0.875rem to 0.9375rem in ink-2. Ledes are 1.1875rem.
 - **Label** (600, 0.8125rem): field labels, fit wording, small button text.
@@ -271,7 +275,7 @@ Desktop (1024px and up) is a two-column frame: a sticky 240px rail (15rem) and t
 
 Content sits on a 12-column grid at xl with 48px gutters. Home splits 7/5: Needs you now on the left, Best matches on the right behind a single vertical hairline with 48px padding. Job pages and My CV use a main column plus a sticky side column (16.5rem on My CV) holding the tape and one button. Below xl everything stacks to one column.
 
-Phones (below 1024px): the rail becomes a sticky top bar (logo, task tray, bell, account) and a fixed bottom tab bar of the four areas. The active tab rises as a coloured index tab behind its icon; inactive ones keep a 4px hue peek under the icon. Pages reserve 96px at the foot for the bar. Everything works at 390px.
+Phones (below 1024px): the rail becomes a sticky top bar (logo, task tray, bell, account) and a fixed bottom tab bar of the five areas. The active tab rises as a coloured index tab behind its icon; inactive ones keep a 4px hue peek under the icon. Pages reserve 96px at the foot for the bar. Everything works at 390px.
 
 Rhythm: rows are 14px to 16px tall in padding, section heading rules sit 12px under the heading, sections are 48px apart. Rows are grids, not flex soups: title and secondary line, then the next step, then the action, collapsing to two lines on phones with the action on the right.
 
@@ -317,8 +321,8 @@ There are no cards. A **Panel** is a titled part of a page: headline on a 2px in
 - **Error / Disabled:** error turns the border pin and puts a pin message below; disabled goes surface-2 with ink-3 text.
 
 ### Navigation
-- **Rail:** pressboard, 240px, logo plus task tray and bell at top, four area items as 48px index tabs (16px medium, bold when active). An inactive item shows a 6px sliver of its hue at the rail edge that widens to 10px on hover; the active item fills with its hue in full and its text takes the hue's ink. Search settings and the account menu sit at the foot.
-- **Phone tab bar:** surface, fixed to the bottom, four equal tabs with icon and 0.75rem label; active tab gets the full-hue index tab behind its icon.
+- **Rail:** pressboard, 240px, logo plus task tray and bell at top, five area items as 48px index tabs (16px medium, bold when active). An inactive item shows a 6px sliver of its hue at the rail edge that widens to 10px on hover; the active item fills with its hue in full and its text takes the hue's ink. Search settings and the account menu sit at the foot.
+- **Phone tab bar:** surface, fixed to the bottom, five equal tabs with icon and 0.75rem label (they fit at 360px); active tab gets the full-hue index tab behind its icon.
 
 ### Index Tab (signature)
 When an application moves stage, its tab's fill and text ease to the new stage's colours (180ms, ease-tailor): the stage-tab moment.

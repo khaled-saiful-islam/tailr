@@ -55,6 +55,20 @@ class BackgroundService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
 
+    async def find_active(self, user: User, kind: str, data: dict[str, Any]) -> TaskOut | None:
+        """The queued or running task of this kind with this input, if any."""
+        task = (
+            await self.db.execute(
+                select(BackgroundTask).where(
+                    BackgroundTask.user_id == user.id,
+                    BackgroundTask.kind == kind,
+                    BackgroundTask.status.in_(ACTIVE),
+                    BackgroundTask.input == data,
+                )
+            )
+        ).scalar_one_or_none()
+        return _out(task) if task is not None else None
+
     async def start(
         self,
         user: User,
@@ -70,18 +84,9 @@ class BackgroundService:
         recognise its own running work (on any device) before it finishes.
         """
         data = data or {}
-        same = (
-            await self.db.execute(
-                select(BackgroundTask).where(
-                    BackgroundTask.user_id == user.id,
-                    BackgroundTask.kind == kind,
-                    BackgroundTask.status.in_(ACTIVE),
-                    BackgroundTask.input == data,
-                )
-            )
-        ).scalar_one_or_none()
+        same = await self.find_active(user, kind, data)
         if same is not None:
-            return _out(same)
+            return same
         running = await self.db.scalar(
             select(func.count()).where(
                 BackgroundTask.user_id == user.id, BackgroundTask.status.in_(ACTIVE)

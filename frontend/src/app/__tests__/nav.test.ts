@@ -16,6 +16,11 @@ describe("which menu item is lit", () => {
     expect(active("/applications/77")).toEqual(["Applications"]);
   });
 
+  it("lights Learn for the Learn page", () => {
+    expect(active("/learn")).toEqual(["Learn"]);
+    expect(active("/learning")).toEqual([]);
+  });
+
   it("lights Home only on the home page, and never two at once", () => {
     expect(active("/")).toEqual(["Home"]);
     expect(active("/profile/cv")).toEqual(["Profile"]);

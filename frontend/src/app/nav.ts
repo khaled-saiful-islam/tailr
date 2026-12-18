@@ -1,6 +1,7 @@
 import {
   BriefcaseBusiness,
   FolderOpen,
+  GraduationCap,
   ShieldCheck,
   House,
   UserRound,
@@ -9,7 +10,7 @@ import {
 import type { CSSProperties } from "react";
 
 /** Each area owns one index-tab hue (see --hue-* in index.css). */
-export type AreaHue = "home" | "jobs" | "apps" | "profile" | "saved";
+export type AreaHue = "home" | "jobs" | "apps" | "learn" | "profile" | "saved";
 
 export interface NavItem {
   to: string;
@@ -25,7 +26,7 @@ export interface NavItem {
 }
 
 /**
- * Main navigation: four areas. Search settings (job preferences) live under Jobs, so the
+ * Main navigation: five areas. Search settings (job preferences) live under Jobs, so the
  * menu stays short; they're reached from the Jobs page and the foot of the menu.
  */
 export const navItems: NavItem[] = [
@@ -43,6 +44,7 @@ export const navItems: NavItem[] = [
     icon: FolderOpen,
     hue: "apps",
   },
+  { to: "/learn", label: "Learn", icon: GraduationCap, hue: "learn" },
   { to: "/profile", label: "Profile", icon: UserRound, hue: "profile" },
   {
     to: "/admin",

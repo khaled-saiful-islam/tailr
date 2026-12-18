@@ -27,6 +27,7 @@ updates and proxies `/api`, `/p/…` and `/cv/…` to the backend.
 | Command | What it does |
 |---|---|
 | `make demo` | Create or reset the demo account (`demo` / `Tailr-demo-2026`) with every feature filled in; no AI, no network |
+| `make learn-now` | Fill **Learn** now: collect from the real sources, read posts with the real AI and build today's editions for everyone (spends AI tokens; needs `make up`) |
 | `make gen-api` | Regenerate `frontend/src/lib/api/schema.d.ts` from the backend's OpenAPI (uses the mounted source; no rebuild needed) |
 | `make lint` | ruff, ruff format check and mypy; eslint, Prettier check and tsc |
 | `make fmt` | Format backend (ruff) and frontend (Prettier on `src`) |
@@ -111,7 +112,8 @@ excluded.
 - Check every page at 1440, 1024, 768 and 390 px, light and dark.
 - Visible focus (chalk-blue outline) on everything interactive.
 - Colour only through tokens; check light and dark. Each area owns one index-tab hue
-  (Home yellow, Jobs green, Applications violet, Profile orange); stages reuse them.
+  (Home yellow, Jobs green, Applications violet, Profile orange, Learn teal); stages reuse
+  them.
 - Motion is limited to three moments: the date stamp landing when an application is
   marked sent, the stage tab changing colour, and the colour band across the top when you change
   area (confirmed 2026-12-16). Everything else appears at once; don't add entrance,

@@ -999,6 +999,272 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learn/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Today
+         * @description Today's edition. The first visit of the day starts building it in the background.
+         */
+        get: operations["today_api_v1_learn_today_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/news": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * News
+         * @description Today's edition at a glance, for Home and the menu. Never starts a build.
+         */
+        get: operations["news_api_v1_learn_news_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Seen
+         * @description They've opened Learn: what's there now is no longer new.
+         */
+        post: operations["seen_api_v1_learn_seen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Posts
+         * @description Check for new posts now. Asking again while one runs returns the running one.
+         */
+        post: operations["refresh_posts_api_v1_learn_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/saved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Saved */
+        get: operations["saved_api_v1_learn_saved_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Groups */
+        get: operations["groups_api_v1_learn_groups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Settings
+         * @description Applies from the next edition; today's stays as it is.
+         */
+        put: operations["update_settings_api_v1_learn_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/posts/{post_id}/saved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Post */
+        put: operations["save_post_api_v1_learn_posts__post_id__saved_put"];
+        post?: never;
+        /** Unsave Post */
+        delete: operations["unsave_post_api_v1_learn_posts__post_id__saved_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/posts/{post_id}/not-for-me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Not For Me */
+        post: operations["not_for_me_api_v1_learn_posts__post_id__not_for_me_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/posts/{post_id}/pieces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Piece
+         * @description 200 with a ready shared copy, or 202 while it is written in the background.
+         */
+        post: operations["request_piece_api_v1_learn_posts__post_id__pieces_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/pieces/{piece_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Piece */
+        get: operations["get_piece_api_v1_learn_pieces__piece_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/pieces/{piece_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report Piece
+         * @description Hides the piece for you and keeps the report for review.
+         */
+        post: operations["report_piece_api_v1_learn_pieces__piece_id__report_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/posts/{post_id}/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Post Audio
+         * @description The post's title and summary read aloud (MP3).
+         */
+        get: operations["post_audio_api_v1_learn_posts__post_id__audio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/pieces/{piece_id}/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Piece Audio
+         * @description A ready explainer read aloud (MP3).
+         */
+        get: operations["piece_audio_api_v1_learn_pieces__piece_id__audio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -2139,6 +2405,23 @@ export interface components {
             /** Parts */
             parts: ("story" | "expertise" | "case_studies")[];
         };
+        /** EditionOut */
+        EditionOut: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ready" | "building" | "empty" | "needs_setup";
+            /** Date */
+            date: string | null;
+            /** Picked For */
+            picked_for: string;
+            /** Next Edition At */
+            next_edition_at: string | null;
+            /** Posts */
+            posts: components["schemas"]["PostOut"][];
+            settings: components["schemas"]["LearnSettingsOut"];
+        };
         /** Education */
         Education: {
             /** Institution */
@@ -2182,6 +2465,13 @@ export interface components {
              */
             at: string;
         };
+        /** ExampleOut */
+        ExampleOut: {
+            /** Field */
+            field: string;
+            /** Text */
+            text: string;
+        };
         /** Experience */
         Experience: {
             /** Title */
@@ -2217,6 +2507,16 @@ export interface components {
             description: string;
             /** Tools */
             tools?: string[];
+        };
+        /** ExplainerContent */
+        ExplainerContent: {
+            /** What It Is */
+            what_it_is: string;
+            /** Why It Matters */
+            why_it_matters: string;
+            example: components["schemas"]["ExampleOut"];
+            /** Key Points */
+            key_points: string[];
         };
         /** FactCheck */
         FactCheck: {
@@ -2699,6 +2999,19 @@ export interface components {
             resume?: components["schemas"]["TailoredResume"] | null;
             cover_letter?: components["schemas"]["CoverLetter"] | null;
         };
+        /** LabContent */
+        LabContent: {
+            /** Goal */
+            goal: string;
+            /** You Need */
+            you_need: components["schemas"]["ToolOut"][];
+            /** Steps */
+            steps: components["schemas"]["StepOut"][];
+            /** Check */
+            check: string[];
+            /** Interview */
+            interview: string;
+        };
         /** Language */
         Language: {
             /** Name */
@@ -2707,6 +3020,57 @@ export interface components {
             proficiency?: ("native" | "fluent" | "professional" | "conversational" | "basic") | null;
             /** Id */
             id?: string;
+        };
+        /**
+         * LearnNewsOut
+         * @description For Home and the menu badge: today's edition at a glance. Never starts a build.
+         */
+        LearnNewsOut: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ready" | "building" | "empty" | "needs_setup";
+            /** Total */
+            total: number;
+            /** Unseen */
+            unseen: number;
+            /** Posts */
+            posts: components["schemas"]["PostOut"][];
+        };
+        /** LearnSettingsOut */
+        LearnSettingsOut: {
+            /**
+             * Depth
+             * @enum {string}
+             */
+            depth: "new" | "using" | "building";
+            /** Depth Guessed */
+            depth_guessed: boolean;
+            /** Topics */
+            topics: string[];
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "ms";
+            /** Groups */
+            groups: components["schemas"]["ProfessionGroupOut"][];
+            /** Groups Guessed */
+            groups_guessed: boolean;
+            /** Has Profile */
+            has_profile: boolean;
+        };
+        /** LearnSettingsUpdate */
+        LearnSettingsUpdate: {
+            /** Depth */
+            depth?: ("new" | "using" | "building") | null;
+            /** Topics */
+            topics?: string[] | null;
+            /** Language */
+            language?: ("en" | "ms") | null;
+            /** Groups */
+            groups?: string[] | null;
         };
         /** Link */
         Link: {
@@ -2881,6 +3245,11 @@ export interface components {
             goal: components["schemas"]["GoalOut"];
             streak: components["schemas"]["StreakOut"];
             funnel: components["schemas"]["FunnelOut"];
+        };
+        /** NotForMeIn */
+        NotForMeIn: {
+            /** Reason */
+            reason?: ("not_my_field" | "too_basic" | "too_advanced" | "already_know") | null;
         };
         /** NotificationOut */
         NotificationOut: {
@@ -3140,6 +3509,61 @@ export interface components {
             /** Jobs */
             jobs: number;
         };
+        /** PieceOut */
+        PieceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Post Id
+             * Format: uuid
+             */
+            post_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "explainer" | "lab";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "writing" | "ready" | "failed";
+            /** Error */
+            error: string | null;
+            /** Title */
+            title: string;
+            /** Minutes */
+            minutes: number;
+            /** Content */
+            content: components["schemas"]["ExplainerContent"] | components["schemas"]["LabContent"] | null;
+            /** Sources */
+            sources: components["schemas"]["SourceLinkOut"][];
+            /** Checked On */
+            checked_on: string | null;
+            /** Group Label */
+            group_label: string;
+            /**
+             * Depth
+             * @enum {string}
+             */
+            depth: "new" | "using" | "building";
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "ms";
+        };
+        /** PieceRequest */
+        PieceRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "explainer" | "lab";
+        };
         /** Pitch */
         Pitch: {
             /** Text */
@@ -3219,6 +3643,44 @@ export interface components {
             /** Whatsapp */
             whatsapp?: string | null;
         };
+        /** PostOut */
+        PostOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /** Source Name */
+            source_name: string;
+            /** Published At */
+            published_at: string | null;
+            /**
+             * Found At
+             * Format: date-time
+             */
+            found_at: string;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "just_released" | "worth_learning" | "hot" | "becoming_standard" | "cutting_edge";
+            /** Summary */
+            summary: string | null;
+            /** Why */
+            why: string;
+            /** Big */
+            big: boolean;
+            /** Saved */
+            saved: boolean;
+            /** New */
+            new: boolean;
+            /** Other Sources */
+            other_sources: components["schemas"]["SourceLinkOut"][];
+        };
         /** PracticeAttempt */
         PracticeAttempt: {
             /** Question Id */
@@ -3239,6 +3701,13 @@ export interface components {
         /** PreviewRequest */
         PreviewRequest: {
             settings: components["schemas"]["RadarSettings"];
+        };
+        /** ProfessionGroupOut */
+        ProfessionGroupOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
         };
         /** ProfileDocument */
         ProfileDocument: {
@@ -3579,6 +4048,11 @@ export interface components {
             /** Timezone */
             timezone?: string | null;
         };
+        /** ReportIn */
+        ReportIn: {
+            /** Note */
+            note?: string | null;
+        };
         /** RequirementOut */
         RequirementOut: {
             /** Skill */
@@ -3616,6 +4090,11 @@ export interface components {
          * @enum {string}
          */
         Role: "user" | "admin";
+        /** SavedOut */
+        SavedOut: {
+            /** Posts */
+            posts: components["schemas"]["PostOut"][];
+        };
         /** ScreeningAnswer */
         ScreeningAnswer: {
             /** Question */
@@ -3699,6 +4178,13 @@ export interface components {
             /** Last Error */
             last_error: string | null;
         };
+        /** SourceLinkOut */
+        SourceLinkOut: {
+            /** Name */
+            name: string;
+            /** Url */
+            url: string;
+        };
         /** SourceOptionOut */
         SourceOptionOut: {
             /** Key */
@@ -3727,6 +4213,15 @@ export interface components {
             result: string;
             /** Fact Ids */
             fact_ids?: string[];
+        };
+        /** StepOut */
+        StepOut: {
+            /** Title */
+            title: string;
+            /** Detail */
+            detail: string;
+            /** Code */
+            code: string | null;
         };
         /** StreakOut */
         StreakOut: {
@@ -3874,6 +4369,18 @@ export interface components {
             radar_ready: boolean;
             /** Profile Ready */
             profile_ready: boolean;
+        };
+        /** ToolOut */
+        ToolOut: {
+            /** Tool */
+            tool: string;
+            /**
+             * Cost
+             * @enum {string}
+             */
+            cost: "free" | "free_tier" | "paid";
+            /** Note */
+            note: string | null;
         };
         /** TrackRequest */
         TrackRequest: {
@@ -5766,6 +6273,418 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PulseOut"];
+                };
+            };
+        };
+    };
+    today_api_v1_learn_today_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditionOut"];
+                };
+            };
+        };
+    };
+    news_api_v1_learn_news_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnNewsOut"];
+                };
+            };
+        };
+    };
+    seen_api_v1_learn_seen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    refresh_posts_api_v1_learn_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOut"];
+                };
+            };
+        };
+    };
+    saved_api_v1_learn_saved_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedOut"];
+                };
+            };
+        };
+    };
+    groups_api_v1_learn_groups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfessionGroupOut"][];
+                };
+            };
+        };
+    };
+    update_settings_api_v1_learn_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearnSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_post_api_v1_learn_posts__post_id__saved_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unsave_post_api_v1_learn_posts__post_id__saved_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    not_for_me_api_v1_learn_posts__post_id__not_for_me_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotForMeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_piece_api_v1_learn_posts__post_id__pieces_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PieceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PieceOut"];
+                };
+            };
+            /** @description Being written in the background */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PieceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_piece_api_v1_learn_pieces__piece_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                piece_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PieceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_piece_api_v1_learn_pieces__piece_id__report_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                piece_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_audio_api_v1_learn_posts__post_id__audio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    piece_audio_api_v1_learn_pieces__piece_id__audio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                piece_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

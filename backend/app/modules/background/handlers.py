@@ -17,6 +17,8 @@ from app.modules.auth.models import User
 from app.modules.brief.service import BriefService
 from app.modules.jobs.paste import paste_job
 from app.modules.kits.interview import InterviewService
+from app.modules.learn import pieces, refresh
+from app.modules.learn.models import LearnPiece
 from app.modules.profile.schemas import CoachBulletRequest
 from app.modules.profile.service import ProfileService
 from app.modules.public_profile.service import PublicProfileService
@@ -153,6 +155,37 @@ async def interview_feedback(
     return Outcome(result=attempt.model_dump(mode="json"), link=f"/apply/{kit_id}?tab=interview")
 
 
+async def _written_piece(db: AsyncSession, user: User, data: dict[str, Any], stage: Stage) -> str:
+    """Write the piece; the link is the piece's own page."""
+    piece_id = uuid.UUID(data["piece_id"])
+    await pieces.write(piece_id, user.id, stage)
+    piece = await db.get(LearnPiece, piece_id)
+    return f"/learn/{piece.post_id}/{piece.kind}" if piece else "/learn"
+
+
+async def learn_explainer(
+    db: AsyncSession, user: User, data: dict[str, Any], stage: Stage
+) -> Outcome:
+    link = await _written_piece(db, user, data, stage)
+    return Outcome(result={"piece_id": data["piece_id"]}, link=link)
+
+
+async def learn_lab(db: AsyncSession, user: User, data: dict[str, Any], stage: Stage) -> Outcome:
+    link = await _written_piece(db, user, data, stage)
+    return Outcome(
+        result={"piece_id": data["piece_id"]},
+        link=link,
+        note=("Your 30-min lab is ready", "Open Learn to start it."),
+    )
+
+
+async def learn_refresh(
+    db: AsyncSession, user: User, data: dict[str, Any], stage: Stage
+) -> Outcome:
+    """Quick, on-page work: no notification."""
+    return Outcome(result=await refresh.run(user.id, stage), link=refresh.LINK)
+
+
 HANDLERS: dict[str, Handler] = {
     "job.add": add_job,
     "preferences.suggest": suggest_roles,
@@ -164,6 +197,9 @@ HANDLERS: dict[str, Handler] = {
     "applications.follow_up": draft_follow_up,
     "interview.plan": interview_plan,
     "interview.feedback": interview_feedback,
+    "learn.explainer": learn_explainer,
+    "learn.lab": learn_lab,
+    "learn.refresh": learn_refresh,
 }
 
 # What a failure says in the notification, for work that notifies.
@@ -172,4 +208,5 @@ FAILED_TITLE = {
     "website.draft": "Your website draft didn't finish",
     "applications.follow_up": "Your follow-up email didn't finish",
     "interview.plan": "Your interview plan didn't finish",
+    "learn.lab": "Your 30-min lab didn't finish",
 }

@@ -95,6 +95,46 @@ class Settings(BaseSettings):
     brief_rerank_keep: int = 25
     brief_explain_top: int = 15
 
+    # Learn: the daily edition about the AI world
+    # Comma-separated plug-ins: feeds, hn, github, hf, arxiv, web. Remove one to switch it off.
+    learn_sources_enabled: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["feeds", "hn", "github", "hf", "arxiv", "web"]
+    )
+    # Shared AI work (reading posts, summaries) runs on a system account with its own cap,
+    # separate from each person's allowance.
+    learn_ai_daily_tokens: int = 2_000_000
+    learn_edition_size: int = 10
+    learn_big_updates_per_day: int = 2
+    learn_big_score_min: int = 75
+    learn_retention_days: int = 14
+    learn_process_batch: int = 60
+    learn_text_max_chars: int = 12_000
+    learn_fetch_max_bytes: int = 1_500_000
+    learn_items_per_feed: int = 12
+    learn_hn_top: int = 80
+    learn_hn_min_score: int = 60
+    learn_arxiv_max: int = 8
+    learn_hf_max: int = 12
+    # Read-aloud audio (ILMU text to speech), cached and shared.
+    learn_tts_model: str = "ilmu-tts-v2.1"
+    # ILMU's warm female voice, the one Mentora uses. voice_4 (alias marin) is its brighter
+    # one; voice_2, voice_3 and voice_5 are male.
+    learn_tts_voice: str = "voice_1"
+    # 0.8 is the calmest ILMU allows, about 155 words a minute for a summary; 1.0 is its
+    # own, faster pace. ILMU refuses anything outside 0.8 to 1.2.
+    learn_tts_speed: float = Field(0.8, ge=0.8, le=1.2)
+    # "Check for new posts": skip collecting if it was done this recently; at most this many added.
+    learn_refresh_min_minutes: int = 10
+    learn_refresh_max: int = 5
+    # Optional: raises GitHub's limit for reading release notes (60 an hour without it).
+    github_token: str = ""
+    # Web search (Brave Search API). Off unless a key is set. Queries are built only from
+    # the fixed profession groups, never from anyone's CV.
+    web_search_api_key: str = ""
+    web_search_url: str = "https://api.search.brave.com/res/v1/news/search"
+    learn_search_daily_cap: int = 2_000
+    learn_deep_queries_per_group: int = 12
+
     # Email
     smtp_host: str = "localhost"
     smtp_port: int = 1025
@@ -105,7 +145,7 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     email_enabled: bool = True
 
-    @field_validator("cors_origins", "sources_enabled", mode="before")
+    @field_validator("cors_origins", "sources_enabled", "learn_sources_enabled", mode="before")
     @classmethod
     def _split_csv(cls, value: object) -> object:
         if isinstance(value, str):

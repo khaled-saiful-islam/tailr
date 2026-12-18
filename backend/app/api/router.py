@@ -14,6 +14,7 @@ from app.modules.cv.router import owner_router as cv_router
 from app.modules.cv.router import public_router as public_cv_router
 from app.modules.jobs.router import router as jobs_router
 from app.modules.kits.router import router as kits_router
+from app.modules.learn.router import router as learn_router
 from app.modules.media.router import router as images_router
 from app.modules.momentum.router import router as momentum_router
 from app.modules.notifications.router import router as notifications_router
@@ -38,6 +39,7 @@ v1.include_router(jobs_router)
 v1.include_router(kits_router)
 v1.include_router(tracker_router)
 v1.include_router(momentum_router)
+v1.include_router(learn_router)
 v1.include_router(notifications_router)
 v1.include_router(images_router)
 v1.include_router(public_profile_router)

@@ -50,6 +50,9 @@
   --hue-apps-ink: #ffffff;
   --hue-profile: #e8743b;
   --hue-profile-ink: #2a1206;
+  /* Acetate teal: the Learn area only. */
+  --hue-learn: #1d9aa8;
+  --hue-learn-ink: #04262b;
   --hue-saved: #8a94a6;
   --hue-saved-ink: #141a24;
   /* The same hues as readable text on the page (darker where the swatch is light). */
@@ -57,6 +60,22 @@
   --hue-apps-text: #5b3fa8;
   --hue-profile-text: #a8461a;
   --hue-home-text: #7d5e00;
+  --hue-learn-text: #0d6d78;
+  /*
+   * Learn's five post labels. They are categories, not areas or stages, so they never use
+   * a full-strength swatch: a soft tint with deep ink, and a 2px rule in the ink above the
+   * post. Each pair meets 5:1 or better.
+   */
+  --mark-released: #0b5cad;
+  --mark-released-soft: #deedfb;
+  --mark-hot: #b3204c;
+  --mark-hot-soft: #fbe3ea;
+  --mark-standard: #4b6a10;
+  --mark-standard-soft: #e7efd3;
+  --mark-edge: #8a2a9b;
+  --mark-edge-soft: #f3e2f6;
+  --mark-learning: #0d6d78;
+  --mark-learning-soft: #d9f0f2;
   --fit-strong: #1d7543;
   --fit-good: #2f55a4;
   --fit-stretch: #8a5804;
@@ -108,12 +127,25 @@
   --hue-apps-ink: #170d33;
   --hue-profile: #f2925e;
   --hue-profile-ink: #2a1206;
+  --hue-learn: #45c2d1;
+  --hue-learn-ink: #032428;
   --hue-saved: #a3acbb;
   --hue-saved-ink: #141a24;
   --hue-jobs-text: #79d9a2;
   --hue-apps-text: #c0aef7;
   --hue-profile-text: #f7b088;
   --hue-home-text: #f4cb4e;
+  --hue-learn-text: #7fd6e2;
+  --mark-released: #9fcaf6;
+  --mark-released-soft: #22374f;
+  --mark-hot: #f6a5bd;
+  --mark-hot-soft: #47283a;
+  --mark-standard: #bddb8c;
+  --mark-standard-soft: #313f29;
+  --mark-edge: #e3a8ee;
+  --mark-edge-soft: #402c4b;
+  --mark-learning: #7fd6e2;
+  --mark-learning-soft: #1d3d45;
   --fit-strong: #79d9a2;
   --fit-good: #a7c0f0;
   --fit-stretch: #f4c463;
@@ -159,16 +191,21 @@
   --color-hue-jobs: var(--hue-jobs);
   --color-hue-apps: var(--hue-apps);
   --color-hue-profile: var(--hue-profile);
+  --color-hue-learn: var(--hue-learn);
   --color-hue-saved: var(--hue-saved);
   --color-hue-home-ink: var(--hue-home-ink);
   --color-hue-jobs-ink: var(--hue-jobs-ink);
   --color-hue-apps-ink: var(--hue-apps-ink);
   --color-hue-profile-ink: var(--hue-profile-ink);
+  --color-hue-learn-ink: var(--hue-learn-ink);
   --color-hue-saved-ink: var(--hue-saved-ink);
   --color-hue-home-text: var(--hue-home-text);
   --color-hue-jobs-text: var(--hue-jobs-text);
   --color-hue-apps-text: var(--hue-apps-text);
   --color-hue-profile-text: var(--hue-profile-text);
+  --color-hue-learn-text: var(--hue-learn-text);
+  --color-mark: var(--mark);
+  --color-mark-soft: var(--mark-soft);
   --color-fit-strong: var(--fit-strong);
   --color-fit-good: var(--fit-good);
   --color-fit-stretch: var(--fit-stretch);
@@ -285,6 +322,43 @@
 [data-stage="closed"] {
   --tab: var(--surface-3);
   --tab-ink: var(--ink-2);
+}
+
+/*
+ * Learn's label tones: set data-mark on a post (or a key) and its children read --mark
+ * (the ink: rules, icons, words) and --mark-soft (the tint behind a label).
+ */
+[data-mark="just_released"] {
+  --mark: var(--mark-released);
+  --mark-soft: var(--mark-released-soft);
+}
+[data-mark="hot"] {
+  --mark: var(--mark-hot);
+  --mark-soft: var(--mark-hot-soft);
+}
+[data-mark="becoming_standard"] {
+  --mark: var(--mark-standard);
+  --mark-soft: var(--mark-standard-soft);
+}
+[data-mark="cutting_edge"] {
+  --mark: var(--mark-edge);
+  --mark-soft: var(--mark-edge-soft);
+}
+[data-mark="worth_learning"] {
+  --mark: var(--mark-learning);
+  --mark-soft: var(--mark-learning-soft);
+}
+
+/* A label hanging from a post's coloured rule: square at the rule, cut at the foot. */
+@utility hang-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.5625rem 0.3125rem 0.5rem;
+  border-radius: 1px 1px 5px 5px;
+  background: var(--mark-soft, var(--surface-3));
+  color: var(--mark, var(--ink));
+  white-space: nowrap;
 }
 
 /*

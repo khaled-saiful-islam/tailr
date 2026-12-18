@@ -10,6 +10,16 @@ from app.modules.brief.models import Brief, Match
 from app.modules.cv.models import Cv
 from app.modules.jobs.models import Job
 from app.modules.kits.models import Kit
+from app.modules.learn.models import (
+    LearnAudio,
+    LearnEdition,
+    LearnPiece,
+    LearnPieceReport,
+    LearnPost,
+    LearnSettings,
+    LearnSummary,
+    LearnUserPost,
+)
 from app.modules.media.models import StoredImage
 from app.modules.momentum.models import ActivityDay, Goal
 from app.modules.notifications.models import Notification
@@ -36,6 +46,14 @@ __all__ = [
     "Goal",
     "Job",
     "Kit",
+    "LearnAudio",
+    "LearnEdition",
+    "LearnPiece",
+    "LearnPieceReport",
+    "LearnPost",
+    "LearnSettings",
+    "LearnSummary",
+    "LearnUserPost",
     "Match",
     "Notification",
     "PortfolioMessage",

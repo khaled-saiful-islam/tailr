@@ -73,6 +73,16 @@ class AIClient(Protocol):
         self, query: str, documents: list[str], *, purpose: str, user_id: uuid.UUID | None = None
     ) -> list[float]: ...
 
+    async def speech(
+        self,
+        text: str,
+        *,
+        voice: str,
+        purpose: str,
+        user_id: uuid.UUID | None = None,
+        speed: float = 1.0,
+    ) -> bytes: ...
+
 
 def image_part(data: bytes, mime: str = "image/png") -> dict[str, Any]:
     """A message content part carrying an image, for vision models."""
@@ -192,6 +202,36 @@ class IlmuClient:
             scores[int(result["index"])] = float(result["relevance_score"])
         return scores
 
+    async def speech(
+        self,
+        text: str,
+        *,
+        voice: str,
+        purpose: str,
+        user_id: uuid.UUID | None = None,
+        speed: float = 1.0,
+    ) -> bytes:
+        """Read the text aloud: MP3 bytes. Costs no tokens, so it is metered at zero."""
+        if not self.settings.llm_api_key:
+            raise UpstreamError(
+                "AI is not configured yet. Add LLM_API_KEY to .env.", code="ai_not_configured"
+            )
+        if user_id is not None:
+            await enforce_daily_budget(user_id)
+        body = {
+            "model": self.settings.learn_tts_model,
+            "input": text,
+            "voice": voice,
+            "speed": speed,
+        }
+        started = time.perf_counter()
+        response = await self._send("/audio/speech", body, purpose=purpose, user_id=user_id)
+        if not response.content:
+            await _record(purpose, str(body["model"]), user_id, started, None, status="error")
+            raise UpstreamError("The AI returned an empty answer. Please try again.")
+        await _record(purpose, str(body["model"]), user_id, started, None, status="ok")
+        return response.content
+
     async def aclose(self) -> None:
         await self._http.aclose()
 
@@ -222,6 +262,18 @@ class IlmuClient:
         estimate: int,
     ) -> dict[str, Any]:
         started = time.perf_counter()
+        response = await self._send(path, body, purpose=purpose, user_id=user_id)
+        data: dict[str, Any] = response.json()
+        # A reply without usage still costs something: count the estimate.
+        usage = data.get("usage") or {"prompt_tokens": estimate, "completion_tokens": 0}
+        await _record(purpose, str(body.get("model", "")), user_id, started, usage, status="ok")
+        return data
+
+    async def _send(
+        self, path: str, body: dict[str, Any], *, purpose: str, user_id: uuid.UUID | None
+    ) -> httpx.Response:
+        """One request with retries; a failure is metered and becomes a plain error."""
+        started = time.perf_counter()
         model = str(body.get("model", ""))
         try:
             async with self._gate:
@@ -234,17 +286,13 @@ class IlmuClient:
                     with attempt:
                         response = await self._http.post(path, json=body)
                         response.raise_for_status()
-                        data: dict[str, Any] = response.json()
         except httpx.HTTPError as error:
             await _record(purpose, model, user_id, started, None, status="error", error=str(error))
             log.warning("ai_call_failed", purpose=purpose, model=model, error=str(error)[:300])
             raise UpstreamError(
                 "The AI service didn't answer. Please try again shortly."
             ) from error
-        # A reply without usage still costs something: count the estimate.
-        usage = data.get("usage") or {"prompt_tokens": estimate, "completion_tokens": 0}
-        await _record(purpose, model, user_id, started, usage, status="ok")
-        return data
+        return response
 
 
 def _message_text(data: dict[str, Any]) -> str:

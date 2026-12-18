@@ -45,6 +45,16 @@ const ApplicationPage = lazy(() =>
     default: m.ApplicationPage,
   })),
 );
+const LearnPage = lazy(() =>
+  import("@/features/learn/LearnPage").then((m) => ({
+    default: m.LearnPage,
+  })),
+);
+const PiecePage = lazy(() =>
+  import("@/features/learn/PiecePage").then((m) => ({
+    default: m.PiecePage,
+  })),
+);
 const SettingsPage = lazy(() =>
   import("@/features/settings/SettingsPage").then((m) => ({
     default: m.SettingsPage,
@@ -162,6 +172,22 @@ const routes: RouteObject[] = [
         element: (
           <Page>
             <ApplicationPage />
+          </Page>
+        ),
+      },
+      {
+        path: "learn",
+        element: (
+          <Page>
+            <LearnPage />
+          </Page>
+        ),
+      },
+      {
+        path: "learn/:postId/:kind",
+        element: (
+          <Page>
+            <PiecePage />
           </Page>
         ),
       },

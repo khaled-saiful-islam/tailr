@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/cn";
 import { useLiveConnection } from "@/lib/events";
 import { useMe } from "@/features/auth/api";
+import { useLearnNews } from "@/features/learn/api";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { useSyncAccountTheme } from "@/features/settings/useSyncAccountTheme";
 import { useNotificationAlerts } from "@/features/notifications/useNotificationAlerts";
@@ -24,7 +25,39 @@ import { AccountMenu } from "./AccountMenu";
  * A rail item is an index tab: every inactive one shows its colour as a small tab
  * peeking from the rail's edge; the active one becomes the whole tab, in its colour.
  */
-function RailLink({ item, active }: { item: NavItem; active: boolean }) {
+/** A count of what's new in an area, on its menu item. */
+function NewCount({
+  count,
+  compact = false,
+}: {
+  count: number;
+  compact?: boolean;
+}) {
+  if (count <= 0) return null;
+  return (
+    <span
+      className={cn(
+        "type-figure grid place-items-center rounded-full bg-[var(--tab)] font-bold leading-none text-[var(--tab-ink)]",
+        compact
+          ? "absolute -right-1 -top-1 h-4 min-w-4 px-1 text-[0.625rem] ring-2 ring-surface"
+          : "relative ml-auto h-5 min-w-5 px-1.5 text-[0.75rem]",
+      )}
+    >
+      {count > 9 ? "9+" : count}
+      <span className="sr-only"> new</span>
+    </span>
+  );
+}
+
+function RailLink({
+  item,
+  active,
+  count = 0,
+}: {
+  item: NavItem;
+  active: boolean;
+  count?: number;
+}) {
   return (
     <Link
       to={item.to}
@@ -54,12 +87,21 @@ function RailLink({ item, active }: { item: NavItem; active: boolean }) {
       >
         {item.label}
       </span>
+      {!active && <NewCount count={count} />}
     </Link>
   );
 }
 
 /** Phone tab bar: the active tab rises as a coloured index tab behind its icon; the others peek. */
-function TabLink({ item, active }: { item: NavItem; active: boolean }) {
+function TabLink({
+  item,
+  active,
+  count = 0,
+}: {
+  item: NavItem;
+  active: boolean;
+  count?: number;
+}) {
   return (
     <Link
       to={item.to}
@@ -87,6 +129,7 @@ function TabLink({ item, active }: { item: NavItem; active: boolean }) {
           className={cn("relative size-5", active && "text-[var(--tab-ink)]")}
           aria-hidden
         />
+        {!active && <NewCount count={count} compact />}
       </span>
       <span className="text-center">{item.short ?? item.label}</span>
     </Link>
@@ -127,6 +170,10 @@ export function AppShell() {
   );
   const tabItems = navItems.filter((item) => !item.adminOnly);
   const area = areaOf(pathname);
+  const news = useLearnNews();
+  // New Learn posts show on the menu until you open Learn.
+  const learnNew = pathname.startsWith("/learn") ? 0 : (news.data?.unseen ?? 0);
+  const countFor = (item: NavItem) => (item.hue === "learn" ? learnNew : 0);
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
       {/* Roughens the edge of date stamps (see .date-stamp) so they read as pressed ink. */}
@@ -161,6 +208,7 @@ export function AppShell() {
               key={item.to}
               item={item}
               active={isNavActive(item, pathname)}
+              count={countFor(item)}
             />
           ))}
         </nav>
@@ -202,6 +250,7 @@ export function AppShell() {
               key={item.to}
               item={item}
               active={isNavActive(item, pathname)}
+              count={countFor(item)}
             />
           ))}
         </nav>

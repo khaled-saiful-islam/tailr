@@ -1,0 +1,388 @@
+/**
+ * Learn's server data. The generated client (src/lib/api/schema.d.ts) doesn't know the
+ * Learn routes yet, so requests go through a small typed fetch that behaves like
+ * `unwrap`: same base URL and cookies, and every failure becomes an `ApiError` with the
+ * backend's plain message.
+ */
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
+import { toast } from "sonner";
+import type { Task } from "@/features/tasks/api";
+import { useResumableTask } from "@/features/tasks/useResumableTask";
+import { ApiError } from "@/lib/api/client";
+import { useLiveEvent } from "@/lib/events";
+import type {
+  Edition,
+  LearnNews,
+  LearnSettings,
+  LearnSettingsUpdate,
+  Piece,
+  PieceKind,
+  Post,
+  ProfessionGroup,
+  RefreshResult,
+  SavedPosts,
+} from "./types";
+import { refreshLine } from "./words";
+
+const BASE = "/api/v1/learn";
+
+export const TODAY_POLL_MS = 3000;
+export const PIECE_POLL_MS = 1500;
+
+export const learnKeys = {
+  all: ["learn"] as const,
+  today: ["learn", "today"] as const,
+  news: ["learn", "news"] as const,
+  saved: ["learn", "saved"] as const,
+  groups: ["learn", "groups"] as const,
+  piece: (id: string) => ["learn", "piece", id] as const,
+};
+
+/**
+ * A new address for the audio, so browsers drop copies they were told to keep for a day
+ * (the fast reading of code-like words). The server now has them check back every play,
+ * so this needn't change again when the reading improves.
+ */
+const AUDIO_VERSION = "v=2";
+/** The summary read aloud (title first), in the person's depth and language. */
+export const postAudioUrl = (postId: string) =>
+  `${BASE}/posts/${postId}/audio?${AUDIO_VERSION}`;
+/** A ready explainer read aloud. */
+export const pieceAudioUrl = (pieceId: string) =>
+  `${BASE}/pieces/${pieceId}/audio?${AUDIO_VERSION}`;
+/** An explainer's or lab's own page. */
+export const piecePath = (postId: string, kind: PieceKind) =>
+  `/learn/${postId}/${kind}`;
+
+interface ErrorBody {
+  error?: { code?: string; message?: string; details?: unknown };
+}
+
+/** One request to a Learn route: JSON in, JSON (or nothing, for 204) out. */
+export async function learnFetch<T>(
+  path: string,
+  init: { method?: "GET" | "PUT" | "POST" | "DELETE"; body?: unknown } = {},
+): Promise<T> {
+  const hasBody = init.body !== undefined;
+  let response: Response;
+  try {
+    response = await fetch(`${BASE}${path}`, {
+      method: init.method ?? "GET",
+      credentials: "include",
+      headers: hasBody ? { "Content-Type": "application/json" } : undefined,
+      body: hasBody ? JSON.stringify(init.body) : undefined,
+    });
+  } catch {
+    throw new ApiError(
+      0,
+      "network_error",
+      "Can't reach Tailr. Check your connection and try again.",
+    );
+  }
+  if (response.ok) {
+    const text = response.status === 204 ? "" : await response.text();
+    return (text ? JSON.parse(text) : undefined) as T;
+  }
+  const body = (await response.json().catch(() => ({}))) as ErrorBody;
+  throw new ApiError(
+    response.status,
+    body.error?.code ?? "http_error",
+    body.error?.message ?? "Something went wrong. Try again.",
+    body.error?.details,
+  );
+}
+
+/** Poll every 3 s while today's edition is being put together; otherwise stop. */
+export function todayPollMs(edition: Edition | undefined): number | false {
+  return edition?.state === "building" ? TODAY_POLL_MS : false;
+}
+
+/** Poll every 1.5 s while an explainer or lab is being written; otherwise stop. */
+export function piecePollMs(piece: Piece | undefined): number | false {
+  return piece?.status === "writing" ? PIECE_POLL_MS : false;
+}
+
+/** Today's edition without one post (after "Not for me"). */
+export function withoutPost(edition: Edition, postId: string): Edition {
+  return { ...edition, posts: edition.posts.filter((p) => p.id !== postId) };
+}
+
+/** A post's Saved mark, changed wherever it appears in a list. */
+export function markSaved(posts: Post[], postId: string, saved: boolean) {
+  return posts.map((p) => (p.id === postId ? { ...p, saved } : p));
+}
+
+/** Saved posts after saving (newest first) or un-saving one. Un-saved posts stay, marked,
+ * so an undo can bring them back in place; the list hides them. */
+export function savedWith(list: SavedPosts, post: Post, saved: boolean) {
+  const known = list.posts.some((p) => p.id === post.id);
+  return {
+    posts: known
+      ? markSaved(list.posts, post.id, saved)
+      : saved
+        ? [{ ...post, saved: true }, ...list.posts]
+        : list.posts,
+  };
+}
+
+/** Today's edition. A big update arriving (its notification) shows without a reload. */
+export function useLearnToday() {
+  const client = useQueryClient();
+  useLiveEvent<{ kind?: string }>("notification", (event) => {
+    if (event.data.kind?.startsWith("learn."))
+      void client.invalidateQueries({ queryKey: learnKeys.today });
+  });
+  return useQuery({
+    queryKey: learnKeys.today,
+    queryFn: () => learnFetch<Edition>("/today"),
+    refetchInterval: (query) => todayPollMs(query.state.data),
+  });
+}
+
+export function useSavedPosts() {
+  return useQuery({
+    queryKey: learnKeys.saved,
+    queryFn: () => learnFetch<SavedPosts>("/saved"),
+  });
+}
+
+/** The fixed list of fields (about 40); fetched only when the settings are open. */
+export function useProfessionGroups(enabled: boolean) {
+  return useQuery({
+    queryKey: learnKeys.groups,
+    queryFn: () => learnFetch<ProfessionGroup[]>("/groups"),
+    enabled,
+    staleTime: Infinity,
+  });
+}
+
+export function useUpdateLearnSettings() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (update: LearnSettingsUpdate) =>
+      learnFetch<LearnSettings>("/settings", { method: "PUT", body: update }),
+    onSuccess: (settings) =>
+      client.setQueryData<Edition>(learnKeys.today, (edition) =>
+        edition ? { ...edition, settings } : edition,
+      ),
+  });
+}
+
+function snapshot(client: QueryClient) {
+  return {
+    today: client.getQueryData<Edition>(learnKeys.today),
+    saved: client.getQueryData<SavedPosts>(learnKeys.saved),
+  };
+}
+
+function restore(client: QueryClient, before?: ReturnType<typeof snapshot>) {
+  if (!before) return;
+  client.setQueryData(learnKeys.today, before.today);
+  client.setQueryData(learnKeys.saved, before.saved);
+}
+
+/** Save or un-save a post. The mark changes at once and comes back if the server says no. */
+export function useSetSaved() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ post, saved }: { post: Post; saved: boolean }) =>
+      learnFetch<void>(`/posts/${post.id}/saved`, {
+        method: saved ? "PUT" : "DELETE",
+      }),
+    onMutate: async ({ post, saved }) => {
+      await Promise.all([
+        client.cancelQueries({ queryKey: learnKeys.today }),
+        client.cancelQueries({ queryKey: learnKeys.saved }),
+      ]);
+      const before = snapshot(client);
+      client.setQueryData<Edition>(learnKeys.today, (edition) =>
+        edition
+          ? { ...edition, posts: markSaved(edition.posts, post.id, saved) }
+          : edition,
+      );
+      client.setQueryData<SavedPosts>(learnKeys.saved, (list) =>
+        list ? savedWith(list, post, saved) : list,
+      );
+      return before;
+    },
+    onError: (error, { saved }, before) => {
+      restore(client, before);
+      toast.error(saved ? "Couldn't save it" : "Couldn't remove it", {
+        description: error.message,
+      });
+    },
+    onSettled: () =>
+      void client.invalidateQueries({ queryKey: learnKeys.saved }),
+  });
+}
+
+/**
+ * "Not for me": one press and the post is gone for good, from today and from Saved. It
+ * comes back only if the server says no.
+ */
+export function useNotForMe() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ postId }: { postId: string }) =>
+      learnFetch<void>(`/posts/${postId}/not-for-me`, {
+        method: "POST",
+        body: { reason: null },
+      }),
+    onMutate: async ({ postId }) => {
+      await Promise.all([
+        client.cancelQueries({ queryKey: learnKeys.today }),
+        client.cancelQueries({ queryKey: learnKeys.saved }),
+      ]);
+      const before = snapshot(client);
+      client.setQueryData<Edition>(learnKeys.today, (edition) =>
+        edition ? withoutPost(edition, postId) : edition,
+      );
+      client.setQueryData<SavedPosts>(learnKeys.saved, (list) =>
+        list ? { posts: list.posts.filter((p) => p.id !== postId) } : list,
+      );
+      return before;
+    },
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: learnKeys.news });
+      toast("Removed for good", {
+        description: "You won't see it again, and Tailr shows fewer like it.",
+      });
+    },
+    onError: (error, _vars, before) => {
+      restore(client, before);
+      toast.error("Couldn't remove it", { description: error.message });
+    },
+  });
+}
+
+/** Ask for an explainer or lab: ready at once if someone already has it, else written now. */
+export function useStartPiece() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ postId, kind }: { postId: string; kind: PieceKind }) =>
+      learnFetch<Piece>(`/posts/${postId}/pieces`, {
+        method: "POST",
+        body: { kind },
+      }),
+    onSuccess: (piece) => client.setQueryData(learnKeys.piece(piece.id), piece),
+  });
+}
+
+/** One explainer or lab, followed every 1.5 s while it's being written. */
+export function usePiece(id: string | undefined) {
+  return useQuery({
+    queryKey: learnKeys.piece(id ?? ""),
+    queryFn: () => learnFetch<Piece>(`/pieces/${id}`),
+    enabled: Boolean(id),
+    refetchInterval: (query) => piecePollMs(query.state.data),
+  });
+}
+
+export function useReportPiece() {
+  return useMutation({
+    mutationFn: ({ pieceId, note }: { pieceId: string; note: string | null }) =>
+      learnFetch<void>(`/pieces/${pieceId}/report`, {
+        method: "POST",
+        body: { note },
+      }),
+  });
+}
+
+/** Today's edition in brief, for Home and the menu's Learn badge. Never builds one. */
+export function useLearnNews() {
+  const client = useQueryClient();
+  useLiveEvent<{ kind?: string }>("notification", (event) => {
+    if (event.data.kind?.startsWith("learn."))
+      void client.invalidateQueries({ queryKey: learnKeys.news });
+  });
+  return useQuery({
+    queryKey: learnKeys.news,
+    queryFn: () => learnFetch<LearnNews>("/news"),
+    staleTime: 60_000,
+  });
+}
+
+/**
+ * Opening Learn marks today's posts as seen: Home and the menu stop calling them new. The
+ * page keeps its own "New" marks until you leave.
+ */
+export function useMarkSeen(ready: boolean, shown: string) {
+  const client = useQueryClient();
+  const done = useRef<string | null>(null);
+  const seen = useMutation({
+    mutationFn: () => learnFetch<void>("/seen", { method: "POST" }),
+    onSuccess: () =>
+      client.setQueryData<LearnNews>(learnKeys.news, (news) =>
+        news ? { ...news, unseen: 0 } : news,
+      ),
+  });
+  const { mutate } = seen;
+  // Again whenever the list changes while you're here (a check added posts).
+  useEffect(() => {
+    if (!ready || done.current === shown) return;
+    done.current = shown;
+    mutate();
+  }, [ready, shown, mutate]);
+}
+
+/**
+ * "Check for new posts": Tailr checks every source now (in the background, so the page
+ * stays usable) and adds anything new to today's edition. Coming back to the page while it
+ * runs picks it up again.
+ */
+export function useCheckForPosts() {
+  const client = useQueryClient();
+  const check = useResumableTask<void, RefreshResult>(
+    "learn.refresh",
+    () => learnFetch<Task>("/refresh", { method: "POST" }),
+    {
+      freshFor: 5 * 60_000,
+      onFailed: (message) =>
+        toast.error("Couldn't check for new posts", { description: message }),
+    },
+  );
+  const { result, dismiss, task } = check;
+  const reported = useRef<string | null>(null);
+  useEffect(() => {
+    if (!result || !task || reported.current === task.id) return;
+    reported.current = task.id;
+    toast(refreshLine(result.added));
+    void client.invalidateQueries({ queryKey: learnKeys.today });
+    void client.invalidateQueries({ queryKey: learnKeys.news });
+    dismiss();
+  }, [result, task, dismiss, client]);
+  return check;
+}
+
+/**
+ * The explainer or lab for one post, on its own page: asked for once when the page opens
+ * (ready at once if someone already has it, else written now), then followed.
+ */
+export function usePieceFor(postId: string, kind: PieceKind) {
+  const start = useStartPiece();
+  const asked = useRef<string | null>(null);
+  const key = `${postId}:${kind}`;
+  const { mutate } = start;
+  useEffect(() => {
+    if (asked.current === key) return;
+    asked.current = key;
+    mutate({ postId, kind });
+  }, [key, postId, kind, mutate]);
+  const started =
+    start.data?.post_id === postId && start.data.kind === kind
+      ? start.data
+      : undefined;
+  const query = usePiece(started?.id);
+  return {
+    piece: query.data ?? started,
+    start,
+    query,
+    retry: () => mutate({ postId, kind }),
+  };
+}

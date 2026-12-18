@@ -1,0 +1,93 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/UsSkgm4fEeLOZVYGFLYmrXBwyNE</id>
+  <title>arXiv Query: search_query=cat:cs.AI OR cat:cs.CL OR cat:cs.LG&amp;id_list=&amp;start=0&amp;max_results=3</title>
+  <updated>2026-12-16T08:45:15Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=cat:cs.AI+OR+(cat:cs.CL+OR+cat:cs.LG)&amp;start=0&amp;max_results=3&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>501724</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2612.25148v1</id>
+    <title>ReSight: Agentic Tracking for Referring Video Object Segmentation</title>
+    <updated>2026-12-15T18:59:39Z</updated>
+    <link href="https://arxiv.org/abs/2612.25148v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.25148v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Referring video object segmentation aims to segment and follow the object described by a sentence throughout a video. A tracker must preserve the target's identity through motion, disappearance, and interactions with similar objects, since a mistaken association can persist across many frames. We present a training-free agentic framework that equips a multimodal large language model with tools to look, track, and reconsider. The agent combines visual inspection, point-based mask editing, track propagation, and editable written memory to follow the original referring expression. Current predictions and a short visual history inform its decisions, while its notes record observations, uncertainty, and plans for subsequent checks. It can review a corrected mask, reconsider its target choice, mark the target as absent, and choose when to inspect again. The tracker produces a mask for every frame between inspections. During inference, the agent uses only current and past observations, receives no annotations, and cannot revise predictions already emitted. Unlike approaches that select evidence from the complete video before answering, our framework allows the agent to reconsider its track as the video unfolds. We evaluate the framework on ReasonVOS, MeViS, and Long-RVOS. The framework achieves 79.6% J&amp;F on ReasonVOS, 88.1% on MeViS, and 77.1% on Long-RVOS. In a controlled study on a set of ReasonVOS videos with Qwen3-VL-8B, later decisions yield an absolute J&amp;F gain of 7.5 percentage points over propagating the same initial selection without further intervention. This result highlights the value of revisiting target identity and acting on new visual evidence throughout a video.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-15T18:59:39Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Ardalan Aryashad</name>
+    </author>
+    <author>
+      <name>Parsa Razmara</name>
+    </author>
+    <author>
+      <name>Tina Khezresmaeilzadeh</name>
+    </author>
+    <author>
+      <name>Sajjad Ghiasvand</name>
+    </author>
+    <author>
+      <name>Seyedarmin Azizi</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.25144v1</id>
+    <title>PokeBot: Physics-Ready Digital Twins from a Phone and a Poke</title>
+    <updated>2026-12-15T18:59:02Z</updated>
+    <link href="https://arxiv.org/abs/2612.25144v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.25144v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Visual reconstruction tools for real2sim recover object shapes, but appearance alone does not uniquely determine interaction physics properties like friction or mass distribution. We introduce PokeBot, a cheap and accessible framework which turns human-driven pokes with force reading and single-phone captures into simulator assets rich in interaction physics that are useful for real2sim2real manipulation. PokeBot provides the missing interaction measurements: a person pushing objects with a US$20 force probe and a phone/tablet with LiDAR depth. Our key insight is that foundation vision models can now recover object geometry and motion from a phone's color video and depth, while humans can choose informative pushes from our strong object interaction intuitions. Together, these enable system identification with a single force sensor, without motion capture, multi-axis force/torque sensors or robots. PokeBot scales to complex environments and objects. Paired with recent advances in monocular agentic scene-reconstruction methods, PokeBot identifies and produces entire structured scenes with sliding and articulated objects, such as a kitchen counter or an office desk. Across 404 held-out pokes on 35 objects and articulated parts, 21 of them in 3 scanned scenes, the fitted twins reduce the interaction motion prediction error on unseen pokes by 58-72% compared with assets whose physics come from VLM guesses. We also demonstrate sim2real transfer of PokeBot assets in 129 real robot rollouts across three different embodiments.</summary>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-15T18:59:02Z</published>
+    <arxiv:comment>26 pages, 25 figures, 9 tables. An earlier version was presented at the CoRL 2026 Late Breaking Results session. Project page: https://poke-it-bot.github.io/ Code: https://github.com/curryabalone/PokeBot-Code</arxiv:comment>
+    <arxiv:primary_category term="cs.RO"/>
+    <author>
+      <name>Yuze Cai</name>
+    </author>
+    <author>
+      <name>Zehao Wen</name>
+    </author>
+    <author>
+      <name>Justin Ely</name>
+    </author>
+    <author>
+      <name>Tuhin Basu</name>
+    </author>
+    <author>
+      <name>Yash Jangir</name>
+    </author>
+    <author>
+      <name>Homanga Bharadhwaj</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.25141v1</id>
+    <title>SafeUMM: Safety Alignment of Unified Multimodal Models with Learned Refinement and Utility-Aware Rewards</title>
+    <updated>2026-12-15T18:58:43Z</updated>
+    <link href="https://arxiv.org/abs/2612.25141v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.25141v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Unified multimodal models (UMMs) integrate multimodal understanding and image generation within a single model, but improving safety across both capabilities while preserving utility remains challenging. Our analysis shows that directly optimizing both tasks with GRPO and safety rewards improves understanding safety but does not improve image safety, whereas zero-shot prompt rewriting improves image safety but weakens generation quality on benign prompts. We propose SafeUMM, a safety alignment framework for UMMs that combines learned prompt refinement with utility-aware reward design. SafeUMM uses the model's understanding ability to rewrite harmful generation requests into safer alternatives before image synthesis, while leaving benign requests unchanged. To guide this process, we design rewards that balance safety with helpfulness, preservation of benign intent, and image faithfulness. These rewards discourage the model from achieving safety by discarding useful content. Understanding, refinement, and generation are jointly optimized with GRPO using separate advantages for each branch. Experiments on Janus-Pro and BAGEL show that SafeUMM improves safety in both understanding and generation while largely preserving their general capabilities.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-15T18:58:43Z</published>
+    <arxiv:comment>Project page: https://viettmab.github.io/safeumm-page/</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Viet Nguyen</name>
+    </author>
+    <author>
+      <name>Chi Tran</name>
+    </author>
+    <author>
+      <name>Anh Nguyen</name>
+    </author>
+    <author>
+      <name>Vishal M. Patel</name>
+    </author>
+  </entry>
+</feed>

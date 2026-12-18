@@ -29,7 +29,7 @@ PY_TEST := $(COMPOSE) run --rm --entrypoint "" -v "$(PWD)/backend:/srv" \
 	backend
 NODE := docker run --rm -v "$(PWD)/frontend:/app" -v tailr-node-modules:/app/node_modules -w /app node:22-alpine sh -c
 
-.PHONY: help setup up down restart dev logs ps migrate migration seed demo test test-backend test-frontend \
+.PHONY: help setup up down restart dev logs ps migrate migration seed demo learn-now test test-backend test-frontend \
 	lint fmt typecheck gen-api e2e screenshots shell psql redis-cli reset clean _banner _env \
 	deploy prod-setup prod-status prod-logs prod-deploy-log prod-backup prod-ssh _deploy_env
 
@@ -97,6 +97,10 @@ seed: ## Create the default admin again if it was removed
 
 demo: ## Create (or reset) the demo account, with every feature filled in. No network needed.
 	@$(COMPOSE) exec backend python -m app.scripts.seed_demo
+
+learn-now: ## Fill Learn now: collect, read and build today's editions (real sources and AI; needs `make up`)
+	@$(COMPOSE) run --rm --no-deps --entrypoint "" -v "$(PWD)/backend:/srv" backend \
+		sh -c "alembic upgrade head && python -m app.scripts.learn_now $(ARGS)"
 
 test: test-backend test-frontend ## Run every test suite
 
