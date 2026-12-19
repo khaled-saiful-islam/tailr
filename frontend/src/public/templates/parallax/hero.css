@@ -187,8 +187,10 @@
 }
 
 @container (min-width: 48rem) {
+  /* No taller than three quarters of its width: on a screen taller than it is wide (an iPad
+     upright, the editor's preview) a full-height hero leaves a gap above the name. */
   .plx-hero {
-    height: max(620px, calc(var(--vh) * 100));
+    height: max(620px, min(calc(var(--vh) * 100), 75cqi));
   }
   .plx-hero-stage {
     position: absolute;
@@ -196,6 +198,11 @@
     display: block;
     padding: 0;
     transform: translate3d(0, calc(var(--p) * var(--vh) * 40), 0);
+    /* The medallion's size and place, shared with the text beside it. Everything is set from
+       the running name up, so the circle sits on the name whatever the screen's shape. */
+    --disc: min(31cqi, calc(var(--vh) * 52));
+    --rise: calc(var(--vh) * 4.5 + 16.2cqi);
+    --disc-top: calc(100% - var(--rise) - var(--disc));
   }
   .plx-hero-back {
     background: repeating-linear-gradient(
@@ -204,13 +211,12 @@
       transparent 1px calc((100% - 1px) / 6)
     );
   }
-  /* The medallion: centred, sized to the screen's width and height so it always clears the
-     running name below it. */
+  /* The medallion: centred, its lower edge just above the running name. */
   .plx-hero-portrait {
-    --pw: min(31cqi, calc(var(--vh) * 52));
+    --pw: var(--disc);
     position: absolute;
     left: calc(50% - var(--pw) / 2);
-    top: calc(var(--vh) * 20);
+    bottom: var(--rise);
     transform: translate3d(0, calc(var(--p) * var(--vh) * -18), 0);
   }
   /* The availability ring sits on the circle's edge, top right. */
@@ -227,8 +233,8 @@
     position: absolute;
     z-index: 4;
     left: var(--g);
-    top: calc(var(--vh) * 24);
-    max-width: calc(50% - var(--pw, 300px) / 2 - var(--g) * 2);
+    top: calc(var(--disc-top) + 36px);
+    max-width: calc(50% - var(--disc) / 2 - var(--g) * 2);
     opacity: calc(1 - var(--p) * 1.8);
     transform: translate3d(0, calc(var(--p) * var(--vh) * -12), 0);
   }
@@ -248,8 +254,8 @@
     display: block;
     position: absolute;
     z-index: 4;
-    left: calc(50% - min(31cqi, calc(var(--vh) * 52)) / 2 - var(--cw) + 56px);
-    top: calc(var(--vh) * 42);
+    left: calc(50% - var(--disc) / 2 - var(--cw) + 56px);
+    top: calc(var(--disc-top) + var(--disc) * 0.45);
     width: var(--cw);
     padding: 20px 22px 22px;
     border-radius: 22px;
@@ -291,7 +297,7 @@
   .plx-hero-intro {
     position: absolute;
     right: var(--g);
-    top: calc(var(--vh) * 26);
+    top: calc(var(--disc-top) + 54px);
     width: min(25cqi, 380px);
     margin: 0;
     opacity: calc(1 - var(--p) * 1.8);
