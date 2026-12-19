@@ -1,17 +1,16 @@
 /**
  * The opening scene: a round portrait with the availability ring on its edge, the
- * name running below it in a colour that inverts over the photo, and the stage
- * sinking away as you scroll.
- * On a phone the same pieces stack in a column, so nothing sits on top of the face
- * but the last line of the name.
+ * name set once below it at the section titles' size (each word rising into place
+ * as the page opens), and the stage sinking away as you scroll.
+ * On a phone the same pieces stack in a column, with nothing on top of the face.
  */
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { shows } from "../../format";
 import type { KitProps } from "../../portfolio/PortfolioSite";
 import type { PublicPage } from "../../types";
 import { place } from "../bento/place";
 import { useLocalTime } from "../bento/useLocalTime";
-import { heroLine, repeats, ringText, roleLine } from "./lib";
+import { heroLine, ringText, roleLine } from "./lib";
 import { Portrait } from "./shared";
 
 const RING_RADIUS = 54;
@@ -91,13 +90,19 @@ export function Hero({ page }: KitProps) {
   const role = roleLine(page);
   const line = heroLine(page);
   const name = page.name.trim();
-  const copies = Array.from({ length: repeats(name) * 2 }, (_, index) => index);
+  const words = name.split(/\s+/);
+  const longest = Math.max(...words.map((word) => word.length));
   return (
     <section
       className="plx-hero"
       data-plx="exit"
       aria-labelledby="plx-name"
-      style={{ "--len": Math.max(name.length, 6) } as CSSProperties}
+      style={
+        {
+          "--len": Math.max(name.length, 6),
+          "--word": Math.max(longest, 4),
+        } as CSSProperties
+      }
     >
       <h1 id="plx-name" className="plx-sr">
         <span>{name}</span>
@@ -105,27 +110,30 @@ export function Hero({ page }: KitProps) {
       </h1>
       <div className="plx-hero-stage">
         <div className="plx-hero-back" aria-hidden />
-        <Based page={page} />
+        <div className="plx-hero-side">
+          <Based page={page} />
+          <NowCard page={page} />
+        </div>
         <div className="plx-hero-portrait">
           <div className="plx-arch">
             <Portrait page={page} eager />
           </div>
           {ring && <Badge text={ring} />}
         </div>
-        <NowCard page={page} />
         <div className="plx-hero-intro">
           {role && <p className="plx-label plx-hero-role">{role}</p>}
           {line && <Lead text={line} />}
         </div>
         <div className="plx-hero-name" aria-hidden>
-          <div className="plx-name-track">
-            {copies.map((copy) => (
-              <span key={copy} className={copy ? "plx-name-copy" : undefined}>
-                {name}
-                <span className="plx-name-dash">&nbsp;—&nbsp;</span>
+          {words.map((word, index) => (
+            // The space keeps the words apart when the name is copied; the row ignores it.
+            <Fragment key={`${word}-${index}`}>
+              {index > 0 && " "}
+              <span className="plx-name-word">
+                <span style={{ "--i": index } as CSSProperties}>{word}</span>
               </span>
-            ))}
-          </div>
+            </Fragment>
+          ))}
         </div>
         <div className="plx-hero-dim" aria-hidden />
       </div>

@@ -7,7 +7,6 @@ import {
   coverWords,
   hasContent,
   heroLine,
-  repeats,
   ringText,
   roleLine,
   STACKED,
@@ -152,9 +151,16 @@ describe("the hero", () => {
     expect(intro.textContent).not.toContain("Second sentence");
   });
 
-  it("repeats a short name so the running line has no gap", () => {
-    expect(repeats("Hafiz")).toBe(3);
-    expect(repeats("Nur Aina Rahman")).toBe(1);
+  it("sets the name once, word by word, never as a running line", () => {
+    show({ ...fullPage, name: "Muhammad Hafiz Rahman" });
+    const name = document.querySelector(".plx-hero-name")!;
+    expect(name.textContent?.replace(/\s+/g, " ").trim()).toBe(
+      "Muhammad Hafiz Rahman",
+    );
+    expect(name.querySelectorAll(".plx-name-word")).toHaveLength(3);
+    // Phones size the name so its longest word fits the width.
+    const hero = document.querySelector<HTMLElement>(".plx-hero")!;
+    expect(hero.style.getPropertyValue("--word")).toBe("8");
   });
 
   it("shows the photo, or the initials when there is none", () => {

@@ -77,6 +77,11 @@
   animation-direction: reverse;
   animation-duration: 46s;
 }
+@keyframes plx-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
 .plx-run {
   display: flex;
 }

@@ -61,11 +61,6 @@ export function roleLine(page: PublicPage): string | null {
   return `${headline} — ${company}`;
 }
 
-/** Copies of the name in each half of the running line, so a short name still fills it. */
-export function repeats(name: string): number {
-  return Math.max(1, Math.ceil(14 / Math.max(name.length, 1)));
-}
-
 /** Two-digit numbering: 01, 02, … */
 export function pad(value: number): string {
   return String(value).padStart(2, "0");

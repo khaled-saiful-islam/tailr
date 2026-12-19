@@ -24,6 +24,8 @@
   --pg-mono: "Martian Mono Variable", ui-monospace, monospace;
 
   --plx-serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  /* One size for the big titles: each section's heading and the name in the hero. */
+  --plx-title: clamp(48px, 9.6cqi, 156px);
   --plx-deep: #0e0e0c;
   --plx-deep-2: #1b1b18;
   --plx-deep-ink: #f3f0e8;
@@ -139,7 +141,7 @@
 }
 .plx-h2 {
   font-family: var(--pg-display);
-  font-size: clamp(48px, 9.6cqi, 156px);
+  font-size: var(--plx-title);
   font-weight: 500;
   line-height: 0.92;
   letter-spacing: -0.055em;
