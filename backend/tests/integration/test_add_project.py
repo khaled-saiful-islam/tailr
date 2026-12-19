@@ -103,3 +103,26 @@ async def test_an_ongoing_project_says_so_on_the_cv(signed_in: httpx.AsyncClient
     )
     html = (await signed_in.get("/api/v1/cv/document.html")).text
     assert "Solo builder · Ongoing" in html
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"bullets": [{"text": "x" * 601}]},
+        {"bullets": [{"text": "  "}]},
+        {"bullets": [{"text": "Shipped it."}] * 21},
+        {"summary": "x" * 1501},
+        {"role": "x" * 161},
+        {"url": "https://example.com/" + "x" * 500},
+    ],
+)
+async def test_a_project_past_its_limits_is_refused_plainly(
+    signed_in: httpx.AsyncClient, extra: dict[str, Any]
+) -> None:
+    await _profile(signed_in)
+    for path, params in (
+        ("/api/v1/profile/projects", {}),
+        ("/api/v1/cv/projects", {"version": (await _cv(signed_in))["version"]}),
+    ):
+        response = await signed_in.post(path, params=params, json={**SIDE_PROJECT, **extra})
+        assert response.status_code == 422, response.text

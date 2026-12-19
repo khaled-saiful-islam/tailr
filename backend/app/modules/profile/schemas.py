@@ -7,7 +7,12 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.core.schemas import Schema
-from app.modules.profile.document import ProfileDocument, ProjectDraft
+from app.modules.profile.document import (
+    MAX_BULLETS,
+    Bullet,
+    ProfileDocument,
+    ProjectDraft,
+)
 from app.modules.profile.models import ImportStatus
 
 
@@ -39,9 +44,14 @@ class ProfileOut(Schema):
 
 
 class NewProject(ProjectDraft):
-    """One project added on its own, from My CV or My website."""
+    """One project added on its own, from My CV or My website. Bounded here, at the edge,
+    so anything too long is a plain 422 rather than a failure inside the service."""
 
     name: str = Field(min_length=1, max_length=160)
+    role: str | None = Field(default=None, max_length=160)
+    url: str | None = Field(default=None, max_length=500)
+    summary: str | None = Field(default=None, max_length=1500)
+    bullets: list[Bullet] = Field(default_factory=list, max_length=MAX_BULLETS)  # type: ignore[assignment]
 
 
 class ProfileUpdate(Schema):

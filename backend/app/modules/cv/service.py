@@ -74,8 +74,14 @@ class CvService:
             )
         return document, profile.version
 
-    async def _row(self, user: User) -> Cv:
-        cv = (await self.db.execute(select(Cv).where(Cv.user_id == user.id))).scalar_one_or_none()
+    async def _row(self, user: User, *, lock: bool = False) -> Cv:
+        """The CV, made from the profile the first time. Every change locks the row, so two
+        changes made at once (two tabs, a double click) are taken one after the other and the
+        second meets the version the first left: a 409, never a lost change."""
+        stmt = select(Cv).where(Cv.user_id == user.id)
+        if lock:
+            stmt = stmt.with_for_update().execution_options(populate_existing=True)
+        cv = (await self.db.execute(stmt)).scalar_one_or_none()
         if cv is not None:
             return cv
         document, profile_version = await self._profile(user.id)
@@ -140,7 +146,7 @@ class CvService:
             )
 
     async def update(self, user: User, data: CvUpdate) -> CvOut:
-        cv = await self._row(user)
+        cv = await self._row(user, lock=True)
         self._check_version(cv, data.version)
         if cv.status == "working" and data.content is not None:
             raise ConflictError("Wait for the AI to finish editing your CV.", code="cv_busy")
@@ -170,7 +176,7 @@ class CvService:
 
     async def reset(self, user: User, version: int) -> CvOut:
         """Start the words again from the profile (the design is kept)."""
-        cv = await self._row(user)
+        cv = await self._row(user, lock=True)
         self._check_version(cv, version)
         document, profile_version = await self._profile(user.id)
         cv.previous_content = cv.content
@@ -185,7 +191,7 @@ class CvService:
     async def add_project(self, user: User, version: int, data: NewProject) -> CvOut:
         """A project added while working on the CV: into the profile, and onto this CV,
         keeping every other word of the CV as it is."""
-        cv = await self._row(user)
+        cv = await self._row(user, lock=True)
         self._check_version(cv, version)
         project, before, after = await ProfileService(self.db).add_project(user, data)
         content = TailoredResume.model_validate(cv.content)
@@ -202,7 +208,7 @@ class CvService:
         return await self._out(user, cv)
 
     async def undo(self, user: User, version: int) -> CvOut:
-        cv = await self._row(user)
+        cv = await self._row(user, lock=True)
         self._check_version(cv, version)
         if cv.previous_content is None:
             raise ConflictError("There's nothing to undo.", code="nothing_to_undo")
@@ -214,7 +220,7 @@ class CvService:
         return await self._out(user, cv)
 
     async def start_ai(self, user: User, request: CvAiRequest) -> CvOut:
-        cv = await self._row(user)
+        cv = await self._row(user, lock=True)
         if cv.status == "working":
             return await self._out(user, cv)
         if request.action == "custom" and not (request.instruction or "").strip():

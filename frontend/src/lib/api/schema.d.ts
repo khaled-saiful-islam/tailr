@@ -2209,11 +2209,6 @@ export interface components {
             /** Id */
             id?: string;
         };
-        /** BulletDraft */
-        BulletDraft: {
-            /** Text */
-            text: string;
-        };
         /** BulletIssueOut */
         BulletIssueOut: {
             /** Bullet Id */
@@ -3315,7 +3310,8 @@ export interface components {
         };
         /**
          * NewProject
-         * @description One project added on its own, from My CV or My website.
+         * @description One project added on its own, from My CV or My website. Bounded here, at the edge,
+         *     so anything too long is a plain 422 rather than a failure inside the service.
          */
         NewProject: {
             /** Name */
@@ -3327,7 +3323,7 @@ export interface components {
             /** Summary */
             summary?: string | null;
             /** Bullets */
-            bullets?: components["schemas"]["BulletDraft"][];
+            bullets?: components["schemas"]["Bullet"][];
             /**
              * Ongoing
              * @default false
