@@ -8,7 +8,7 @@ import { NotFound } from "./NotFound";
 
 /**
  * What a page shows when it can't open, instead of a developer error screen. It replaces the
- * whole app shell, so it carries its own pressboard band and logo.
+ * whole app shell, so it carries its own masthead.
  */
 export function RouteError() {
   const error = useRouteError();
@@ -21,21 +21,23 @@ export function RouteError() {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
 
   return (
-    <div className="min-h-dvh bg-canvas">
-      <div aria-hidden className="h-2 bg-rail" />
-      <div className="mx-auto w-full max-w-[80rem] px-5 pt-6 sm:px-8 lg:px-10 xl:px-16">
-        <Link
-          to="/"
-          className="block w-fit rounded-control"
-          aria-label="Tailr home"
-        >
-          <Logo />
-        </Link>
-      </div>
+    <div className="min-h-dvh">
+      <header>
+        <div className="page-wrap flex h-[3.75rem] items-center lg:h-[4.5rem]">
+          <Link
+            to="/"
+            className="-ml-0.5 rounded-[3px] pb-1 no-underline"
+            aria-label="Tailr home"
+          >
+            <Logo className="text-[2rem] lg:text-[2.375rem]" />
+          </Link>
+        </div>
+        <div aria-hidden className="rule-double" />
+      </header>
       {notFound ? (
         <NotFound />
       ) : (
-        <main className="mx-auto w-full max-w-[80rem] px-5 pb-16 pt-10 sm:px-8 lg:px-10 xl:px-16 lg:pt-16">
+        <main className="page-wrap pb-16 pt-10 lg:pt-16">
           <div className="max-w-[44rem]">
             <h1 className="type-display">
               {stale ? "Tailr was just updated." : "This page didn't open."}
@@ -54,12 +56,9 @@ export function RouteError() {
                 Reload the page
               </Button>
               {!stale && (
-                <Link
-                  to="/"
-                  className="font-semibold text-primary underline decoration-[1.5px] underline-offset-4 dark:text-ink"
-                >
-                  Go to Home
-                </Link>
+                <Button asChild variant="link">
+                  <Link to="/">Go to Home</Link>
+                </Button>
               )}
             </div>
           </div>

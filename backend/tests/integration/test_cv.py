@@ -2,15 +2,23 @@
 
 from __future__ import annotations
 
+import importlib.util
 import io
 import json
 import re
+from collections.abc import Callable
+from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import httpx
 import pytest
 import respx
+from alembic.operations import Operations
+from alembic.runtime.migration import MigrationContext
 from PIL import Image
+from sqlalchemy import Connection, text
+from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.ai.fake import FakeAIClient
 from app.core.config import get_settings
@@ -82,8 +90,68 @@ async def test_design_and_words_save_with_versions(signed_in: httpx.AsyncClient)
     preview = await signed_in.get("/api/v1/cv/document.html")
     assert "My own summary." in preview.text
     assert preview.headers["x-frame-options"] == "SAMEORIGIN"
-    other = await signed_in.get("/api/v1/cv/document.html", params={"template": "atelier"})
-    assert "Syne" in other.text
+    for template, font in (("awesome", "Source Sans 3"), ("pragmatic", "Inter")):
+        other = await signed_in.get("/api/v1/cv/document.html", params={"template": template})
+        assert other.status_code == 200
+        assert f"font-family: '{font}'" in other.text
+
+
+async def test_retired_designs_are_refused(signed_in: httpx.AsyncClient) -> None:
+    await _profile(signed_in)
+    for retired in ("atelier", "monogram", "transit"):
+        saved = await _save(signed_in, template=retired)
+        assert saved.status_code == 422, saved.text
+        preview = await signed_in.get("/api/v1/cv/document.html", params={"template": retired})
+        assert preview.status_code == 422
+
+
+def _cv_designs_migration(revision: str) -> ModuleType:
+    path = next(Path("alembic/versions").glob(f"*_{revision}_*.py"))
+    spec = importlib.util.spec_from_file_location(f"cv_designs_{revision}", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+async def _move_stored_design(
+    connection: AsyncConnection, step: Callable[[], None], stored: str
+) -> str:
+    """Store `stored` as the CV's design, run one migration step, and read what is left."""
+
+    def run(sync: Connection) -> None:
+        with Operations.context(MigrationContext.configure(sync)):
+            step()
+
+    await connection.execute(text("UPDATE cvs SET template = :stored"), {"stored": stored})
+    await connection.run_sync(run)
+    return str((await connection.execute(text("SELECT template FROM cvs"))).scalar_one())
+
+
+async def test_stored_retired_designs_move_on(
+    signed_in: httpx.AsyncClient, connection: AsyncConnection
+) -> None:
+    await _profile(signed_in)
+    await _cv(signed_in)
+    migration = _cv_designs_migration("d1a7c3e5f902")
+    for old, new in (("atelier", "transit"), ("monogram", "recital")):
+        assert await _move_stored_design(connection, migration.upgrade, old) == new
+        assert await _move_stored_design(connection, migration.downgrade, new) == "meridian"
+
+
+async def test_stored_transit_cvs_become_pragmatic(
+    signed_in: httpx.AsyncClient, connection: AsyncConnection
+) -> None:
+    await _profile(signed_in)
+    await _cv(signed_in)
+    migration = _cv_designs_migration("a6d2e8f4c135")
+    assert await _move_stored_design(connection, migration.upgrade, "transit") == "pragmatic"
+    assert (await _cv(signed_in))["template"] == "pragmatic"
+    assert await _move_stored_design(connection, migration.upgrade, "ledger") == "ledger"
+    for added in ("awesome", "pragmatic"):
+        assert await _move_stored_design(connection, migration.downgrade, added) == "meridian"
+    assert await _move_stored_design(connection, migration.downgrade, "recital") == "recital"
 
 
 async def test_ai_edit_then_undo(signed_in: httpx.AsyncClient, fake_ai: FakeAIClient) -> None:

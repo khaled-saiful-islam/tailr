@@ -94,9 +94,9 @@ export function PracticeMode({
         </p>
         <Timer timer={timer} />
       </div>
-      <div className="mt-2 h-1 overflow-hidden rounded-[1px] bg-surface-3">
+      <div className="mt-2 h-1.5 overflow-hidden rounded-[1px] bg-surface-3">
         <div
-          className="h-full bg-tape-deep"
+          className="ink-speckle h-full bg-pink"
           style={{ width: `${((index + 1) / cards.length) * 100}%` }}
         />
       </div>
@@ -110,14 +110,14 @@ export function PracticeMode({
 
         <div className="mt-5">
           {revealed ? (
-            <div className="border-t-2 border-ink pt-4">
+            <div className="rule-top">
               {card.strong.length > 0 && (
                 <ul className="mb-4 flex flex-col gap-1 text-[0.9375rem]">
                   {card.strong.map((point) => (
                     <li key={point} className="flex gap-2">
                       <span
                         aria-hidden
-                        className="mt-2.5 size-1.5 shrink-0 rounded-[1px] bg-chalk"
+                        className="mt-2.5 size-1.5 shrink-0 rounded-[1px] bg-teal"
                       />
                       <span>{point}</span>
                     </li>
@@ -139,7 +139,7 @@ export function PracticeMode({
         </div>
       </div>
 
-      <div className="mt-6 flex flex-col gap-4 border-t border-line pt-4">
+      <div className="rule-dots-top mt-6 flex flex-col gap-4 pt-5">
         <MarkButtons
           keys
           mark={marks[card.id]}
@@ -167,7 +167,7 @@ export function PracticeMode({
             </Button>
           )}
         </div>
-        <p className="hidden text-[0.8125rem] text-ink-3 sm:block">
+        <p className="hidden text-[0.8125rem] text-ink-2 sm:block">
           Keys: ← and → move, S shows your story, C confident, P needs practice,
           T starts the timer.
         </p>

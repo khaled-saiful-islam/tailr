@@ -11,7 +11,11 @@ import {
 } from "./api";
 import { DetailsForm } from "./components/DetailsForm";
 import { Disclosure } from "./components/detail/Disclosure";
-import { AboutJob, JobHeader } from "./components/detail/JobHeader";
+import {
+  AboutJob,
+  BackToBoard,
+  JobHeader,
+} from "./components/detail/JobHeader";
 import { NowCard } from "./components/detail/NowCard";
 import { History } from "./components/History";
 import { isSending, type Stage } from "./stages";
@@ -84,12 +88,23 @@ function Loaded({ app }: { app: ApplicationDetail }) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[80rem] px-5 pb-16 pt-8 sm:px-8 lg:px-10 xl:px-16 lg:pt-12">
-      <JobHeader app={app} onMove={onMove} landed={landed} />
-      <div className="mt-12 grid items-start gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <div className="min-w-0">
+    <div className="page-wrap pb-16 pt-6 lg:pt-10">
+      <BackToBoard />
+      {/* Phones: the job, what to do now, then the facts. From 1024px the facts sit on a
+          ticket beside the job, the way Home and Learn set theirs. */}
+      <div className="mt-5 grid items-start gap-x-14 gap-y-12 [grid-template-areas:'head'_'main'_'about'] lg:grid-cols-[minmax(0,1fr)_20rem] lg:[grid-template-areas:'head_about'_'main_.']">
+        <JobHeader
+          app={app}
+          onMove={onMove}
+          landed={landed}
+          className="[grid-area:head]"
+        />
+        <aside className="[grid-area:about] lg:mt-2">
+          <AboutJob app={app} />
+        </aside>
+        <div className="min-w-0 [grid-area:main] lg:pt-2">
           <NowCard app={app} onMove={onMove} save={save} />
-          <div className="mt-14 border-t border-line">
+          <div className="rule-top mt-14 !pt-0">
             <Disclosure
               title="Notes and contact"
               summary={
@@ -115,7 +130,7 @@ function Loaded({ app }: { app: ApplicationDetail }) {
             )}
           </div>
           <p
-            className="mt-2 min-h-5 text-[0.8125rem] text-ink-3"
+            className="mt-2 min-h-5 text-[0.8125rem] text-ink-2"
             aria-live="polite"
           >
             {SAVE_TEXT[state]}
@@ -126,9 +141,6 @@ function Loaded({ app }: { app: ApplicationDetail }) {
             </div>
           )}
         </div>
-        <aside className="lg:sticky lg:top-8">
-          <AboutJob app={app} />
-        </aside>
       </div>
     </div>
   );
@@ -146,8 +158,8 @@ export function ApplicationPage() {
     );
   if (query.isError)
     return (
-      <div className="mx-auto max-w-[40rem] px-5 py-16">
-        <h1 className="type-heading border-b-2 border-ink pb-3">
+      <div className="page-wrap py-16">
+        <h1 className="type-title max-w-[40rem]">
           We couldn't open that application
         </h1>
         <p className="mt-4 text-ink-2">{query.error.message}</p>

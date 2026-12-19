@@ -47,7 +47,7 @@ export function LetterEditor({ letter, onChange }: LetterEditorProps) {
       <p
         className={cn(
           "text-[0.875rem]",
-          words > WORD_LIMIT ? "font-medium text-fit-stretch" : "text-ink-3",
+          words > WORD_LIMIT ? "font-semibold text-pink-deep" : "text-ink-2",
         )}
       >
         {words} words.{" "}

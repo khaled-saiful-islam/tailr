@@ -58,7 +58,7 @@ export function nextAction(app: Application, now = new Date()): NextAction {
     case "saved":
     case "preparing":
       if (app.kit_status === "ready")
-        return { text: "Ready: check it and send it", tone: "act" };
+        return { text: "Check it, then send it", tone: "act" };
       if (app.kit_status === "building")
         return { text: "Tailr is writing your application", tone: "quiet" };
       return { text: "Prepare your application", tone: "act" };
@@ -195,13 +195,15 @@ export function followUpWhen(app: Application, due: boolean): string {
     : "Tailr reminds you a week after you apply.";
 }
 
-/** The line under the page title: "1 of 5 sent this week, 7 in progress." */
+/** The line under the page title: "1 sent this week, 7 in progress." */
 export function folderLede(
   items: Application[],
-  goal: { done: number; target: number } | null | undefined,
+  sentThisWeek: number | null | undefined,
 ): string {
   const open = items.filter((app) => app.stage !== "rejected").length;
   const progress = open === 0 ? "nothing in progress" : `${open} in progress`;
-  if (!goal) return `${progress.charAt(0).toUpperCase()}${progress.slice(1)}.`;
-  return `${goal.done} of ${goal.target} sent this week, ${progress}.`;
+  if (sentThisWeek == null) {
+    return `${progress.charAt(0).toUpperCase()}${progress.slice(1)}.`;
+  }
+  return `${sentThisWeek} sent this week, ${progress}.`;
 }

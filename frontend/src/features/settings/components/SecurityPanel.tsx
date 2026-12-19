@@ -77,7 +77,10 @@ function PasswordForm() {
         />
       </div>
       {problem && (
-        <p role="alert" className="text-[0.875rem] font-medium text-pin">
+        <p
+          role="alert"
+          className="text-[0.875rem] font-semibold text-pink-deep"
+        >
           {problem}
         </p>
       )}
@@ -107,26 +110,26 @@ function Devices() {
       ) : devices.isError ? (
         <p className="mt-3 text-ink-2">{devices.error.message}</p>
       ) : (
-        <ul className="border-t border-line">
+        <ul className="rule-dots-top">
           {shown.map((device) => (
             <li
               key={device.id}
-              className="flex items-start gap-3 border-b border-line py-3"
+              className="rule-dots flex items-start gap-3 py-3.5"
             >
               <Laptop
-                className="mt-0.5 size-5 shrink-0 text-ink-3"
+                className="mt-0.5 size-5 shrink-0 text-teal-deep"
                 aria-hidden
               />
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
                   {device.device}
                   {device.current && (
-                    <span className="rounded-[3px] bg-chalk-soft px-1.5 py-0.5 text-[0.75rem] font-semibold text-chalk">
+                    <span className="label-chip text-[0.75rem] [--label-bg:var(--teal-deep)] [--label-edge:var(--teal-deep)] [--label-fg:var(--on-deep)]">
                       This device
                     </span>
                   )}
                 </p>
-                <p className="text-[0.875rem] text-ink-3">
+                <p className="text-[0.875rem] text-ink-2">
                   {[
                     device.ip_address,
                     `active ${relativeTime(device.last_used_at)}`,
@@ -146,7 +149,7 @@ function Devices() {
             type="button"
             onClick={() => setAll((value) => !value)}
             aria-expanded={all}
-            className="mt-2 text-[0.875rem] font-semibold text-chalk hover:underline"
+            className="mt-1 min-h-11 text-[0.875rem] font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal"
           >
             {all ? "Show fewer" : `Show all ${list.length}`}
           </button>
@@ -173,7 +176,7 @@ function Devices() {
         Sign out everywhere else
       </Button>
       {others.length === 0 && devices.data && (
-        <p className="mt-2 text-[0.8125rem] text-ink-3">
+        <p className="mt-2 text-[0.8125rem] text-ink-2">
           This is the only device signed in.
         </p>
       )}
@@ -182,10 +185,11 @@ function Devices() {
 }
 
 /** Your password. Changing it signs out every other device. */
-export function SecurityPanel() {
+export function SecurityPanel({ className }: { className?: string }) {
   return (
     <Section
       id="security"
+      className={className}
       title="Password"
       description="Changing your password signs out every other device."
     >

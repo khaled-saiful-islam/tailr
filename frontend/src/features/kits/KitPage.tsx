@@ -1,6 +1,5 @@
 import { CircleAlert } from "lucide-react";
 import { Link, useParams } from "react-router";
-import { tabVars } from "@/app/nav";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { useKit, type Kit } from "./api";
@@ -23,8 +22,11 @@ export function KitPage() {
   }
   if (query.isError) {
     return (
-      <div className="mx-auto w-full max-w-[80rem] px-5 py-12 sm:px-8 lg:px-10 xl:px-16">
-        <p className="max-w-[40rem] text-[1.0625rem] text-ink-2">
+      <div className="page-wrap py-16">
+        <h1 className="type-title max-w-[40rem]">
+          We couldn't open that application
+        </h1>
+        <p className="mt-4 max-w-[40rem] text-[1.0625rem] text-ink-2">
           {query.error.message}
         </p>
         <Button asChild className="mt-6">
@@ -37,10 +39,7 @@ export function KitPage() {
   const reload = async () => (await query.refetch()).data;
 
   return (
-    <div
-      className="mx-auto w-full max-w-[84rem] px-5 pb-16 pt-8 sm:px-8 lg:px-12 lg:pt-10"
-      style={tabVars("jobs")}
-    >
+    <div className="page-wrap pb-16 pt-8 lg:pt-10">
       <KitHeader kit={kit} />
 
       {kit.status !== "ready" && (
@@ -60,10 +59,7 @@ export function KitPage() {
 
 function KitFailed({ kit }: { kit: Kit }) {
   return (
-    <div
-      role="alert"
-      className="flex gap-3 rounded-control border-[1.5px] border-pin bg-pin-soft px-4 py-3.5"
-    >
+    <div role="alert" className="panel-pink flex gap-3 px-5 py-4">
       <CircleAlert className="mt-0.5 size-5 shrink-0 text-pin" aria-hidden />
       <div>
         <p className="font-semibold">Tailr couldn't finish this application.</p>

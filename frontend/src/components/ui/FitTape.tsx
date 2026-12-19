@@ -5,7 +5,7 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
-import { useEffect, useId } from "react";
+import { useEffect } from "react";
 import { cn } from "@/lib/cn";
 import { fitLabel, fitLevel, type FitLevel } from "./fit";
 
@@ -30,16 +30,18 @@ interface FitTapeProps {
   className?: string;
 }
 
+/** Nominal drawing sizes; "row" and "lg" stretch to their container's width. */
 const geometry = {
-  sm: { width: 96, height: 18, figure: "text-[0.9375rem]" },
-  md: { width: 168, height: 22, figure: "text-xl" },
-  lg: { width: 280, height: 30, figure: "text-[2.75rem]" },
-  row: { width: 400, height: 12, figure: "" },
+  sm: { width: 96, height: 12, figure: "text-[1.0625rem]" },
+  md: { width: 168, height: 14, figure: "text-[1.5rem]" },
+  lg: { width: 400, height: 18, figure: "text-[2.75rem]" },
+  row: { width: 400, height: 16, figure: "" },
 } as const;
 
 /**
- * The match tape: a strip of measuring tape with a pin at the match score.
- * Tailr shows every match this way, so a glance reads like a tailor's measure.
+ * The match tape, printed: a strip between two teal rules, filled in fluoro pink up to
+ * the score, with teal ticks overprinting the pink into navy. Tailr shows every match
+ * this way, so a glance reads like a measure.
  */
 export function FitTape({
   score,
@@ -53,16 +55,16 @@ export function FitTape({
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
   const reduce = useReducedMotion();
   const { width, height, figure } = geometry[size];
+  const stretch = size === "lg" || size === "row";
   const level = fitLevel(clamped);
   const text = label ?? fitLabel[level];
   // A match score reads "86% match"; a custom label (profile completeness) keeps its own words.
   const spoken = label
     ? `${text}: ${clamped} ${measure}`
     : `${clamped}% match, ${text.toLowerCase()}`;
-  const clipId = useId();
 
   const progress = useMotionValue(animated && !reduce ? 0 : clamped);
-  const markerX = useTransform(progress, (v) => (v / 100) * width);
+  const fillWidth = useTransform(progress, (v) => (v / 100) * width);
   const shown = useTransform(progress, (v) => `${Math.round(v)}%`);
 
   useEffect(() => {
@@ -81,7 +83,7 @@ export function FitTape({
     <div
       className={cn(
         "inline-flex items-center gap-3",
-        size === "lg" && "flex w-full flex-col items-start gap-2",
+        size === "lg" && "flex w-full flex-col items-stretch gap-2",
         size === "row" && "flex w-full",
         className,
       )}
@@ -89,72 +91,62 @@ export function FitTape({
       aria-label={spoken}
     >
       {size === "lg" && (
-        <div className="flex items-baseline gap-3">
-          <motion.span
-            className={cn("type-figure leading-none text-ink", figure)}
-          >
-            {shown}
-          </motion.span>
+        <div className="flex items-end justify-between gap-3">
           <span
-            className={cn("type-label whitespace-nowrap", levelText[level])}
+            className={cn(
+              "type-label whitespace-nowrap pb-1 text-[0.875rem]",
+              levelText[level],
+            )}
           >
             {text}
           </span>
+          <motion.span
+            className={cn("type-figure leading-[0.8] text-ink", figure)}
+          >
+            {shown}
+          </motion.span>
         </div>
       )}
       <svg
-        // The large tape fills its container (up to its natural width); small ones keep a fixed size.
-        width={size === "lg" || size === "row" ? "100%" : width}
-        height={size === "lg" ? undefined : height + 8}
-        viewBox={`0 -4 ${width} ${height + 8}`}
-        preserveAspectRatio={size === "row" ? "none" : "xMinYMid meet"}
-        className={cn(
-          "shrink-0 overflow-visible",
-          size === "lg" && "h-auto max-w-[280px]",
-        )}
+        width={stretch ? "100%" : width}
+        height={height}
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        className="block shrink-0 overflow-visible"
+        style={{ isolation: "isolate" }}
       >
-        <defs>
-          <clipPath id={clipId}>
-            <motion.rect x="0" y="0" height={height} rx="2" width={markerX} />
-          </clipPath>
-        </defs>
-        {/* The track beyond the score, with faint ticks. */}
-        <rect
+        {/* The measured part: pink ink, slightly speckled where it didn't take. */}
+        <motion.rect
           x="0"
           y="0"
-          width={width}
           height={height}
-          rx="2"
-          className="fill-surface-3"
+          width={fillWidth}
+          className="fill-tape"
+          filter="url(#speckle)"
         />
-        <Ticks width={width} height={height} className="stroke-ink" faint />
-        {/* The measured part: bright tape with dark ticks, clipped at the pin. */}
-        <g clipPath={`url(#${clipId})`}>
-          <rect
-            x="0"
-            y="0"
-            width={width}
-            height={height}
-            rx="2"
-            className="fill-tape"
-          />
-          <Ticks width={width} height={height} className="stroke-tape-ink" />
-        </g>
-        {/* The pin at the score. */}
-        <motion.g style={{ x: markerX }}>
+        {/* Teal ticks print over the pink: navy where they cross. */}
+        <g
+          className="stroke-teal"
+          style={{ mixBlendMode: "var(--blend)" as "multiply" }}
+        >
+          <Ticks width={width} height={height} />
           <line
             x1="0"
-            x2="0"
-            y1={-4}
-            y2={height + 4}
-            stroke="var(--ink)"
-            strokeWidth="2"
+            x2={width}
+            y1="0.875"
+            y2="0.875"
+            strokeWidth="1.75"
             vectorEffect="non-scaling-stroke"
           />
-          {size !== "row" && (
-            <circle cx="0" cy={-4} r="3" className="fill-ink" />
-          )}
-        </motion.g>
+          <line
+            x1="0"
+            x2={width}
+            y1={height - 0.875}
+            y2={height - 0.875}
+            strokeWidth="1.75"
+            vectorEffect="non-scaling-stroke"
+          />
+        </g>
       </svg>
       {size !== "lg" && size !== "row" && (
         <span className="flex items-baseline gap-2">
@@ -178,43 +170,36 @@ export function FitTape({
   );
 }
 
-const TICKS = Array.from({ length: 51 }, (_, i) => i * 2);
+const MAJOR = Array.from({ length: 11 }, (_, i) => i * 10);
+const MINOR = Array.from({ length: 10 }, (_, i) => i * 10 + 5);
 
-function Ticks({
-  width,
-  height,
-  className,
-  faint = false,
-}: {
-  width: number;
-  height: number;
-  className: string;
-  faint?: boolean;
-}) {
+/** A long tick every 10%, a short one between. */
+function Ticks({ width, height }: { width: number; height: number }) {
+  const at = (t: number) => Math.min(width - 0.875, (t / 100) * width + 0.875);
   return (
-    <g className={className}>
-      {TICKS.map((t) => {
-        const x = (t / 100) * width;
-        const major = t % 10 === 0;
-        const h = major
-          ? height * 0.55
-          : t % 10 === 5
-            ? height * 0.4
-            : height * 0.25;
-        const opacity = faint ? (major ? 0.35 : 0.18) : major ? 0.8 : 0.5;
-        return (
-          <line
-            key={t}
-            x1={x}
-            x2={x}
-            y1={0}
-            y2={h}
-            strokeOpacity={opacity}
-            strokeWidth={major ? 1.1 : 0.8}
-            vectorEffect="non-scaling-stroke"
-          />
-        );
-      })}
-    </g>
+    <>
+      {MAJOR.map((t) => (
+        <line
+          key={t}
+          x1={at(t)}
+          x2={at(t)}
+          y1={0}
+          y2={height * 0.72}
+          strokeWidth="1.75"
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+      {MINOR.map((t) => (
+        <line
+          key={t}
+          x1={at(t)}
+          x2={at(t)}
+          y1={0}
+          y2={height * 0.42}
+          strokeWidth="1.25"
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+    </>
   );
 }

@@ -64,7 +64,7 @@ export function UserControls({
   return (
     <div className="flex flex-col gap-6">
       {self ? (
-        <p className="rounded-control bg-surface-2 px-4 py-3 text-[0.9375rem] text-ink-2">
+        <p className="panel-teal px-4 py-3 text-[0.9375rem] text-ink">
           This is you. You can't switch off, demote or turn off AI for your own
           account.
         </p>
@@ -81,10 +81,7 @@ export function UserControls({
               }
             />
             {confirmOff && user.is_active && (
-              <div
-                role="alert"
-                className="mt-3 rounded-control border border-pin/30 bg-pin-soft p-4"
-              >
+              <div role="alert" className="panel-pink mt-3 p-4">
                 <p className="text-[0.9375rem]">
                   They'll be signed out everywhere and can't sign in until you
                   turn this back on.
@@ -126,7 +123,7 @@ export function UserControls({
                 )
               }
             />
-            <p className="mt-1 pl-[3.125rem] text-[0.8125rem] text-ink-3">
+            <p className="mt-1 pl-[3.125rem] text-[0.8125rem] text-ink-2">
               Off: preparing applications, job match reviews, drafts and CV
               edits stop for them. Everything else keeps working.
             </p>
@@ -180,7 +177,7 @@ export function UserControls({
       </form>
 
       {!self && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+        <div className="rule-dots-top flex flex-wrap items-center justify-between gap-3 pt-5">
           <p className="text-[0.9375rem] text-ink-2">
             {user.role === "admin"
               ? "An administrator: can open this panel and change accounts."

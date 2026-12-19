@@ -1,101 +1,62 @@
 import type { CSSProperties } from "react";
-import { tabVars, type AreaHue } from "@/app/nav";
-import { sentStamp } from "@/features/tracker/dates";
 
-/** The roughened ink edge the date stamp uses (the app shell defines its own copy). */
-export function StampInk() {
-  return (
-    <svg aria-hidden className="absolute size-0">
-      <filter id="stamp-ink">
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency="0.9"
-          numOctaves="2"
-          seed="7"
-        />
-        <feDisplacementMap in="SourceGraphic" scale="2" />
-      </filter>
-    </svg>
-  );
-}
-
-/** Tick marks drawn as stripes: a hairline every 1%, a longer one every 10%. */
-const TICKS: CSSProperties = {
-  backgroundImage: [
-    "repeating-linear-gradient(90deg, var(--tape-ink) 0 1.5px, transparent 1.5px 10%)",
-    "repeating-linear-gradient(90deg, var(--tape-ink) 0 1px, transparent 1px 1%)",
-  ].join(","),
-  backgroundSize: "100% 52%, 100% 26%",
-  backgroundRepeat: "no-repeat",
-};
-
-/** A short length of tape under a word: the headline's "fit" is measured. */
-function TapeUnder({ children }: { children: string }) {
-  return (
-    <span className="relative inline-block">
-      {children}
-      <span
-        aria-hidden
-        className="absolute inset-x-[0.02em] -bottom-[0.06em] h-[0.15em] rounded-[2px] bg-tape"
-        style={TICKS}
-      />
-    </span>
-  );
-}
-
-const STEPS: { n: string; word: string; line: string; hue: AreaHue }[] = [
+/** A three-word step, each printed on its own ink: teal, pink, and the two overprinted. */
+const STEPS: { word: string; line: string; chip: CSSProperties }[] = [
   {
-    n: "01",
     word: "Find",
     line: "Every morning Tailr searches LinkedIn and JobStreet for you.",
-    hue: "jobs",
+    chip: {
+      "--label-bg": "var(--teal-deep)",
+      "--label-fg": "var(--on-deep)",
+      "--label-edge": "transparent",
+    } as CSSProperties,
   },
   {
-    n: "02",
     word: "Measure",
-    line: "Each job is measured against your CV, so the best fit comes first.",
-    hue: "home",
+    line: "Each job is measured against your CV, so the best match comes first.",
+    chip: {
+      "--label-bg": "var(--pink)",
+      "--label-fg": "var(--on-pink)",
+      "--label-edge": "transparent",
+    } as CSSProperties,
   },
   {
-    n: "03",
     word: "Write",
     line: "Pick one: your CV and cover letter, from your real experience. You send it.",
-    hue: "apps",
+    chip: {
+      "--label-bg": "var(--over)",
+      "--label-fg": "var(--on-deep)",
+      "--label-edge": "transparent",
+    } as CSSProperties,
   },
 ];
 
 /**
- * The folder cover's poster: Tailr's promise (PRODUCT.md) at poster scale, with "fit"
- * measured by the tape, then the three things Tailr does, each tabbed in its area's hue.
+ * The cover's poster: Tailr's promise (PRODUCT.md) set big in condensed display type,
+ * the key word on a pink highlighter swipe, then the three things Tailr does.
  */
 export function Poster() {
   return (
-    <div className="text-rail-ink">
+    <div>
       <p
-        className="font-[800] leading-[0.86] tracking-[-0.025em] [font-stretch:70%]"
-        style={{ fontSize: "clamp(2.75rem, 1rem + 4.4vw, 6rem)" }}
+        className="font-display font-[800] leading-[0.9] tracking-[-0.015em] [font-stretch:75%]"
+        style={{ fontSize: "clamp(3rem, 1.2rem + 4.8vw, 6rem)" }}
       >
-        Jobs that
-        <br />
-        <TapeUnder>fit</TapeUnder> you.
+        Jobs that <span className="highlight">fit</span> you.
       </p>
       <p
-        className="mt-4 max-w-[24ch] font-[700] leading-[1.05] text-rail-ink-2 [font-stretch:74%] lg:mt-5"
-        style={{ fontSize: "clamp(1.25rem, 0.9rem + 0.9vw, 1.875rem)" }}
+        className="mt-4 max-w-[24ch] font-display font-[750] leading-[1.02] text-ink-2 [font-stretch:75%] lg:mt-5"
+        style={{ fontSize: "clamp(1.375rem, 0.9rem + 1vw, 2rem)" }}
       >
         And an application written for each.
       </p>
-      <ol className="mt-10 hidden max-w-[46rem] grid-cols-3 gap-6 md:grid xl:mt-12">
+      <ol className="mt-10 hidden max-w-[46rem] grid-cols-3 gap-7 md:grid xl:mt-12">
         {STEPS.map((step) => (
-          <li
-            key={step.n}
-            style={tabVars(step.hue)}
-            className="border-t border-rail-ink/20 pt-4"
-          >
-            <span className="index-tab type-tab">
-              <span className="type-figure">{step.n}</span> {step.word}
+          <li key={step.word} className="rule-top">
+            <span className="label-chip" style={step.chip}>
+              {step.word}
             </span>
-            <p className="mt-3 text-[0.9375rem] leading-relaxed text-rail-ink-2">
+            <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-2">
               {step.line}
             </p>
           </li>
@@ -105,38 +66,17 @@ export function Poster() {
   );
 }
 
-const DAY_MS = 86_400_000;
-
 /**
- * Two application slips tucked behind the form, as in a folder: one being prepared, one
- * stamped as sent. Decoration only: no names or employers, nothing to mistake for data.
+ * Behind the form: a second sheet printed a little off register in pale pink. Its offset
+ * is the sheet's only depth. Decoration only; hidden on phones.
  */
-export function Slips() {
-  const stamp = sentStamp(new Date(Date.now() - 3 * DAY_MS).toISOString());
+export function SheetDecor() {
   return (
     <div
       aria-hidden
       className="pointer-events-none absolute inset-0 hidden lg:block"
     >
-      <div className="absolute -top-[5rem] left-[44%] right-[-0.75rem] h-40 -rotate-[2.5deg] rounded-[10px] bg-surface-3 shadow-[0_18px_40px_-24px_rgb(6_10_18/0.7)]">
-        <span
-          data-stage="preparing"
-          className="index-tab type-tab absolute left-4 top-3"
-        >
-          Preparing
-        </span>
-      </div>
-      <div className="absolute -top-[2.75rem] left-[52%] right-[-1.5rem] h-40 rotate-[3deg] rounded-[10px] bg-surface-2 shadow-[0_18px_40px_-24px_rgb(6_10_18/0.7)]">
-        <span
-          data-stage="applied"
-          className="index-tab type-tab absolute left-4 top-3"
-        >
-          Applied
-        </span>
-        <span className="date-stamp absolute right-5 top-2 text-[0.875rem]">
-          {stamp}
-        </span>
-      </div>
+      <div className="panel-pink absolute inset-0 translate-x-4 translate-y-4 -rotate-[1.6deg]" />
     </div>
   );
 }
@@ -144,40 +84,46 @@ export function Slips() {
 const NUMBERS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
 const SHOWN = 92;
 
+/** Ticks as stripes: a long one every 10%, a short one at each 5%. */
+const TICKS: CSSProperties = {
+  backgroundImage: [
+    "repeating-linear-gradient(90deg, var(--teal) 0 2px, transparent 2px 10%)",
+    "repeating-linear-gradient(90deg, transparent 0 5%, var(--teal) 5% calc(5% + 1.5px), transparent calc(5% + 1.5px) 10%)",
+  ].join(","),
+  backgroundSize: "100% 62%, 100% 36%",
+  backgroundRepeat: "no-repeat",
+  mixBlendMode: "var(--blend)" as "multiply",
+};
+
 /**
- * The tape at desk scale, across the foot of the cover: measured out to 92, the rest
- * of its length a quiet track. Pure decoration; the form never depends on it.
+ * The match tape at desk scale across the foot of the cover: pink to 92, the rest of its
+ * length bare paper between the teal rules. Pure decoration; the form never depends on it.
  */
 export function BigTape() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-x-0 bottom-9 hidden h-[4.25rem] lg:block"
+      className="pointer-events-none absolute inset-x-0 bottom-9 hidden h-14 lg:block"
     >
       <div
-        className="absolute inset-y-0 right-[-2rem]"
+        className="absolute inset-y-0 right-[-2rem] isolate border-y-[2.5px] border-teal"
         // Starts where the page's content starts, however wide the window.
-        style={{ left: "max(2.5rem, calc((100% - 76rem) / 2 + 4rem))" }}
+        style={{ left: "max(2.5rem, calc((100% - 85rem) / 2 + 2.5rem))" }}
       >
-        <div className="absolute inset-0 rounded-[3px] bg-tape" style={TICKS} />
-        {/* Past the measure, the tape goes quiet: same ticks, under the cover's blue. */}
         <div
-          className="absolute inset-y-0 right-0 bg-rail-2/85"
-          style={{ left: `${SHOWN}%` }}
+          className="ink-speckle absolute inset-y-0 left-0 bg-pink"
+          style={{ width: `${SHOWN}%` }}
         />
+        <div className="absolute inset-0" style={TICKS} />
         {NUMBERS.map((n) => (
           <span
             key={n}
-            className="type-figure absolute bottom-2 -translate-x-1/2 text-[1.0625rem] leading-none text-tape-ink"
+            className="type-figure absolute bottom-1.5 -translate-x-1/2 text-[1.125rem] leading-none text-on-pink"
             style={{ left: `${n}%` }}
           >
             {n}
           </span>
         ))}
-        <span
-          className="absolute -bottom-2 -top-5 w-[3px] -translate-x-1/2 rounded-full bg-rail-ink"
-          style={{ left: `${SHOWN}%` }}
-        />
       </div>
     </div>
   );

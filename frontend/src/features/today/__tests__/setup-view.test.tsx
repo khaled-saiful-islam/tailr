@@ -1,5 +1,8 @@
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { screen } from "@testing-library/react";
+import {
+  fakeServer,
+  renderWithClient,
+} from "@/features/learn/__tests__/helpers";
 import { SetupNext } from "@/features/profile/components/SetupNext";
 import { SetupView } from "../SetupView";
 
@@ -9,8 +12,18 @@ vi.mock("@/features/auth/api", () => ({
   useMe: () => ({ data: { onboarding_step: me.step } }),
 }));
 
+// Home's Learn section asks for today's news; it has nothing to say in these tests.
+beforeEach(() =>
+  fakeServer({
+    "GET /news": {
+      body: { state: "building", total: 0, unseen: 0, unread: 0, posts: [] },
+    },
+  }),
+);
+afterEach(() => vi.unstubAllGlobals());
+
 function renderIn(node: React.ReactNode) {
-  return render(<MemoryRouter>{node}</MemoryRouter>);
+  return renderWithClient(node);
 }
 
 const stepLink = (name: RegExp) => screen.getByRole("link", { name });
@@ -31,6 +44,31 @@ describe("Home's setup steps", () => {
     me.step = "radar";
     renderIn(<SetupView />);
     expect(stepLink(/Step 1, done/)).toHaveAttribute("href", "/profile");
+  });
+
+  it("puts the next step under the headline", () => {
+    me.step = "import";
+    renderIn(<SetupView />);
+    expect(
+      // jsdom spaces the highlighted words apart in the name; a browser doesn't.
+      screen.getByRole("heading", {
+        level: 1,
+        name: /Let's find your first jobs/,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Upload your CV" }),
+    ).toHaveAttribute("href", "/profile/import");
+    expect(screen.getByText("0 of 3 done.")).toBeInTheDocument();
+  });
+
+  it("moves on to the search once the CV is in", () => {
+    me.step = "radar";
+    renderIn(<SetupView />);
+    expect(
+      screen.getByRole("link", { name: "Set up your search" }),
+    ).toHaveAttribute("href", "/preferences");
+    expect(screen.getByText("1 of 3 done.")).toBeInTheDocument();
   });
 
   it("offers a way in without a CV", () => {

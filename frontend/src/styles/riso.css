@@ -1,0 +1,298 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Riso devices: the print marks every page can use. All decoration: grain,
+   roughened edges and misregistration never sit on body text.
+   The SVG filters #rough and #speckle are mounted once by <RisoInks />.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* The page column: 1360px of content with a 16px (phone) to 40px gutter. */
+@utility page-wrap {
+  width: 100%;
+  max-width: 85rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Paper grain printed under a tinted fill (the page itself carries it already). */
+@utility grain {
+  background-image: var(--grain);
+  background-size: 220px 220px;
+}
+
+/* Ink that didn't take everywhere: knocks tiny holes in a solid fill. */
+@utility ink-speckle {
+  filter: url(#speckle);
+}
+/* A roughened ink edge, for stamps, display numerals and hand-cut blocks. */
+@utility ink-rough {
+  filter: url(#rough);
+}
+
+/*
+ * Misregistered display type: a teal plate and a pink plate, slightly off register,
+ * overprinting where they meet. Put the same words in data-text. Display sizes only.
+ */
+@utility misreg {
+  position: relative;
+  display: inline-block;
+  color: var(--teal);
+  isolation: isolate;
+  filter: url(#rough);
+  &::after {
+    content: attr(data-text) / "";
+    position: absolute;
+    inset: 0;
+    color: var(--pink);
+    mix-blend-mode: var(--blend);
+    transform: translate(var(--mx, 0.05em), var(--my, 0.035em));
+    pointer-events: none;
+  }
+}
+
+/*
+ * A halftone screen on a 45-degree lattice. Set --ht-dot, --ht-r and --ht-bg (or put
+ * it under a data-stage) to change ink and density.
+ */
+@utility halftone {
+  background-color: var(--ht-bg, transparent);
+  background-image:
+    radial-gradient(
+      circle,
+      var(--ht-dot, var(--teal)) var(--ht-r, 1.2px),
+      transparent calc(var(--ht-r, 1.2px) + 0.55px)
+    ),
+    radial-gradient(
+      circle,
+      var(--ht-dot, var(--teal)) var(--ht-r, 1.2px),
+      transparent calc(var(--ht-r, 1.2px) + 0.55px)
+    );
+  background-size: var(--ht-p, 6px) var(--ht-p, 6px);
+  background-position:
+    0 0,
+    calc(var(--ht-p, 6px) / 2) calc(var(--ht-p, 6px) / 2);
+}
+
+/* A pink highlighter swipe printed under the key words of a headline. */
+@utility highlight {
+  background: linear-gradient(
+    transparent var(--hl-from, 52%),
+    var(--pink) var(--hl-from, 52%),
+    var(--pink) var(--hl-to, 90%),
+    transparent var(--hl-to, 90%)
+  );
+  mix-blend-mode: var(--blend);
+  padding-inline: 0.06em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+[data-theme="dark"] {
+  /* On black stock the swipe sits under the words so the light text stays crisp. */
+  --hl-from: 84%;
+  --hl-to: 97%;
+}
+
+/* A section starts under a 3px teal rule. */
+@utility rule-top {
+  position: relative;
+  padding-top: 1rem;
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 3px;
+    background: var(--teal);
+    filter: url(#speckle);
+  }
+}
+
+/* The masthead rule: a 3px teal line over a 1px one. */
+@utility rule-double {
+  height: 7px;
+  border-top: 3px solid var(--teal);
+  border-bottom: 1px solid var(--teal);
+  filter: url(#speckle);
+}
+
+/* A dotted divider printed under a row (rule-dots-top for above it). */
+@utility rule-dots {
+  background: radial-gradient(circle, var(--ink-3) 0.9px, transparent 1.3px)
+    left bottom / 5px 4px repeat-x;
+}
+@utility rule-dots-top {
+  background: radial-gradient(circle, var(--ink-3) 0.9px, transparent 1.3px)
+    left top / 5px 4px repeat-x;
+}
+
+/* Pale ink panels, with the paper's grain showing through. */
+@utility panel-teal {
+  background-color: var(--teal-tint);
+  background-image: var(--grain);
+  background-size: 220px 220px;
+  border-radius: 2px;
+}
+@utility panel-pink {
+  background-color: var(--pink-tint);
+  background-image: var(--grain);
+  background-size: 220px 220px;
+  border-radius: 2px;
+}
+
+/*
+ * A label chip: filled or outlined, set by data-mark (Learn labels) or by
+ * --label-bg / --label-fg / --label-edge.
+ */
+@utility label-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: max-content;
+  padding: 0.1875rem 0.5625rem 0.25rem;
+  border-radius: 2px;
+  background: var(--label-bg, transparent);
+  color: var(--label-fg, var(--ink));
+  box-shadow: inset 0 0 0 2px var(--label-edge, var(--ink));
+  font-weight: 600;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* A small outlined tag naming a kind of thing (a source type, a topic). */
+@utility tag-outline {
+  display: inline-block;
+  padding: 0.125rem 0.4375rem;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1.25px var(--ink-3);
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: 0.78125rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* The pink "Why you" tag at the start of a reason. */
+@utility why-tag {
+  display: inline-block;
+  padding: 0.0625rem 0.375rem 0.125rem;
+  margin-right: 0.375rem;
+  border-radius: 2px;
+  background: var(--pink);
+  color: var(--on-pink);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+/* A count printed on a pink sticker, slapped on slightly crooked. */
+@utility sticker {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding-inline: 0.4375rem;
+  color: var(--on-pink);
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transform: rotate(-6deg);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--pink);
+    filter: url(#speckle);
+  }
+}
+
+/* A small teal count bubble (the unread count on a menu item). */
+@utility count-dot {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding-inline: 0.375rem;
+  border-radius: 999px;
+  background: var(--teal-deep);
+  color: var(--on-deep);
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * A rubber stamp: a double-ruled box pressed slightly crooked, used sparingly for
+ * dates, "Ready" and "Read". Put a <small> line and a <b> line inside.
+ * rubber-stamp-pink inks it on a pink pad.
+ */
+@utility rubber-stamp {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  align-content: center;
+  gap: 1px;
+  min-width: 4.875rem;
+  min-height: 3.875rem;
+  padding: 0.375rem 0.5rem;
+  border: 2.25px solid currentColor;
+  border-radius: 6px;
+  color: var(--teal-deep);
+  text-align: center;
+  line-height: 1;
+  transform: rotate(-4deg);
+  filter: url(#rough);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    opacity: 0.7;
+  }
+  & small {
+    font-weight: 600;
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+  & b {
+    font-family: var(--face-display);
+    font-stretch: 75%;
+    font-weight: 800;
+    font-size: 1.3125rem;
+    line-height: 1;
+  }
+}
+@utility rubber-stamp-pink {
+  color: var(--on-pink);
+  background: var(--pink);
+  border-color: var(--pink);
+  &::after {
+    border-color: var(--on-pink);
+    opacity: 0.35;
+  }
+}
+
+/* A hand-cut pink block behind the active item (nav, tab bar, a chosen tab). */
+@utility pink-block {
+  position: relative;
+  isolation: isolate;
+  color: var(--on-pink);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: var(--block-inset, 7px 4px 5px 6px);
+    z-index: -1;
+    border-radius: 1px;
+    background: var(--pink);
+    transform: rotate(var(--block-turn, -1.2deg));
+    filter: url(#rough);
+  }
+}

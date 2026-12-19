@@ -16,10 +16,10 @@ export function OfferNow() {
       title="You have an offer. Well done."
       lead="Take a moment to enjoy it. Before you say yes:"
     >
-      <ul className="flex flex-col gap-3">
+      <ul className="flex max-w-[42rem] flex-col">
         {BEFORE_YES.map((tip) => (
-          <li key={tip} className="flex items-start gap-2.5">
-            <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--fit-strong)_16%,transparent)] text-fit-strong">
+          <li key={tip} className="rule-dots flex items-start gap-3 py-3">
+            <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-teal-tint text-teal-deep">
               <Check className="size-3.5" aria-hidden />
             </span>
             {tip}

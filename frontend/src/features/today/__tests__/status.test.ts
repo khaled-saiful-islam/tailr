@@ -1,118 +1,290 @@
 import { describe, expect, it } from "vitest";
-import type { Brief, Match } from "@/features/brief/api";
-import { headline, ledeLine, searchLine, whenLabel, whyLine } from "../status";
+import { needsYou } from "@/features/tracker/next";
+import {
+  firstMatchesTitle,
+  firstStepsTitle,
+  goodLine,
+  homeHeadline,
+  homeLede,
+  jobMeta,
+  openJobs,
+  scheduleLine,
+  searchSummary,
+  searchTicket,
+  sourcesLine,
+  stepLine,
+  type DayFacts,
+  type Headline,
+} from "../status";
+import { whenLabel } from "../when";
+import { NOW, brief, demoBoard, match, settings } from "./fixtures";
 
-// Midday in Kuala Lumpur is the same calendar day in UTC, so this runs anywhere.
-const NOW = new Date("2026-10-05T12:00:00+08:00");
+const text = (h: Headline) => `${h.before}${h.mark}${h.after}`;
 
-function match(score: number, review: Partial<Match["review"]> = {}): Match {
+function facts(over: Partial<DayFacts> = {}): DayFacts {
   return {
-    id: `m${score}`,
-    score,
-    parts: {},
-    status: "new",
-    origin: "brief",
-    created_at: NOW.toISOString(),
-    review: {
-      headline: null,
-      why: [],
-      matched: [],
-      missing: [],
-      gaps: [],
-      ...review,
-    },
-    job: {} as Match["job"],
-  } as Match;
+    needs: [],
+    brief: brief(),
+    radarReady: true,
+    nextAt: "2026-10-06T07:30:00",
+    best: null,
+    ...over,
+  };
 }
 
-function brief(matches: Match[], stats: Record<string, unknown> = {}): Brief {
-  return {
-    id: "b1",
-    status: "ready",
-    stage: "done",
-    trigger: "scheduled",
-    local_date: "2026-10-05",
-    created_at: "2026-10-05T10:00:00+08:00",
-    finished_at: "2026-10-05T10:01:00+08:00",
-    stats,
-    error: null,
-    matches,
-  } as Brief;
-}
+const yesterday = brief([], {
+  local_date: "2026-10-04",
+  created_at: "2026-10-04T07:30:00",
+  finished_at: "2026-10-04T07:31:00",
+  stats: {
+    below_bar: true,
+    sources: { linkedin: { status: "ok" }, jobstreet: { status: "failed" } },
+  },
+});
 
-describe("Home status", () => {
-  it("states the count as the headline", () => {
-    const b = brief([match(90), match(80), match(40)], { good: 2 });
-    expect(headline(b, NOW)).toBe("3 new jobs today.");
-    expect(headline(brief([match(90)]), NOW)).toBe("1 new job today.");
+describe("Home's headline", () => {
+  it("leads with what needs you, the count on the highlighter", () => {
+    const needs = needsYou(demoBoard(), NOW);
+    const headline = homeHeadline(facts({ needs }), NOW);
+    expect(headline.mark).toBe("3 things");
+    expect(text(headline)).toBe("3 things need you today.");
+    expect(text(homeHeadline(facts({ needs: needs.slice(0, 1) }), NOW))).toBe(
+      "1 thing needs you today.",
+    );
+  });
+
+  it("asks for search settings first, and names the first search before it runs", () => {
+    expect(text(homeHeadline(facts({ radarReady: false }), NOW))).toBe(
+      "Tell Tailr what job you want.",
+    );
+    const first = homeHeadline(facts({ brief: null }), NOW);
+    expect(first.mark).toBe("tomorrow at 7:30 am.");
+    expect(text(first)).toBe("Your first search runs tomorrow at 7:30 am.");
+    expect(text(homeHeadline(facts({ brief: null, nextAt: null }), NOW))).toBe(
+      "Let's find your first jobs.",
+    );
+  });
+
+  it("states the search when nothing needs you", () => {
     expect(
-      headline(
-        { ...brief([match(90)]), finished_at: "2026-10-04T10:00:00+08:00" },
+      text(
+        homeHeadline(facts({ brief: brief([], { status: "building" }) }), NOW),
+      ),
+    ).toBe("Searching for new jobs.");
+    expect(
+      text(
+        homeHeadline(facts({ brief: brief([], { status: "failed" }) }), NOW),
+      ),
+    ).toBe("The search didn't finish.");
+    expect(
+      text(homeHeadline(facts({ brief: brief([match(90), match(80)]) }), NOW)),
+    ).toBe("2 new jobs today.");
+    expect(text(homeHeadline(facts({ brief: yesterday }), NOW))).toBe(
+      "Nothing needs you today.",
+    );
+  });
+});
+
+describe("the line under the headline", () => {
+  it("sums up what needs you", () => {
+    const needs = needsYou(demoBoard(), NOW);
+    expect(homeLede(facts({ needs }), NOW)).toBe(
+      "Your Teratai Bank application is ready to send, and two applications need a quick update from you.",
+    );
+  });
+
+  it("points at the best open job on a quiet day", () => {
+    const best = match(
+      89,
+      {},
+      { title: "Generative AI Engineer", company: "Merdeka Health" },
+    );
+    expect(homeLede(facts({ brief: yesterday, best }), NOW)).toBe(
+      "No new jobs yesterday. Your best open match is Generative AI Engineer at Merdeka Health, a 89% match.",
+    );
+    expect(homeLede(facts({ brief: yesterday }), NOW)).toBe(
+      "No new jobs yesterday. Tailr looks again tomorrow at 7:30 am.",
+    );
+  });
+
+  it("explains the other states", () => {
+    expect(homeLede(facts({ brief: null }), NOW)).toContain("Until then");
+    expect(homeLede(facts({ radarReady: false }), NOW)).toContain(
+      "Set your search once",
+    );
+    expect(
+      homeLede(facts({ brief: brief([], { status: "building" }) }), NOW),
+    ).toContain("keep using Tailr");
+    expect(
+      homeLede(
+        facts({ brief: brief([match(90), match(75)], { stats: { good: 2 } }) }),
         NOW,
       ),
-    ).toBe("1 new job yesterday.");
+    ).toBe("Both are good matches.");
   });
 
-  it("has a headline for no search yet, a running one, a failed one and an empty one", () => {
-    expect(headline(null, NOW)).toBe("Let's find your first jobs.");
-    expect(headline({ ...brief([]), status: "building" }, NOW)).toBe(
-      "Searching for new jobs.",
-    );
-    expect(headline({ ...brief([]), status: "failed" }, NOW)).toBe(
-      "The search didn't finish.",
-    );
-    expect(headline(brief([]), NOW)).toBe("No new jobs today.");
+  it("is honest about how good the new jobs are", () => {
+    expect(goodLine(0, 3)).toContain("None is a strong match yet");
+    expect(goodLine(3, 3)).toBe("All 3 are good matches.");
+    expect(goodLine(1, 1)).toBe("It's a good match.");
+    expect(goodLine(1, 4)).toBe("1 is a good match.");
+    expect(goodLine(2, 4)).toBe("2 are good matches.");
+  });
+});
+
+describe("the search ticket", () => {
+  const options = { minFit: 60, countInHeadline: false, radarReady: true };
+
+  it("says why there were no new jobs, and which site was down", () => {
+    expect(searchTicket(yesterday, options, NOW)).toEqual({
+      title: "No new jobs yesterday",
+      lines: [
+        "None of Sunday's jobs reached your 60% minimum match.",
+        "JobStreet couldn't be reached, so only LinkedIn was searched.",
+      ],
+    });
   });
 
-  it("says how many match well, and when Tailr looks next, under the headline", () => {
-    const b = brief([match(90), match(80), match(40)], { good: 2 });
-    expect(ledeLine(b, "Thursday 7:30 am")).toBe(
-      "2 are good matches. Next search Thursday 7:30 am.",
+  it("doesn't repeat a count the headline already gives", () => {
+    const found = brief([match(90)], { stats: { good: 1 } });
+    expect(searchTicket(found, options, NOW).title).toBe("1 new job today");
+    expect(
+      searchTicket(found, { ...options, countInHeadline: true }, NOW).title,
+    ).toBe("Today's search");
+  });
+
+  it("covers no settings, no search yet, a running search and a failed one", () => {
+    expect(
+      searchTicket(null, { ...options, radarReady: false }, NOW).title,
+    ).toBe("No search set up yet");
+    expect(searchTicket(null, options, NOW).title).toBe("Don't want to wait?");
+    const running = brief([], {
+      status: "building",
+      stage: "reading",
+      stats: { found: 44 },
+    });
+    expect(searchTicket(running, options, NOW).lines[0]).toBe(
+      "Step 2 of 4: reading each job ad (44 found).",
     );
-    expect(ledeLine(brief([match(90), match(75)], { good: 2 }), null)).toBe(
-      "Both are good matches.",
+    const failed = brief([], {
+      status: "failed",
+      error: "LinkedIn timed out.",
+    });
+    expect(searchTicket(failed, options, NOW)).toEqual({
+      title: "The search didn't finish",
+      lines: ["LinkedIn timed out.", "Try again in a moment."],
+    });
+  });
+
+  it("names sites that couldn't be reached", () => {
+    expect(
+      sourcesLine({
+        sources: {
+          linkedin: { status: "failed" },
+          jobstreet: { status: "failed" },
+        },
+      }),
+    ).toBe(
+      "LinkedIn and JobStreet couldn't be reached, so nothing was searched.",
     );
-    expect(ledeLine(brief([match(90), match(80), match(75)]), null)).toBe(
-      "All 3 are good matches.",
+    expect(sourcesLine({ sources: { linkedin: { status: "ok" } } })).toBeNull();
+    expect(sourcesLine({})).toBeNull();
+    expect(stepLine(brief([], { stage: "unknown" }))).toBe(
+      "Step 1 of 4: searching LinkedIn and JobStreet.",
     );
   });
 
-  it("is honest when nothing matches well", () => {
-    const b = brief([match(40)], { good: 0 });
-    expect(ledeLine(b, null)).toBe(
-      "None is a strong match yet. Have a look, or widen your search settings.",
+  it("says when the daily search runs", () => {
+    expect(scheduleLine(settings())).toBe("Every weekday at 7:30 am");
+    expect(scheduleLine(settings({ brief_days: [0, 1, 2, 3, 4, 5, 6] }))).toBe(
+      "Every day at 7:30 am",
+    );
+    expect(scheduleLine(settings({ brief_days: [4, 0, 2] }))).toBe(
+      "Every Monday, Wednesday and Friday at 7:30 am",
+    );
+    expect(scheduleLine(settings({ paused: true }))).toBe(
+      "Your daily search is paused.",
     );
   });
 
-  it("explains the other states in the line under the headline", () => {
-    expect(ledeLine(null, null)).toContain("Search now");
-    expect(ledeLine({ ...brief([]), status: "building" }, null)).toContain(
-      "keep using Tailr",
+  it("sums up what Tailr searches for", () => {
+    expect(searchSummary(settings())).toBe(
+      "AI Engineer, Machine Learning Engineer and MLOps Engineer roles, anywhere in Malaysia, from RM 9,000 a month.",
     );
-    expect(ledeLine(brief([]), "Monday 7:00 am")).toBe(
-      "Nothing new matched since the last search. Next search Monday 7:00 am.",
+    expect(
+      searchSummary(
+        settings({
+          roles: ["Staff Nurse"],
+          anywhere: false,
+          places: ["Penang"],
+          salary_min: null,
+        }),
+      ),
+    ).toBe("Staff Nurse jobs, in Penang.");
+    expect(searchSummary(settings({ roles: [] }))).toContain("Choose the jobs");
+  });
+});
+
+describe("jobs on Home", () => {
+  it("keeps the open jobs, best first, without saved, skipped or tracked ones", () => {
+    const jobs = [
+      match(67),
+      match(93, { status: "saved" }),
+      match(88, { status: "seen" }),
+      match(89),
+      match(50, { status: "dismissed" }),
+      match(76, { status: "seen" }),
+    ];
+    expect(openJobs(jobs, new Set(["m76"])).map((m) => m.score)).toEqual([
+      89, 88, 67,
+    ]);
+  });
+
+  it("says where, how and what it pays in one line", () => {
+    expect(
+      jobMeta(match(1, {}, { salary_min: 11000, salary_max: 14000 }).job),
+    ).toBe("Kuala Lumpur, hybrid. RM 11,000 to 14,000");
+    expect(
+      jobMeta(
+        match(1, {}, { location: "Remote, Malaysia", work_mode: "remote" }).job,
+      ),
+    ).toBe("Remote in Malaysia. Pay not listed");
+    expect(
+      jobMeta(
+        match(
+          1,
+          {},
+          {
+            location: "Bayan Lepas, Penang",
+            work_mode: "onsite",
+            salary_text: "RM 5,000 – RM 6,000",
+          },
+        ).job,
+      ),
+    ).toBe("Bayan Lepas, on-site. RM 5,000 to RM 6,000");
+    expect(
+      jobMeta(
+        match(1, {}, { location: null, work_mode: null, salary_min: 8000 }).job,
+      ),
+    ).toBe("From RM 8,000");
+  });
+
+  it("says when the first jobs come", () => {
+    expect(firstMatchesTitle(false, "2026-10-06T07:30:00", NOW)).toBe(
+      "Your first matches arrive tomorrow at 7:30 am, best match first.",
     );
+    expect(firstMatchesTitle(true, null, NOW)).toContain(
+      "No open jobs right now",
+    );
+    expect(firstStepsTitle("2026-10-08T07:30:00", NOW)).toBe("Before Thursday");
+    expect(firstStepsTitle("2026-10-05T19:00:00", NOW)).toBe(
+      "Before your first search",
+    );
+    expect(firstStepsTitle(null, NOW)).toBe("Before your first search");
   });
 
   it("names the day of older searches", () => {
-    expect(whenLabel("2026-10-04T12:00:00+08:00", NOW)).toBe("yesterday");
-    expect(whenLabel("2026-10-02T12:00:00+08:00", NOW)).toBe("on Friday");
-  });
-
-  it("summarises the latest search in one line", () => {
-    const b = brief([match(90)], { found: 59, new: 16 });
-    expect(searchLine(b)).toBe(
-      "Latest search: 59 jobs looked at, 16 new, 1 added to your Jobs page.",
-    );
-  });
-
-  it("explains why a job suits you", () => {
-    expect(whyLine(match(80, { headline: "Your RAG work fits." }))).toBe(
-      "Your RAG work fits.",
-    );
-    expect(whyLine(match(80, { matched: ["Python", "SQL"] }))).toBe(
-      "You have Python, SQL.",
-    );
-    expect(whyLine(match(80))).toBeNull();
+    expect(whenLabel("2026-10-04T12:00:00", NOW)).toBe("yesterday");
+    expect(whenLabel("2026-10-02T12:00:00", NOW)).toBe("on Friday");
   });
 });

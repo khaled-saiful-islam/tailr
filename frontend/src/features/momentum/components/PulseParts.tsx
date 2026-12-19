@@ -12,7 +12,7 @@ const money = (amount: number) => amount.toLocaleString("en-MY");
 /** One part of the picture: a small label on a hairline, no box. */
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="border-t border-line pt-4">
+    <div className="rule-dots-top pt-4">
       <h3 className="type-label text-ink-2">{title}</h3>
       {children}
     </div>
@@ -39,12 +39,12 @@ export function SkillDemand({ skills }: { skills: Skill[] }) {
                   <span className="flex flex-wrap items-center gap-x-1.5">
                     {skill.have ? (
                       <Check
-                        className="size-4 shrink-0 text-fit-strong"
+                        className="size-4 shrink-0 text-teal-deep"
                         aria-hidden
                       />
                     ) : (
                       <CircleDashed
-                        className="size-4 shrink-0 text-tape-deep"
+                        className="size-4 shrink-0 text-pink-deep"
                         aria-hidden
                       />
                     )}
@@ -59,12 +59,12 @@ export function SkillDemand({ skills }: { skills: Skill[] }) {
                 </div>
                 <div
                   aria-hidden
-                  className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-3"
+                  className="mt-1.5 h-2 overflow-hidden bg-surface-3"
                 >
                   <div
                     className={cn(
-                      "h-full rounded-full",
-                      skill.have ? "bg-ink" : "bg-tape",
+                      "ink-speckle h-full",
+                      skill.have ? "bg-teal-deep" : "bg-pink",
                     )}
                     style={{ width: `${skill.share}%` }}
                   />
@@ -122,8 +122,8 @@ export function PayRange({
 
 const MODES = [
   { key: "onsite", label: "On-site", swatch: "bg-ink" },
-  { key: "hybrid", label: "Hybrid", swatch: "bg-chalk" },
-  { key: "remote", label: "Remote", swatch: "bg-fit-strong" },
+  { key: "hybrid", label: "Hybrid", swatch: "bg-teal-deep" },
+  { key: "remote", label: "Remote", swatch: "bg-pink" },
   { key: "unknown", label: "Not stated", swatch: "bg-line-strong" },
 ] as const;
 
@@ -143,7 +143,7 @@ export function WorkModes({
       <div
         role="img"
         aria-label={`Work mode of ${total} jobs: ${described}`}
-        className="mt-3 flex h-3 gap-[2px] overflow-hidden rounded-full"
+        className="mt-3 flex h-3 gap-[2px] overflow-hidden"
       >
         {shown.map((mode) => (
           <span
@@ -158,7 +158,7 @@ export function WorkModes({
           <li key={mode.key} className="flex items-center gap-1.5">
             <span
               aria-hidden
-              className={cn("size-2.5 shrink-0 rounded-full", mode.swatch)}
+              className={cn("size-2.5 shrink-0 rounded-[1px]", mode.swatch)}
             />
             {mode.label}
             <span className="type-figure text-ink-2">{modes[mode.key]}</span>
@@ -173,11 +173,11 @@ export function CompaniesHiring({ companies }: { companies: Company[] }) {
   if (companies.length === 0) return null;
   return (
     <Part title="Hiring the most">
-      <ol className="mt-2 flex flex-col divide-y divide-line">
+      <ol className="mt-2 flex flex-col">
         {companies.map((company) => (
           <li
             key={company.name}
-            className="flex items-baseline justify-between gap-3 py-2"
+            className="rule-dots flex items-baseline justify-between gap-3 py-2"
           >
             <span className="min-w-0 font-medium">{company.name}</span>
             <span className="type-figure shrink-0 text-[0.875rem] text-ink-2">

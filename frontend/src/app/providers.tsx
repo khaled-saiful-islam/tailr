@@ -6,6 +6,7 @@ import {
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { Toaster } from "sonner";
+import { RisoInks } from "@/components/riso/RisoInks";
 import { ApiError } from "@/lib/api/client";
 import { ThemeProvider } from "./theme";
 import { useTheme } from "./theme-context";
@@ -38,7 +39,7 @@ function ThemedToaster() {
       toastOptions={{
         classNames: {
           toast:
-            "!rounded-[12px] !border-line !bg-surface !text-ink !font-sans !shadow-sheet",
+            "!rounded-[4px] !border-[1.5px] !border-ink !bg-surface !text-ink !font-sans !shadow-sheet",
           description: "!text-ink-2",
         },
       }}
@@ -52,6 +53,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={client}>
       <ThemeProvider>
         <MotionConfig reducedMotion="user">
+          <RisoInks />
           {children}
           <ThemedToaster />
         </MotionConfig>

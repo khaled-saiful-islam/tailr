@@ -22,10 +22,10 @@ function Status({ mark, attempt }: { mark?: Mark; attempt?: Attempt }) {
   return (
     <span className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
       {mark === "confident" && (
-        <span className="font-semibold text-fit-strong">Confident</span>
+        <span className="font-semibold text-teal-deep">Confident</span>
       )}
       {mark === "practice" && (
-        <span className="font-semibold text-fit-stretch">Needs practice</span>
+        <span className="font-semibold text-pink-deep">Needs practice</span>
       )}
       {attempt && (
         <span className="text-ink-2">Last practice: {scoreLabel(score)}</span>
@@ -54,13 +54,13 @@ export function QuestionCard({
   const [practising, setPractising] = useState(Boolean(attempt));
 
   return (
-    <li className="border-b border-line">
+    <li className="rule-dots">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-start gap-3 py-4 text-left transition-colors hover:bg-surface-2/60 sm:px-2"
+        className="hover-lift flex w-full items-start gap-3 rounded-[2px] py-4 text-left sm:px-2"
       >
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
@@ -78,7 +78,7 @@ export function QuestionCard({
         </span>
         <ChevronDown
           className={cn(
-            "mt-1 size-5 shrink-0 text-ink-3 transition-transform duration-200",
+            "mt-1 size-5 shrink-0 text-ink-2 transition-transform duration-200",
             open && "rotate-180",
           )}
           aria-hidden
@@ -98,7 +98,7 @@ export function QuestionCard({
                     <li key={point} className="flex gap-2">
                       <span
                         aria-hidden
-                        className="mt-2.5 size-1.5 shrink-0 rounded-[1px] bg-chalk"
+                        className="mt-2.5 size-1.5 shrink-0 rounded-[1px] bg-teal"
                       />
                       <span>{point}</span>
                     </li>
@@ -123,7 +123,7 @@ export function QuestionCard({
               </Section>
             )}
             {card.pitfall && (
-              <p className="flex gap-2 rounded-control bg-pin-soft px-3.5 py-2.5 text-[0.9375rem]">
+              <p className="panel-pink flex gap-2 px-3.5 py-2.5 text-[0.9375rem]">
                 <TriangleAlert
                   className="mt-0.5 size-4 shrink-0 text-pin"
                   aria-hidden
@@ -134,13 +134,13 @@ export function QuestionCard({
                 </span>
               </p>
             )}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-line pt-4">
+            <div className="rule-dots-top flex flex-wrap items-center justify-between gap-3 pt-4">
               <MarkButtons mark={mark} onMark={onMark} />
               {!practising && (
                 <button
                   type="button"
                   onClick={() => setPractising(true)}
-                  className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-chalk hover:underline"
+                  className="inline-flex min-h-10 items-center gap-1.5 text-[0.9375rem] font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal"
                 >
                   <MessageSquareText className="size-4" aria-hidden />
                   Practise this answer

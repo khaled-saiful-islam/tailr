@@ -38,10 +38,10 @@ export function MarketPulse() {
     <section aria-labelledby="pulse-heading">
       <h2
         id="pulse-heading"
-        className="type-heading flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b-2 border-ink pb-3"
+        className="rule-top type-heading flex flex-wrap items-baseline gap-x-4 gap-y-1"
       >
         What employers ask for
-        <span className="ml-auto text-[0.875rem] font-normal text-ink-3">
+        <span className="ml-auto font-sans text-[0.875rem] font-normal text-ink-2">
           {range(data.since)}
         </span>
       </h2>
@@ -56,9 +56,11 @@ export function MarketPulse() {
             onClick={() => setShown(!open)}
             aria-expanded={open}
             aria-controls="pulse-details"
-            className="mt-2 inline-flex min-h-10 items-center gap-1.5 text-[0.9375rem] font-semibold text-chalk hover:underline"
+            className="group mt-2 inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-ink"
           >
-            {open ? "Hide the details" : "Show the details"}
+            <span className="underline decoration-pink decoration-2 underline-offset-[0.3em] group-hover:decoration-teal">
+              {open ? "Hide the details" : "Show the details"}
+            </span>
             <ChevronDown
               className={cn(
                 "size-4 transition-transform",

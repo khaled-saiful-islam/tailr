@@ -92,13 +92,12 @@ export function TailorAction({ matchId }: { matchId: string }) {
           />
         </div>
       ) : (
-        <p className="text-center text-[0.875rem] text-ink-2">
-          In {languageName(language)}
-          <span aria-hidden> · </span>
+        <p className="flex flex-wrap items-center justify-center gap-x-3 text-[0.875rem] text-ink-2">
+          <span>Written in {languageName(language)}.</span>
           <button
             type="button"
             onClick={() => setChoosing(true)}
-            className="font-semibold text-ink underline decoration-[1.5px] underline-offset-4"
+            className="inline-flex min-h-9 items-center font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal"
           >
             Change<span className="sr-only"> the language</span>
           </button>

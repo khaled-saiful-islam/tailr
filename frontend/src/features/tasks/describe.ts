@@ -17,7 +17,6 @@ export const NOTIFIES: ReadonlySet<string> = new Set([
   "cv.read",
   "cv.improve",
   "interview.plan",
-  "learn.lab",
 ]);
 
 /** What a finished alert says, for work that has no notification of its own. */

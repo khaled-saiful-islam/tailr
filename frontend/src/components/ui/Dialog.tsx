@@ -12,7 +12,10 @@ interface DialogProps {
   className?: string;
 }
 
-/** A sheet laid over the page. Focus is trapped inside; Escape closes it. */
+/**
+ * A fresh sheet laid over the page, its title under a teal rule. Focus is trapped
+ * inside; Escape closes it.
+ */
 export function Dialog({
   open,
   onOpenChange,
@@ -28,20 +31,20 @@ export function Dialog({
         <RadixDialog.Content
           className={cn(
             "fixed left-1/2 top-[max(1rem,8vh)] z-50 max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-[34rem] -translate-x-1/2 overflow-y-auto",
-            "rounded-sheet border border-line-strong bg-surface p-5 shadow-sheet sm:p-7",
+            "rounded-sheet border-[1.5px] border-ink bg-surface p-5 shadow-sheet sm:p-7",
             "data-[state=open]:animate-[tailr-fade_160ms_ease-out]",
             className,
           )}
         >
-          <div className="flex items-start justify-between gap-4 border-b-2 border-ink pb-3">
-            <RadixDialog.Title className="type-heading">
+          <div className="rule-top flex items-start justify-between gap-4">
+            <RadixDialog.Title className="type-heading pt-1">
               {title}
             </RadixDialog.Title>
             <RadixDialog.Close
               aria-label="Close"
-              className="-mr-2 -mt-1 grid size-9 shrink-0 place-items-center rounded-control text-ink-2 hover:bg-surface-2 hover:text-ink"
+              className="-mr-2 grid size-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-teal-tint hover:text-ink"
             >
-              <X className="size-4.5" aria-hidden />
+              <X className="size-5" aria-hidden />
             </RadixDialog.Close>
           </div>
           {description ? (

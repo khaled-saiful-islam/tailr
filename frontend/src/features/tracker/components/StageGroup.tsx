@@ -8,8 +8,15 @@ import { ChevronDown, GripVertical } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import type { Application } from "../api";
-import { STAGE_HINT, STAGE_LABEL, STAGE_MEANING, type Stage } from "../stages";
+import {
+  inkOf,
+  STAGE_HINT,
+  STAGE_LABEL,
+  STAGE_MEANING,
+  type Stage,
+} from "../stages";
 import { FolderRow, type MoveTo } from "./FolderRow";
+import { StageSwatch } from "./StageSwatch";
 
 export interface RowsProps {
   ids: string[];
@@ -20,6 +27,10 @@ export interface RowsProps {
   /** Wide screens: rows get a handle to drag them between stages. */
   draggable: boolean;
 }
+
+/** A stage opens under a teal rule: its plate on the left from 1024px, its rows beside it. */
+const section =
+  "rule-top grid scroll-mt-24 gap-x-10 gap-y-3 lg:grid-cols-[13rem_minmax(0,1fr)]";
 
 function SortableRow({
   app,
@@ -51,7 +62,7 @@ function SortableRow({
         transition,
       }}
       className={cn(
-        "relative border-b border-line bg-canvas transition-colors hover:bg-surface-2/60",
+        "rule-dots hover-lift relative",
         isDragging && "opacity-35",
       )}
     >
@@ -67,7 +78,7 @@ function SortableRow({
               {...attributes}
               {...listeners}
               aria-label={`Move ${app.job.title} at ${app.job.company}`}
-              className="relative z-[1] grid h-9 w-5 cursor-grab touch-none place-items-center rounded-[4px] text-ink-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-chalk active:cursor-grabbing"
+              className="relative z-[1] grid h-10 w-5 cursor-grab touch-none place-items-center rounded-[2px] text-ink-3 hover:bg-teal-tint hover:text-ink active:cursor-grabbing"
             >
               <GripVertical className="size-4" aria-hidden />
             </button>
@@ -93,28 +104,54 @@ function Rows({ ids, byId, onMove, landed, draggable }: RowsProps) {
   });
 }
 
-/** One stage of the path: a divider with its index tab and count, then its rows. */
+/**
+ * A stage's plate: its name and count, the halftone printed one block per application,
+ * and what the stage holds.
+ */
+function StagePlate({
+  stage,
+  count,
+  headingId,
+}: {
+  stage: Stage;
+  count: number;
+  headingId: string;
+}) {
+  return (
+    <header className="flex flex-col gap-2.5 lg:gap-3">
+      <h3 className="flex items-baseline justify-between gap-4">
+        <span id={headingId} className="type-heading">
+          {STAGE_LABEL[stage]}
+        </span>
+        <span className="type-figure text-[1.875rem] leading-[0.8]">
+          {count}
+          <span className="sr-only">
+            {count === 1 ? " application" : " applications"}
+          </span>
+        </span>
+      </h3>
+      <div className="flex items-center gap-x-4 gap-y-3 lg:flex-col lg:items-start">
+        <StageSwatch stage={stage} count={count} className="shrink-0" />
+        <p className="text-[0.875rem] leading-snug text-ink-2">
+          {STAGE_MEANING[stage]}
+        </p>
+      </div>
+    </header>
+  );
+}
+
+/** One stage of the path: its plate, then its rows on dotted rules. */
 export function StageGroup({ stage, ...rows }: RowsProps & { stage: Stage }) {
   const { setNodeRef, isOver } = useDroppable({ id: `column:${stage}` });
   const heading = `group-${stage}`;
   return (
-    <section aria-labelledby={heading} data-stage={stage}>
-      <header className="flex items-end justify-between gap-4 border-b-2 border-[var(--tab)]">
-        <h3 className="flex items-center gap-2.5">
-          <span id={heading} className="index-tab type-tab">
-            {STAGE_LABEL[stage]}
-          </span>
-          <span className="type-figure text-[0.9375rem] leading-none text-ink-3">
-            {rows.ids.length}
-            <span className="sr-only">
-              {rows.ids.length === 1 ? " application" : " applications"}
-            </span>
-          </span>
-        </h3>
-        <p className="hidden pb-1.5 text-[0.8125rem] text-ink-3 sm:block">
-          {STAGE_MEANING[stage]}
-        </p>
-      </header>
+    <section
+      id={`stage-${stage}`}
+      aria-labelledby={heading}
+      data-stage={inkOf(stage)}
+      className={section}
+    >
+      <StagePlate stage={stage} count={rows.ids.length} headingId={heading} />
       <SortableContext
         id={stage}
         items={rows.ids}
@@ -122,17 +159,60 @@ export function StageGroup({ stage, ...rows }: RowsProps & { stage: Stage }) {
       >
         <ol
           ref={setNodeRef}
-          className={cn("min-h-12 transition-colors", isOver && "bg-surface-2")}
+          className={cn(
+            "min-h-14 rounded-[2px] transition-colors",
+            isOver && "bg-teal-tint/60",
+          )}
         >
           <Rows {...rows} />
           {rows.ids.length === 0 && (
-            <li className="border-b border-line py-3.5 text-[0.9375rem] text-ink-3 sm:px-2">
+            <li className="rule-dots py-4 text-[0.9375rem] text-ink-2 sm:px-2">
               {STAGE_HINT[stage]}
             </li>
           )}
         </ol>
       </SortableContext>
     </section>
+  );
+}
+
+function DropHere({ over }: { over: boolean }) {
+  return (
+    <p
+      className={cn(
+        "grid min-h-16 place-items-center rounded-[2px] border-[1.5px] border-dashed px-4 text-center text-[0.9375rem] font-semibold",
+        over ? "border-pink-deep text-ink" : "border-ink-3 text-ink-2",
+      )}
+    >
+      Drop here to close it
+    </p>
+  );
+}
+
+function Toggle({
+  open,
+  count,
+  onToggle,
+}: {
+  open: boolean;
+  count: number;
+  onToggle: () => void;
+}) {
+  const many = count === 1 ? "1 application" : `${count} applications`;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      aria-controls="closed-rows"
+      className="inline-flex min-h-11 items-center gap-1.5 px-0.5 text-[0.9375rem] font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal"
+    >
+      {open ? `Hide ${count === 1 ? "it" : "them"}` : `Show ${many}`}
+      <ChevronDown
+        className={cn("size-4 transition-transform", open && "rotate-180")}
+        aria-hidden
+      />
+    </button>
   );
 }
 
@@ -148,55 +228,40 @@ export function ClosedGroup({
   return (
     <section
       ref={setNodeRef}
+      id="stage-rejected"
       aria-labelledby="group-rejected"
       data-stage="closed"
-      className={cn("transition-colors", isOver && "bg-pin-soft")}
+      className={section}
     >
-      <h3>
-        <button
-          type="button"
-          onClick={() => setShown((value) => !value)}
-          aria-expanded={open}
-          aria-controls="closed-rows"
-          disabled={count === 0}
-          className="flex w-full items-end justify-between gap-4 border-b-2 border-[var(--tab)] text-left disabled:cursor-default"
-        >
-          <span className="flex items-center gap-2.5">
-            <span id="group-rejected" className="index-tab type-tab">
-              {STAGE_LABEL.rejected}
-            </span>
-            <span className="type-figure text-[0.9375rem] leading-none text-ink-3">
-              {count}
-            </span>
-          </span>
-          <span className="flex items-center gap-1.5 pb-1.5 text-[0.875rem] text-ink-2">
-            {dragging
-              ? "Drop here to close it"
-              : count
-                ? open
-                  ? "Hide"
-                  : "Show"
-                : STAGE_HINT.rejected}
-            {!dragging && count > 0 && (
-              <ChevronDown
-                className={cn("size-4", open && "rotate-180")}
-                aria-hidden
-              />
-            )}
-          </span>
-        </button>
-      </h3>
-      {open && (
-        <SortableContext
-          id="rejected"
-          items={rows.ids}
-          strategy={verticalListSortingStrategy}
-        >
-          <ol id="closed-rows">
-            <Rows {...rows} />
-          </ol>
-        </SortableContext>
-      )}
+      <StagePlate stage="rejected" count={count} headingId="group-rejected" />
+      <div>
+        {dragging ? (
+          <DropHere over={isOver} />
+        ) : count === 0 ? (
+          <p className="rule-dots py-4 text-[0.9375rem] text-ink-2 sm:px-2">
+            {STAGE_HINT.rejected}
+          </p>
+        ) : (
+          <div className={cn("sm:px-2", open && "rule-dots pb-2")}>
+            <Toggle
+              open={open}
+              count={count}
+              onToggle={() => setShown((value) => !value)}
+            />
+          </div>
+        )}
+        {open && (
+          <SortableContext
+            id="rejected"
+            items={rows.ids}
+            strategy={verticalListSortingStrategy}
+          >
+            <ol id="closed-rows">
+              <Rows {...rows} />
+            </ol>
+          </SortableContext>
+        )}
+      </div>
     </section>
   );
 }

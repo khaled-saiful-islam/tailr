@@ -1,6 +1,7 @@
-import { ArrowDown, Check, ExternalLink } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
+import { Misregistered } from "@/components/riso/Misregistered";
 import { cn } from "@/lib/cn";
 import type { Kit } from "../api";
 import { siteName } from "../options";
@@ -10,20 +11,50 @@ import { AppliedAction } from "./AppliedAction";
 
 export type DocumentTab = "resume" | "letter";
 
-/** The step's number in condensed figures, or a check once it's done. */
-function StepFigure({ number, done }: { number: number; done: boolean }) {
-  return done ? (
-    <Check aria-hidden className="size-7 text-fit-strong" strokeWidth={3} />
-  ) : (
-    <span aria-hidden className="type-figure block text-[2rem] leading-7">
+/**
+ * The step's numeral: printed in both plates, off register, for the next step; in
+ * riso black for the ones after; a teal check once it's done.
+ */
+function StepFigure({
+  number,
+  done,
+  next,
+}: {
+  number: number;
+  done: boolean;
+  next: boolean;
+}) {
+  if (done)
+    return (
+      <span
+        aria-hidden
+        className="grid size-11 shrink-0 place-items-center rounded-full bg-teal-deep text-on-deep"
+      >
+        <Check className="size-6" strokeWidth={3} />
+      </span>
+    );
+  if (next)
+    return (
+      <span aria-hidden className="w-11 shrink-0 text-center">
+        <Misregistered
+          text={String(number)}
+          className="text-[3rem] font-extrabold leading-[0.85]"
+        />
+      </span>
+    );
+  return (
+    <span
+      aria-hidden
+      className="type-figure block w-11 shrink-0 text-center text-[3rem] leading-[0.85] text-ink-3"
+    >
       {number}
     </span>
   );
 }
 
 /**
- * One step, topped by a strip of tape: green once done, yellow for the next step, grey
- * after. Side by side the four strips read as the application's progress.
+ * One step, opening under its rule: teal once done, pink for the next step, dotted for
+ * the ones after. Side by side the four rules read as the application's progress.
  */
 function Step({
   number,
@@ -43,19 +74,27 @@ function Step({
   return (
     <li
       className={cn(
-        "flex flex-col gap-3 border-t-[3px] pt-4",
-        done
-          ? "border-fit-strong"
-          : next
-            ? "border-tape"
-            : "border-line-strong",
+        "relative flex flex-col gap-3 pt-5",
+        !done && !next && "rule-dots-top",
       )}
     >
-      <div className="flex items-start gap-3">
-        <StepFigure number={number} done={done} />
-        <div className="min-w-0 flex-1">
+      {(done || next) && (
+        <span
+          aria-hidden
+          className={cn(
+            "ink-speckle absolute inset-x-0 top-0 h-[3px]",
+            done ? "bg-teal" : "bg-pink",
+          )}
+        />
+      )}
+      <div className="flex items-start gap-3.5">
+        <StepFigure number={number} done={done} next={next} />
+        <div className="min-w-0 flex-1 pt-0.5">
           <h3
-            className={cn("font-semibold leading-snug", done && "text-ink-2")}
+            className={cn(
+              "text-[1.0625rem] font-semibold leading-snug",
+              done && "text-ink-2",
+            )}
           >
             <span className="sr-only">
               Step {number}
@@ -105,11 +144,11 @@ export function ApplySteps({
         className="type-heading flex flex-wrap items-baseline gap-x-3 gap-y-1"
       >
         Four steps to apply
-        <span className="type-figure text-base text-ink-2">
+        <span className="text-[0.9375rem] font-semibold text-ink-2 [font-family:var(--face-body)] [font-stretch:100%]">
           {finished === 4 ? "All done" : `${finished} of 4 done`}
         </span>
       </h2>
-      <ol className="mt-4 grid gap-x-5 gap-y-7 sm:grid-cols-2 xl:grid-cols-4">
+      <ol className="mt-5 grid gap-x-7 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
         <Step
           number={1}
           title="Check your CV"
@@ -158,11 +197,11 @@ export function ApplySteps({
               <a
                 href={kit.job_url}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 onClick={onSite}
               >
                 Open the job ad
-                <ExternalLink className="size-3.5" aria-hidden />
+                <ArrowUpRight className="size-3.5" aria-hidden />
                 <span className="sr-only">(opens {site})</span>
               </a>
             </Button>

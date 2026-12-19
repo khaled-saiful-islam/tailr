@@ -8,13 +8,10 @@ export function KitBuilding({ stage }: { stage: string }) {
   const current = stageIndex(stage);
   return (
     <section aria-labelledby="building-heading" aria-live="polite">
-      <h2
-        id="building-heading"
-        className="type-heading border-b-2 border-ink pb-3"
-      >
+      <h2 id="building-heading" className="rule-top type-heading">
         Preparing your application…
       </h2>
-      <p className="mt-3 max-w-[40rem] text-ink-2">
+      <p className="mt-2 max-w-[40rem] text-ink-2">
         This takes a minute or two. You can leave this page; Tailr keeps going
         and lets you know when your application is ready.
       </p>
@@ -26,12 +23,12 @@ export function KitBuilding({ stage }: { stage: string }) {
           return (
             <li
               key={item.key}
-              className="grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-4 border-b border-line py-4"
+              className="rule-dots grid grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-x-4 py-4"
             >
               <span
                 className={cn(
-                  "grid size-8 place-items-center",
-                  done && "text-fit-strong",
+                  "grid size-10 place-items-center",
+                  done && "text-teal-deep",
                   !done && !active && "text-ink-3",
                 )}
               >
@@ -40,7 +37,7 @@ export function KitBuilding({ stage }: { stage: string }) {
                 ) : active ? (
                   <Spinner className="size-5" label={item.label} />
                 ) : (
-                  <span className="type-figure text-[1.375rem] leading-none">
+                  <span className="type-figure text-[1.75rem] leading-none">
                     {index + 1}
                   </span>
                 )}

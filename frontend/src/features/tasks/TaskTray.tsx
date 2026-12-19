@@ -2,7 +2,13 @@ import { Check, CircleAlert, Hourglass } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import {
+  shellBadge,
+  shellIconButton,
+  shellSheet,
+} from "@/app/layouts/shellStyles";
 import { Spinner } from "@/components/ui/Spinner";
+import { cn } from "@/lib/cn";
 import { isActive, useTaskList, type Task } from "./api";
 import { inOrder, timeLine } from "./describe";
 
@@ -42,7 +48,7 @@ function Row({
 }) {
   const active = isActive(task);
   return (
-    <li className="mx-4 flex gap-3 border-b border-line py-3 last:border-b-0">
+    <li className="rule-dots mx-4 flex gap-3 py-3 last:bg-none">
       <span className="mt-0.5 shrink-0">
         <StatusIcon task={task} />
       </span>
@@ -65,7 +71,7 @@ function Row({
         <Link
           to={task.link}
           onClick={onOpen}
-          className="inline-flex h-8 items-center self-center whitespace-nowrap rounded-control border-[1.5px] border-primary px-2.5 text-[0.875rem] font-bold text-primary transition-colors hover:bg-primary hover:text-primary-ink dark:border-line-strong dark:text-ink"
+          className="inline-flex h-9 items-center self-center whitespace-nowrap rounded-[3px] px-3 text-[0.875rem] font-semibold text-ink no-underline shadow-[inset_0_0_0_1.75px_var(--ink)] transition-colors hover:bg-pink-tint focus-visible:outline-offset-[-3px]"
         >
           Open<span className="sr-only">: {task.title}</span>
         </Link>
@@ -115,20 +121,17 @@ export function TaskTray({
             ? `What Tailr is working on, ${running} running`
             : "What Tailr is working on"
         }
-        className="relative grid size-9 shrink-0 place-items-center rounded-control text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink data-[state=open]:bg-surface-2 data-[state=open]:text-ink"
+        className={shellIconButton}
       >
         {running > 0 ? (
-          <span aria-hidden className="text-ink">
-            <Spinner className="size-[18px]" />
+          <span aria-hidden className="text-teal-deep">
+            <Spinner className="size-5" />
           </span>
         ) : (
-          <Hourglass className="size-[18px]" aria-hidden />
+          <Hourglass className="size-5" aria-hidden />
         )}
         {running > 0 && (
-          <span
-            aria-hidden
-            className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-tape px-1 text-[0.625rem] font-bold leading-none text-tape-ink"
-          >
+          <span aria-hidden className={shellBadge}>
             {running > 9 ? "9+" : running}
           </span>
         )}
@@ -139,10 +142,13 @@ export function TaskTray({
           align={align}
           sideOffset={8}
           collisionPadding={16}
-          className="z-50 w-[min(24rem,calc(100vw-2rem))] animate-pop overflow-hidden rounded-sheet border border-line-strong bg-surface text-ink shadow-sheet outline-none"
+          className={cn(
+            shellSheet,
+            "w-[min(24rem,calc(100vw-2rem))] outline-none",
+          )}
         >
-          <div className="mx-4 border-b-2 border-ink pb-2.5 pt-3.5">
-            <h2 className="text-[1.0625rem] font-bold">Working on it</h2>
+          <div className="rule-top mx-4 mt-3 pb-2.5 pt-3">
+            <h2 className="type-heading text-[1.5rem]">Working on it</h2>
             {running > 0 && (
               <p className="mt-0.5 text-[0.875rem] text-ink-2">
                 You can keep using Tailr. We'll tell you when each one is done.

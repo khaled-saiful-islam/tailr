@@ -26,7 +26,7 @@ import {
   toColumns,
   type Columns,
 } from "../board";
-import { PATH, STAGE_LABEL, STAGES, type Stage } from "../stages";
+import { inkOf, PATH, STAGE_LABEL, STAGES, type Stage } from "../stages";
 import { ClosedGroup, StageGroup } from "./StageGroup";
 
 interface FolderProps {
@@ -201,7 +201,7 @@ export function Folder({
         },
       }}
     >
-      <div className={cn("flex flex-col gap-12", className)}>
+      <div className={cn("flex flex-col gap-14", className)}>
         {PATH.map((stage) => (
           <StageGroup
             key={stage}
@@ -220,16 +220,27 @@ export function Folder({
       {createPortal(
         <DragOverlay dropAnimation={{ duration: 180 }}>
           {dragged ? (
-            <div className="flex cursor-grabbing items-center gap-3 rounded-control border border-line-strong bg-surface px-2 py-3 shadow-sheet">
-              <GripVertical className="size-4 text-ink" aria-hidden />
+            <div
+              // The lifted row prints in the ink of the stage it's over.
+              data-stage={inkOf(columnOf(columns, dragged.id) ?? dragged.stage)}
+              className="flex max-w-[30rem] cursor-grabbing items-start gap-3 rounded-sheet border-[1.5px] border-ink bg-surface py-3 pl-2 pr-4 shadow-sheet"
+            >
+              <GripVertical
+                className="mt-1 size-4 shrink-0 text-ink"
+                aria-hidden
+              />
               <div className="min-w-0">
-                <p className="truncate text-[1.0625rem] font-semibold leading-snug">
+                <p className="text-[1.0625rem] font-semibold leading-snug">
                   {dragged.job.title}
                 </p>
-                <p className="truncate text-[0.9375rem] text-ink-2">
+                <p className="text-[0.9375rem] text-ink-2">
                   {dragged.job.company}
                 </p>
               </div>
+              <i
+                aria-hidden
+                className="halftone ink-speckle ml-auto block h-7 w-10 shrink-0"
+              />
             </div>
           ) : null}
         </DragOverlay>,

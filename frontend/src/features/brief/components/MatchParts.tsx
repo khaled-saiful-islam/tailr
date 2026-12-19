@@ -1,17 +1,25 @@
-import { ArrowUpRight, Bookmark, BookmarkCheck, Undo2, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Banknote,
+  Bookmark,
+  BookmarkCheck,
+  CalendarDays,
+  MapPin,
+  Search,
+  Undo2,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { relativeTime } from "@/lib/format";
 import { useUpdateMatch, type Match } from "../api";
-import {
-  WORK_MODE,
-  foundLabel,
-  payLabel,
-  placeLabel,
-  sourceLabel,
-} from "../format";
+import { foundLabel, payLabel, placeLine, sourceLabel } from "../format";
 
-/** Place, mode, pay, when it was posted and when Tailr found it, as quiet text that wraps. */
+/**
+ * Where, pay, when it was posted and when Tailr found it: each fact behind a small teal
+ * icon, wrapping as a line of print rather than a row of dots.
+ */
 export function MatchMeta({
   match,
   className,
@@ -21,26 +29,30 @@ export function MatchMeta({
 }) {
   const job = match.job;
   const posted = job.posted_at ? relativeTime(job.posted_at) : job.posted_text;
-  const place = placeLabel(job.location);
-  const mode = job.work_mode ? WORK_MODE[job.work_mode] : null;
-  const items = [
-    place,
-    mode && mode !== place ? mode : null,
-    payLabel(job),
-    posted ? `${sourceLabel(job.source)}, ${posted}` : sourceLabel(job.source),
-    foundLabel(match),
-  ].filter(Boolean);
+  const source = sourceLabel(job.source);
+  const items: [LucideIcon, string][] = [
+    [MapPin, placeLine(job) ?? "Place not listed"],
+    [Banknote, payLabel(job) ?? "Pay not listed"],
+    [
+      CalendarDays,
+      posted ? `Posted on ${source} ${posted}` : `Posted on ${source}`,
+    ],
+    [Search, foundLabel(match)],
+  ];
   return (
-    <p
+    <ul
       className={cn(
-        "flex flex-wrap gap-x-3 gap-y-0.5 text-[0.875rem] text-ink-2",
+        "flex flex-wrap gap-x-5 gap-y-1.5 text-[0.9375rem] text-ink-2",
         className,
       )}
     >
-      {items.map((item) => (
-        <span key={item}>{item}</span>
+      {items.map(([Icon, text]) => (
+        <li key={text} className="flex items-center gap-1.5">
+          <Icon className="size-4 shrink-0 text-teal-deep" aria-hidden />
+          {text}
+        </li>
       ))}
-    </p>
+    </ul>
   );
 }
 
@@ -62,7 +74,7 @@ export function MatchActions({
         variant="ghost"
         icon={
           saved ? (
-            <BookmarkCheck className="size-4 text-hue-jobs-text" />
+            <BookmarkCheck className="size-4 text-teal-deep" />
           ) : (
             <Bookmark className="size-4" />
           )
@@ -84,13 +96,9 @@ export function MatchActions({
       >
         {hidden ? "Show it in my jobs again" : "Not interested"}
       </Button>
-      <Button
-        size="sm"
-        variant="ghost"
-        icon={<ArrowUpRight className="size-4" />}
-        asChild
-      >
-        <a href={match.job.url} target="_blank" rel="noreferrer">
+      <Button size="sm" variant="ghost" asChild>
+        <a href={match.job.url} target="_blank" rel="noopener noreferrer">
+          <ArrowUpRight className="size-4" aria-hidden />
           View on {sourceLabel(match.job.source)}
         </a>
       </Button>

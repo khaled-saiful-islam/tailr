@@ -44,10 +44,10 @@ export function AskThem({ kitId, plan }: { kitId: string; plan: Plan }) {
         <section aria-labelledby="ask-them-heading">
           <h3
             id="ask-them-heading"
-            className="type-heading flex items-center gap-2 border-b border-line pb-3"
+            className="rule-top type-heading flex items-center gap-2"
           >
             <MessageCircleQuestion
-              className="size-5 shrink-0 text-chalk"
+              className="size-5 shrink-0 text-teal-deep"
               aria-hidden
             />
             Questions to ask them
@@ -68,10 +68,7 @@ export function AskThem({ kitId, plan }: { kitId: string; plan: Plan }) {
       )}
       {checklist.length > 0 && (
         <section aria-labelledby="checklist-heading">
-          <h3
-            id="checklist-heading"
-            className="type-heading border-b border-line pb-3"
-          >
+          <h3 id="checklist-heading" className="rule-top type-heading">
             Before the day
           </h3>
           <p className="mt-1 text-[0.9375rem] text-ink-2">
@@ -87,20 +84,24 @@ export function AskThem({ kitId, plan }: { kitId: string; plan: Plan }) {
                     role="checkbox"
                     aria-checked={done}
                     onClick={() => toggle(item)}
-                    className="flex w-full gap-3 rounded-control px-1.5 py-2 text-left hover:bg-surface-2"
+                    className="flex w-full gap-3 rounded-[2px] px-1.5 py-2 text-left hover:bg-teal-tint"
                   >
                     <span
                       aria-hidden
                       className={cn(
-                        "mt-0.5 grid size-5 shrink-0 place-items-center rounded-[4px] border-[1.5px] transition-colors",
+                        "mt-0.5 grid size-5 shrink-0 place-items-center rounded-[2px] border-[1.5px] transition-colors",
                         done
-                          ? "border-fit-strong bg-fit-strong text-surface"
-                          : "border-line-strong",
+                          ? "border-teal-deep bg-teal-deep text-on-deep"
+                          : "border-ink-3",
                       )}
                     >
                       {done && <Check className="size-3.5" />}
                     </span>
-                    <span className={cn(done && "text-ink-3 line-through")}>
+                    <span
+                      className={cn(
+                        done && "text-ink-2 line-through decoration-teal",
+                      )}
+                    >
                       {item}
                     </span>
                   </button>

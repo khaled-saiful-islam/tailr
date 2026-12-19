@@ -23,12 +23,11 @@ from app.modules.auth.models import User
 from app.modules.learn import edition, tasks
 from app.modules.learn.ai_schemas import (
     Assessment,
+    ExampleDraft,
     ExplainerDraft,
-    LabDraft,
     SettingsGuess,
-    StepDraft,
     SummaryDraft,
-    ToolDraft,
+    TermDraft,
     Unsupported,
     Verdict,
 )
@@ -57,7 +56,6 @@ from tests.factories import sample_draft
 API = "/api/v1/learn"
 OPENAI_URL = "https://openai.com/index/gpt-6-agents"
 LORA_URL = "https://huggingface.co/blog/lora-small-models"
-DOCS_URL = "https://huggingface.co/docs/peft/quickstart"
 
 
 def _words(*topic: str) -> str:
@@ -75,7 +73,6 @@ LORA_TEXT = "LoRA lets you fine-tune a small model on one GPU. Load the base mod
 NURSE_TEXT = _words("wards", "scribes", "handover", "nurses", "hospital", "charting")
 TOOLS_TEXT = _words("listicle", "tools", "ranking", "top", "ten", "must", "try")
 PAPER_TEXT = _words("benchmark", "reasoning", "chainofthought", "evaluation", "arxiv", "paper")
-DOCS_TEXT = "Install PEFT with pip install peft. Create a LoraConfig and wrap the model. " * 6
 
 
 class FakeLearnSource:
@@ -208,6 +205,7 @@ def assess(messages: list[dict[str, Any]], schema: Any) -> Assessment:
         "for_everyone": False,
         "depth": "building",
         "big_score": 30,
+        "heart": 60,
         "topics": [],
     }
     if "GPT-6" in title:
@@ -250,17 +248,28 @@ def settings_guess(messages: list[dict[str, Any]], schema: Any) -> SettingsGuess
 def explain(messages: list[dict[str, Any]], schema: Any) -> ExplainerDraft:
     return ExplainerDraft(
         title="What a LoRA adapter is",
-        what_it_is="LoRA lets you fine-tune a small model on one GPU.",
+        gist="LoRA lets you fine-tune a small model on one GPU. Load the base model first.",
         # One flagged sentence: the judge checks each sentence, so only it goes.
-        why_it_matters="Everyone should switch today. You can adapt a model to your team's "
-        "own writing.",
-        example="A data scientist could adapt a model to their company's tickets.",
+        how_it_works="Everyone should switch today. LoRA trains small adapters, not the whole "
+        "model.",
+        example=ExampleDraft(
+            situation="Say you're a data scientist who answers support tickets.",
+            # A made-up file in the illustration is flagged, but not as a claim: it stays.
+            before="Today you keep replies in `replies.md` and write each one by hand.",
+            after="With a LoRA adapter, you could tune a small model on your own replies.",
+        ),
+        why_it_matters="You can adapt a model to your team's own writing.",
         key_points=[
             "Load the base model first.",
             "Adapters are small files.",
             "It costs RM 500 a month.",
             "Training needs one GPU.",
             "Everyone should switch today.",
+        ],
+        terms=[
+            TermDraft(term="LoRA", meaning="a way to fine-tune a model by training small adapters"),
+            TermDraft(term="Quantum flux", meaning="a word the post never uses"),
+            TermDraft(term="GPU", meaning="the chip that trains it, at 900 teraflops"),
         ],
     )
 
@@ -271,49 +280,12 @@ def judge(messages: list[dict[str, Any]], schema: Any) -> Verdict:
         Unsupported(index=int(m.group(1)), reason="not in the source")
         for m in re.finditer(r"(?m)^(\d+)\. Everyone should", items)
     ]
-    # Exercise material the reader makes up is named, but it isn't a claim about the post.
+    # A made-up detail of the example is named, but it isn't a claim about the post.
     flagged += [
-        Unsupported(index=int(m.group(1)), reason="file name not in source", about="exercise")
-        for m in re.finditer(r"(?m)^(\d+)\. .*`notes\.md`", items)
+        Unsupported(index=int(m.group(1)), reason="file name not in source", about="illustration")
+        for m in re.finditer(r"(?m)^(\d+)\. .*`replies\.md`", items)
     ]
     return Verdict(unsupported=flagged)
-
-
-def lab(messages: list[dict[str, Any]], schema: Any) -> LabDraft:
-    return LabDraft(
-        title="Fine-tune a small model with LoRA",
-        goal="Adapt a small model to your own examples with a LoRA adapter.",
-        you_need=[
-            ToolDraft(tool="PEFT", cost="free", sources=[2]),
-            ToolDraft(tool="Colab Pro", cost="paid", sources=[]),
-        ],
-        steps=[
-            StepDraft(
-                title="Install PEFT", detail="Install it.", code="pip install peft", sources=[2]
-            ),
-            StepDraft(
-                title="Load the base model", detail="Load the base model first.", sources=[1]
-            ),
-            StepDraft(
-                title="Wrap the model",
-                detail="Create a LoraConfig and wrap the model.",
-                sources=[2],
-            ),
-            StepDraft(title="Train", detail="Train for 300 steps.", sources=[1]),
-            StepDraft(
-                title="Compare", detail="Compare the adapter with the base model.", sources=[1, 2]
-            ),
-            StepDraft(
-                title="Share", detail="Write what you found in `notes.md` and share it.", sources=[]
-            ),
-        ],
-        check=[
-            "The adapter file exists.",
-            "Answers use your style.",
-            "The base model is unchanged.",
-        ],
-        interview="Explain why you used an adapter instead of full fine-tuning.",
-    )
 
 
 @pytest.fixture(autouse=True)
@@ -324,10 +296,7 @@ def _isolated(connection: AsyncConnection) -> None:
 @pytest.fixture
 def web() -> Iterator[FakeWeb]:
     fake = FakeWeb()
-    fake.pages[LORA_URL] = Article(
-        text=LORA_TEXT, links=[{"url": DOCS_URL, "text": "PEFT quickstart"}]
-    )
-    fake.pages[DOCS_URL] = Article(text=DOCS_TEXT)
+    fake.pages[LORA_URL] = Article(text=LORA_TEXT)
     set_reader(fake)
     yield fake
     set_reader(None)
@@ -349,7 +318,6 @@ def ai(fake_ai: FakeAIClient) -> FakeAIClient:
         .on("learn.settings", settings_guess)
         .on("learn.explainer", explain)
         .on("learn.judge", judge)
-        .on("learn.lab", lab)
     )
 
 
@@ -446,7 +414,6 @@ async def test_processing_reads_assesses_and_drops(
     assert posts["A reasoning benchmark"].depth == "building"  # papers are for builders
     lora = posts["Fine-tuning small models with LoRA"]
     assert lora.text == LORA_TEXT  # read from the page
-    assert lora.links == [{"url": DOCS_URL, "text": "PEFT quickstart"}]
     assert web.asked.count(OPENAI_URL) == 0  # its own text was long enough
     # The shared AI work runs on the system account.
     assert {c.purpose for c in ai.calls} >= {"learn.assess", "learn.embed"}
@@ -758,7 +725,7 @@ async def test_old_unsaved_posts_are_cleared(
     assert [p["id"] for p in saved] == [posts[0]["id"]]
 
 
-# ── explainers and labs ─────────────────────────────────────────────────────
+# ── explainers ───────────────────────────────────────────────────────────────
 
 
 async def _lora_post(client: httpx.AsyncClient) -> str:
@@ -786,7 +753,17 @@ async def test_explainer_is_written_checked_shared_and_reportable(
     assert piece["group_label"] == "Data science and AI"
     assert piece["depth"] == "building"
     content = piece["content"]
-    assert content["what_it_is"] == "LoRA lets you fine-tune a small model on one GPU."
+    assert content["gist"] == (
+        "LoRA lets you fine-tune a small model on one GPU. Load the base model first."
+    )
+    # The judge flagged "Everyone should switch": only that sentence goes.
+    assert content["how_it_works"] == "LoRA trains small adapters, not the whole model."
+    assert content["example"] == {
+        "field": "Data science and AI",
+        "situation": "Say you're a data scientist who answers support tickets.",
+        "before": "Today you keep replies in `replies.md` and write each one by hand.",
+        "after": "With a LoRA adapter, you could tune a small model on your own replies.",
+    }
     assert content["why_it_matters"] == "You can adapt a model to your team's own writing."
     # RM 500 isn't in the source and the judge flagged "Everyone should switch".
     assert content["key_points"] == [
@@ -794,7 +771,10 @@ async def test_explainer_is_written_checked_shared_and_reportable(
         "Adapters are small files.",
         "Training needs one GPU.",
     ]
-    assert content["example"]["field"] == "Data science and AI"
+    # A term the post never uses, and one with a number it doesn't give, are left out.
+    assert content["terms"] == [
+        {"term": "LoRA", "meaning": "a way to fine-tune a model by training small adapters"}
+    ]
     assert piece["sources"] == [{"name": "Hn", "url": LORA_URL}]
     assert piece["checked_on"] == utcnow().date().isoformat()
 
@@ -831,7 +811,7 @@ async def test_a_draft_that_fails_the_check_is_written_once_more_with_the_reason
     drafts = iter(["Everyone should switch today.", "LoRA trains a small adapter."])
 
     def explain_twice(messages: list[dict[str, Any]], schema: Any) -> ExplainerDraft:
-        return explain(messages, schema).model_copy(update={"what_it_is": next(drafts)})
+        return explain(messages, schema).model_copy(update={"gist": next(drafts)})
 
     ai.on("learn.explainer", explain_twice)
     post_id = await _lora_post(signed_in)
@@ -839,63 +819,35 @@ async def test_a_draft_that_fails_the_check_is_written_once_more_with_the_reason
     piece = (await signed_in.get(f"{API}/pieces/{started.json()['id']}")).json()
 
     assert piece["status"] == "ready", piece
-    assert piece["content"]["what_it_is"] == "LoRA trains a small adapter."
+    assert piece["content"]["gist"] == "LoRA trains a small adapter."
     first, second = ai.calls_for("learn.explainer")
     assert "not in the source" not in first.messages[-1]["content"]
     assert "Everyone should switch today." in second.messages[-1]["content"]
     assert "not in the source" in second.messages[-1]["content"]
 
 
-async def test_lab_cites_official_docs_and_leaves_out_unsupported_steps(
+async def test_an_explainer_that_cant_be_checked_fails_honestly(
     signed_in: httpx.AsyncClient,
     sources: list[FakeLearnSource],
     web: FakeWeb,
     ai: FakeAIClient,
 ) -> None:
+    def unchecked(messages: list[dict[str, Any]], schema: Any) -> ExplainerDraft:
+        return explain(messages, schema).model_copy(update={"key_points": ["Adapters."]})
+
+    ai.on("learn.explainer", unchecked)
     post_id = await _lora_post(signed_in)
-    started = await signed_in.post(f"{API}/posts/{post_id}/pieces", json={"kind": "lab"})
-    assert started.status_code == 202, started.text
-    piece = (await signed_in.get(f"{API}/pieces/{started.json()['id']}")).json()
-    assert piece["status"] == "ready", piece
-    assert piece["minutes"] == 30
-    content = piece["content"]
-    assert [s["title"] for s in content["steps"]] == [
-        "Install PEFT",
-        "Load the base model",
-        "Wrap the model",
-        "Compare",
-        "Share",  # cites nothing, so it was checked against every source, and passed
-    ]
-    assert content["steps"][0]["code"] == "pip install peft"
-    assert [t["tool"] for t in content["you_need"]] == ["PEFT"]
-    assert [s["url"] for s in piece["sources"]] == [LORA_URL, DOCS_URL]
-    task = (await signed_in.get("/api/v1/tasks")).json()
-    assert any(t["kind"] == "learn.lab" and t["status"] == "done" for t in task["items"])
-
-
-async def test_a_lab_that_cant_be_checked_fails_honestly(
-    signed_in: httpx.AsyncClient,
-    sources: list[FakeLearnSource],
-    web: FakeWeb,
-    ai: FakeAIClient,
-) -> None:
-    def unchecked(messages: list[dict[str, Any]], schema: Any) -> LabDraft:
-        draft = lab(messages, schema)
-        return draft.model_copy(update={"steps": draft.steps[:2]})  # a lab needs 3
-
-    ai.on("learn.lab", unchecked)
-    post_id = await _lora_post(signed_in)
-    started = await signed_in.post(f"{API}/posts/{post_id}/pieces", json={"kind": "lab"})
+    started = await signed_in.post(f"{API}/posts/{post_id}/pieces", json={"kind": "explainer"})
     piece = (await signed_in.get(f"{API}/pieces/{started.json()['id']}")).json()
     assert piece["status"] == "failed"
     assert piece["content"] is None
     assert "check against its sources" in piece["error"]
     # It was written once more, told what was wrong, before giving up.
-    assert len(ai.calls_for("learn.lab")) == 2
-    assert "the lab needs at least 3" in ai.calls_for("learn.lab")[1].messages[-1]["content"]
+    assert len(ai.calls_for("learn.explainer")) == 2
+    assert "at least 3 key points" in ai.calls_for("learn.explainer")[1].messages[-1]["content"]
     # Asking again tries again.
-    ai.on("learn.lab", lab)
-    retried = await signed_in.post(f"{API}/posts/{post_id}/pieces", json={"kind": "lab"})
+    ai.on("learn.explainer", explain)
+    retried = await signed_in.post(f"{API}/posts/{post_id}/pieces", json={"kind": "explainer"})
     assert retried.status_code == 202
     assert (await signed_in.get(f"{API}/pieces/{retried.json()['id']}")).json()["status"] == "ready"
 

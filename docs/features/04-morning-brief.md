@@ -19,8 +19,7 @@ background and never blocks a page.
 - One button, **See your jobs**, with **Search now** beside it ("Searching in the
   background…" toast). Without search settings: "Tell Tailr what job you want." and
   **Set up your search**.
-- **Needs you now** with a one-line **This week** under it (see
-  [Applications and this week](08-tracker-momentum.md)), and beside them **Best
+- **Needs you now** (see [Applications](08-tracker-momentum.md)), and beside it **Best
   matches**: the top four jobs from the latest search (title, a **New** mark, company,
   place and pay, the % and the tape), with **All N jobs** and a line "Latest search: 59 jobs
   looked at, 16 new, 13 added to your Jobs page."

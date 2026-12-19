@@ -37,18 +37,18 @@ function ChoiceRow<T extends string>({
       <span aria-hidden className="type-label text-ink-2">
         {legend}
       </span>
-      <span className="inline-flex flex-wrap gap-0.5 rounded-control border-[1.5px] border-line-strong bg-surface p-0.5">
+      <span className="inline-flex flex-wrap gap-1.5">
         {options.map((option) => (
           <label
             key={option.value}
             title={option.hint}
             className={cn(
-              "inline-flex h-8 cursor-pointer items-center rounded-[6px] px-3.5 text-[0.875rem] font-semibold transition-colors duration-150",
-              "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-chalk",
+              "inline-flex min-h-10 cursor-pointer items-center rounded-[3px] px-3.5 text-[0.875rem] font-semibold transition-colors duration-150",
+              "has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-focus",
               "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
               value === option.value
-                ? "bg-primary text-primary-ink"
-                : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+                ? "bg-teal-deep text-on-deep hover:bg-over"
+                : "text-ink shadow-[inset_0_0_0_1.75px_var(--ink)] hover:bg-pink-tint",
             )}
           >
             <input

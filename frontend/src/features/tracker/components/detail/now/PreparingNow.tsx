@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { NowShell, type NowProps } from "./NowShell";
 import { PrepareFirst } from "./SavedNow";
 
+/** One step to send it: a small rubber stamp with its number, then what to do. */
 function Step({
   n,
   title,
@@ -16,18 +17,21 @@ function Step({
   children: ReactNode;
 }) {
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line py-4 first:pt-0 last:border-b-0 last:pb-0">
+    <li className="rule-dots grid grid-cols-[3.75rem_minmax(0,1fr)] items-center gap-x-5 py-4 first:pt-1">
       <span
-        className="type-figure grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink text-[0.875rem]"
         aria-hidden
+        className="rubber-stamp min-h-[3.25rem] min-w-[3.75rem] [&_b]:text-[1.375rem]"
       >
-        {n}
+        <small>Step</small>
+        <b>{n}</b>
       </span>
-      <p className="min-w-[min(100%,12rem)] flex-1 font-semibold">
-        <span className="sr-only">Step {n}: </span>
-        {title}
-      </p>
-      <div className="flex flex-wrap gap-2">{children}</div>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+        <p className="min-w-[min(100%,12rem)] flex-1 text-[1.0625rem] font-semibold leading-snug">
+          <span className="sr-only">Step {n}: </span>
+          {title}
+        </p>
+        <div className="flex flex-wrap gap-2">{children}</div>
+      </div>
     </li>
   );
 }

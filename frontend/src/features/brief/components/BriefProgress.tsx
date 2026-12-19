@@ -1,4 +1,5 @@
-import { Spinner } from "@/components/ui/Spinner";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/cn";
 import type { Brief } from "../api";
 
 const STAGES = [
@@ -20,25 +21,35 @@ function detail(stage: string, stats: Record<string, unknown>): string | null {
   return null;
 }
 
-function Bar({ current }: { current: number }) {
+/**
+ * The four steps as printed boxes: done ones on a teal plate with a tick, the one
+ * running on the pink plate, the rest left blank.
+ */
+function Steps({ current }: { current: number }) {
   return (
-    <div
-      aria-hidden
-      className="relative h-1 overflow-hidden rounded-full bg-surface-3"
-    >
-      <div
-        className="absolute inset-y-0 left-0 rounded-full bg-tape"
-        style={{
-          width: `${Math.max(8, ((current + 0.5) / STAGES.length) * 100)}%`,
-        }}
-      />
-    </div>
+    <ol aria-hidden className="flex shrink-0 gap-1.5 pt-0.5">
+      {STAGES.map((stage, index) => (
+        <li
+          key={stage.key}
+          className={cn(
+            "relative isolate grid size-6 place-items-center rounded-[2px]",
+            index > current && "shadow-[inset_0_0_0_1.5px_var(--ink-3)]",
+            index <= current &&
+              "before:absolute before:inset-0 before:-z-10 before:rounded-[2px] before:-rotate-[5deg] before:[filter:url(#speckle)]",
+            index < current && "text-on-deep before:bg-teal-deep",
+            index === current && "before:bg-pink",
+          )}
+        >
+          {index < current && <Check className="size-3.5" strokeWidth={3} />}
+        </li>
+      ))}
+    </ol>
   );
 }
 
 /**
- * A slim line while Tailr searches for jobs, on hairlines rather than in a box. The search
- * runs on the server, so the page stays usable; new jobs appear when it's done.
+ * A pale teal slip while Tailr searches for jobs. The search runs on the server, so the
+ * page stays usable; new jobs appear when it's done.
  */
 export function SearchBanner({ brief }: { brief: Brief }) {
   const current = Math.max(
@@ -48,26 +59,23 @@ export function SearchBanner({ brief }: { brief: Brief }) {
   const stage = STAGES[current]!;
   const note = detail(stage.key, brief.stats);
   return (
-    <section aria-live="polite" className="border-y border-line py-4">
-      <div className="flex gap-3">
-        <span aria-hidden className="mt-0.5 shrink-0">
-          <Spinner className="size-4" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">
-            Searching LinkedIn and JobStreet for new jobs.
-          </p>
-          <p className="mt-0.5 text-[0.9375rem] text-ink-2">
-            It takes a minute or two, and you can keep using Tailr meanwhile.
-          </p>
-          <p className="mt-1.5 text-[0.875rem] text-ink-3">
-            Step {current + 1} of {STAGES.length}: {stage.label}
-            {note ? ` (${note})` : ""}.
-          </p>
-        </div>
-      </div>
-      <div className="mt-3">
-        <Bar current={current} />
+    <section
+      aria-live="polite"
+      aria-label="Search in progress"
+      className="panel-teal flex flex-wrap gap-x-5 gap-y-3 px-5 py-4"
+    >
+      <Steps current={current} />
+      <div className="min-w-[min(100%,16rem)] flex-1">
+        <p className="font-semibold">
+          Searching LinkedIn and JobStreet for new jobs.
+        </p>
+        <p className="mt-0.5 text-[0.9375rem] text-ink-2">
+          It takes a minute or two, and you can keep using Tailr meanwhile.
+        </p>
+        <p className="mt-1.5 text-[0.875rem] text-ink-2">
+          Step {current + 1} of {STAGES.length}: {stage.label}
+          {note ? ` (${note})` : ""}.
+        </p>
       </div>
     </section>
   );

@@ -1,0 +1,117 @@
+/*
+ * Moving between pages (see app/page-transition.ts). While a page change plays:
+ * - the masthead and the phone tab bar hold still;
+ * - the pink block glides from the old menu item to the new one, landing with a nudge;
+ * - the page slides in from the side you're heading (ahead or back along the menu), or
+ *   rises when you go into a page, and lands with a second-ink pass settling into register.
+ * The names apply only while a page change plays, so pages keep their own stacking the rest
+ * of the time, and never during a theme change, which spreads as a circle instead.
+ */
+:root[data-page-move]:active-view-transition .vt-page {
+  view-transition-name: page;
+}
+:root[data-page-move]:active-view-transition .vt-masthead {
+  view-transition-name: masthead;
+}
+:root[data-page-move]:active-view-transition .vt-tab-bar {
+  view-transition-name: tab-bar;
+}
+:root[data-page-move]:active-view-transition .vt-nav-ink {
+  view-transition-name: nav-ink;
+}
+:root[data-page-move]:active-view-transition .vt-tab-ink {
+  view-transition-name: tab-ink;
+}
+
+/* Where the new page comes from. */
+:root {
+  --page-from-x: 0px;
+  --page-from-y: 0px;
+}
+:root[data-page-move="ahead"] {
+  --page-from-x: 72px;
+}
+:root[data-page-move="back"] {
+  --page-from-x: -72px;
+}
+:root[data-page-move="deeper"] {
+  --page-from-y: 36px;
+}
+:root[data-page-move="up"] {
+  --page-from-y: -28px;
+}
+
+/* The frame stays on top of the moving page. */
+::view-transition-group(masthead),
+::view-transition-group(tab-bar) {
+  z-index: 2;
+}
+
+::view-transition-group(nav-ink),
+::view-transition-group(tab-ink) {
+  z-index: 3;
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.34, 1.36, 0.52, 1);
+}
+/* The block travels at its own size and the labels cross over, never stretched. */
+::view-transition-old(nav-ink),
+::view-transition-new(nav-ink),
+::view-transition-old(tab-ink),
+::view-transition-new(tab-ink) {
+  block-size: 100%;
+  object-fit: none;
+  animation-duration: 320ms;
+}
+
+::view-transition-group(page) {
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease-tailor);
+}
+::view-transition-old(page) {
+  mix-blend-mode: normal;
+  animation: 150ms cubic-bezier(0.4, 0, 1, 1) both tailr-page-out;
+}
+/* The old page clears first, then the new one comes in: never two pages over each other. */
+::view-transition-new(page) {
+  mix-blend-mode: normal;
+  animation:
+    440ms var(--ease-tailor) 70ms both tailr-page-in,
+    640ms var(--ease-tailor) 70ms both tailr-page-register;
+}
+
+@keyframes tailr-page-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--page-from-x), var(--page-from-y));
+  }
+}
+
+@keyframes tailr-page-out {
+  to {
+    opacity: 0;
+    transform: translate(
+      calc(var(--page-from-x) * -0.35),
+      calc(var(--page-from-y) * -0.35)
+    );
+  }
+}
+
+/* Riso: the pink pass lands a few pixels off, then settles onto the teal. */
+@keyframes tailr-page-register {
+  from {
+    filter: drop-shadow(
+      6px 3px 0 color-mix(in oklab, var(--pink) 60%, transparent)
+    );
+  }
+  to {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -26,7 +26,10 @@ function mailto(app: ApplicationDetail): string {
 function Writing() {
   return (
     <p className="mt-4 flex items-start gap-2.5 text-[0.9375rem]">
-      <Spinner className="mt-0.5 size-4 shrink-0 text-chalk" label="Working" />
+      <Spinner
+        className="mt-0.5 size-4 shrink-0 text-teal-deep"
+        label="Working"
+      />
       <span>
         <span className="font-semibold">Writing a short note…</span>{" "}
         <span className="text-ink-2">
@@ -49,7 +52,7 @@ export function FollowUp({ app }: { app: ApplicationDetail }) {
     return (
       <p className="flex items-start gap-2.5 text-[0.9375rem]">
         <MailCheck
-          className="mt-0.5 size-4 shrink-0 text-fit-strong"
+          className="mt-0.5 size-4 shrink-0 text-teal-deep"
           aria-hidden
         />
         You followed up on {dayLabel(app.followed_up_at)}. If nothing comes back
@@ -101,11 +104,16 @@ export function FollowUp({ app }: { app: ApplicationDetail }) {
 
   return (
     <div>
-      <article className="max-w-[42rem] rounded-doc border border-line bg-surface p-5 text-[0.9375rem]">
+      {/* Tailr's note: words Tailr wrote, on a pale teal slip inside a dashed edge. */}
+      <article
+        aria-label="Your follow-up note"
+        className="chalk-mark max-w-[42rem] !px-5 !py-4 text-[0.9375rem]"
+      >
         <p className="font-semibold">{text.subject}</p>
         <p className="mt-2 whitespace-pre-line leading-relaxed">{text.body}</p>
       </article>
-      <p className="mt-2 text-[0.8125rem] text-ink-3">
+      <p className="mt-2 flex items-center gap-1.5 text-[0.8125rem] text-ink-2">
+        <PenLine className="size-3.5 shrink-0 text-teal-deep" aria-hidden />
         Written only from your profile and your application. Read it before you
         send it.
       </p>

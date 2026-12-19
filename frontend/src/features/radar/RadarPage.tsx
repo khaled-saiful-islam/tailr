@@ -21,6 +21,7 @@ import {
 } from "./components/UpdateSections";
 import { useRadarEditor } from "./hooks/useRadarEditor";
 import { useSaveAndFind } from "./hooks/useSaveAndFind";
+import { searchSummary } from "./summary";
 
 /** Sections folded under "More options"; a link to one (#minimum-match) opens the fold. */
 const MORE_IDS = [
@@ -52,6 +53,26 @@ function useScrollToHash(hash: string, ready: boolean) {
   }, [hash, ready]);
 }
 
+/** What Tailr looks for, said back in one sentence, so you can check it at a glance. */
+function Summary({
+  settings,
+  options,
+}: {
+  settings: CompleteSettings;
+  options: Parameters<typeof searchSummary>[1];
+}) {
+  const summary = searchSummary(settings, options);
+  if (!summary.roles)
+    return <>Add a job title so Tailr knows what to look for.</>;
+  return (
+    <>
+      Tailr looks for{" "}
+      <span className="font-semibold text-ink">{summary.roles}</span> jobs{" "}
+      {summary.where}, {summary.pay}. Changes save as you make them.
+    </>
+  );
+}
+
 /** Search settings: what Tailr looks for, with the rarely changed ones folded away. */
 export function RadarPage() {
   const editor = useRadarEditor();
@@ -63,14 +84,17 @@ export function RadarPage() {
 
   if (editor.error)
     return (
-      <p role="alert" className="p-10 text-pin">
-        {editor.error.message}
-      </p>
+      <div className="page-wrap pb-16 pt-8 lg:pt-10">
+        <h1 className="type-title">Search settings</h1>
+        <p role="alert" className="mt-4 text-pin">
+          {editor.error.message}
+        </p>
+      </div>
     );
   if (!settings) {
     return (
       <div className="grid min-h-[60vh] place-items-center">
-        <Spinner className="size-7 text-ink-3" />
+        <Spinner className="size-7 text-ink-3" label="Loading your search" />
       </div>
     );
   }
@@ -88,14 +112,16 @@ export function RadarPage() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-[80rem] px-5 pb-16 pt-8 sm:px-8 lg:px-10 xl:px-16 lg:pt-12">
-      <div className="max-w-[48rem]">
-        <header>
+    <div className="page-wrap pb-16 pt-8 lg:pt-10">
+      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,48rem)_minmax(18rem,22rem)] lg:justify-between">
+        <header className="min-w-0 lg:col-start-1 lg:row-start-1">
           <h1 className="type-title">Search settings</h1>
-          <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-2">
-            {editor.exists
-              ? "What Tailr looks for on LinkedIn and JobStreet each morning. Changes save as you make them."
-              : "We filled this in from your CV. Check the job titles and places, then save: Tailr starts searching right away."}
+          <p className="mt-4 max-w-[44rem] text-[1.1875rem] leading-[1.45] text-ink-2">
+            {editor.exists ? (
+              <Summary settings={settings} options={options.data} />
+            ) : (
+              "We filled this in from your CV. Check the job titles and places, then save: Tailr starts searching right away."
+            )}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
             {findButton}
@@ -108,7 +134,7 @@ export function RadarPage() {
             ) : (
               <Link
                 to="/profile"
-                className="font-semibold text-chalk underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 items-center font-semibold underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal"
               >
                 Back to my profile
               </Link>
@@ -116,19 +142,27 @@ export function RadarPage() {
           </div>
         </header>
 
-        <div className="mt-12 flex flex-col gap-12">
+        <div className="flex min-w-0 flex-col gap-12 lg:col-start-1 lg:row-start-2">
           <RolesSection settings={settings} set={set} />
           <WhereSection settings={settings} set={set} options={options.data} />
           <PaySection settings={settings} set={set} />
-          <PreviewLine
-            preview={editor.preview}
-            scanning={editor.scanning}
-            error={editor.previewError}
-            freshness={settings.freshness_days}
-            hasRoles={settings.roles.length > 0}
-            outdated={editor.previewOutdated}
-            onRescan={editor.scan}
-          />
+        </div>
+
+        <aside className="min-w-0 lg:col-start-2 lg:row-span-4 lg:row-start-1">
+          <div className="lg:sticky lg:top-6">
+            <PreviewLine
+              preview={editor.preview}
+              scanning={editor.scanning}
+              error={editor.previewError}
+              freshness={settings.freshness_days}
+              hasRoles={settings.roles.length > 0}
+              outdated={editor.previewOutdated}
+              onRescan={editor.scan}
+            />
+          </div>
+        </aside>
+
+        <div className="min-w-0 lg:col-start-1 lg:row-start-3">
           <Disclosure
             title="More options"
             summary="Level, words to require or leave out, search times, minimum match and job sites."
@@ -154,7 +188,7 @@ export function RadarPage() {
           </Disclosure>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="rule-dots-top flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3 pt-6 lg:col-start-1 lg:row-start-4">
           {findButton}
           <p className="min-w-[min(100%,18rem)] flex-1 text-[0.9375rem] text-ink-2">
             {editor.exists

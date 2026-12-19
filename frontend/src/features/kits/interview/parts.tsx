@@ -6,24 +6,23 @@ import { cn } from "@/lib/cn";
 import type { Mark, Story } from "./api";
 import { KIND_LABEL, type Card } from "./model";
 
+/** Each kind of question prints as its own chip in the two inks: filled or outlined. */
 const KIND_TONE: Record<Card["kind"], string> = {
-  role: "bg-chalk-soft text-chalk",
+  role: "[--label-bg:var(--teal-deep)] [--label-fg:var(--on-deep)] [--label-edge:transparent]",
   experience:
-    "bg-[color-mix(in_oklab,var(--fit-strong)_13%,transparent)] text-fit-strong",
-  gap: "bg-[color-mix(in_oklab,var(--fit-stretch)_15%,transparent)] text-fit-stretch",
-  situational: "bg-surface-2 text-ink-2",
-  motivation: "bg-[color-mix(in_oklab,var(--tape)_26%,transparent)] text-ink",
-  likely: "bg-surface-2 text-ink-2",
+    "[--label-bg:transparent] [--label-fg:var(--teal-deep)] [--label-edge:var(--teal-deep)]",
+  gap: "[--label-bg:transparent] [--label-fg:var(--ink)] [--label-edge:var(--pink)]",
+  situational:
+    "[--label-bg:transparent] [--label-fg:var(--ink)] [--label-edge:var(--ink)]",
+  motivation:
+    "[--label-bg:var(--pink)] [--label-fg:var(--on-pink)] [--label-edge:transparent]",
+  likely:
+    "[--label-bg:transparent] [--label-fg:var(--ink-2)] [--label-edge:var(--ink-3)]",
 };
 
 export function KindTag({ kind }: { kind: Card["kind"] }) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-[4px] px-2 py-0.5 text-[0.8125rem] font-semibold",
-        KIND_TONE[kind],
-      )}
-    >
+    <span className={cn("label-chip", KIND_TONE[kind])}>
       {KIND_LABEL[kind]}
     </span>
   );
@@ -60,18 +59,18 @@ export function MarkButtons({
             aria-keyshortcuts={keys ? option.key : undefined}
             onClick={() => onMark(on ? null : option.value)}
             className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 rounded-[5px] border-[1.5px] px-3 text-[0.875rem] font-semibold transition-colors",
+              "inline-flex min-h-10 items-center gap-1.5 rounded-[3px] px-3.5 text-[0.875rem] font-semibold transition-colors",
               on && option.value === "confident"
-                ? "border-fit-strong bg-fit-strong text-surface"
+                ? "bg-teal-deep text-on-deep"
                 : on
-                  ? "border-fit-stretch bg-fit-stretch text-surface"
-                  : "border-line-strong text-ink-2 hover:border-ink-3 hover:text-ink",
+                  ? "bg-pink text-on-pink"
+                  : "text-ink shadow-[inset_0_0_0_1.75px_var(--ink)] hover:bg-pink-tint",
             )}
           >
             <Icon className="size-4 shrink-0" aria-hidden />
             {option.label}
             {keys && (
-              <kbd className="ml-0.5 hidden rounded border border-current/30 px-1 text-[0.6875rem] font-medium opacity-70 sm:inline">
+              <kbd className="ml-0.5 hidden rounded-[2px] border border-current/40 px-1 text-[0.6875rem] font-semibold sm:inline">
                 {option.key}
               </kbd>
             )}
@@ -92,8 +91,8 @@ export function Sources({
   const sources = sourcesFor(factIds, facts);
   if (!sources.length) return null;
   return (
-    <div className="mt-3 flex gap-1.5 text-[0.8125rem] text-ink-3">
-      <Quote className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+    <div className="mt-3 flex gap-1.5 text-[0.8125rem] text-ink-2">
+      <Quote className="mt-0.5 size-3.5 shrink-0 text-teal-deep" aria-hidden />
       <p>
         <span className="font-medium">From your profile: </span>
         {sources.map((s) => `${s.text} (${s.owner})`).join(" / ")}
@@ -108,10 +107,7 @@ export function WithPrompts({ text }: { text: string }) {
     <>
       {text.split(/(\[[^\]]+\])/).map((part, index) =>
         part.startsWith("[") && part.endsWith("]") ? (
-          <mark
-            key={index}
-            className="rounded-[4px] bg-[color-mix(in_oklab,var(--tape)_35%,transparent)] px-1 text-ink"
-          >
+          <mark key={index} className="highlight text-ink">
             {part}
           </mark>
         ) : (
@@ -143,7 +139,7 @@ export function StoryBlock({ card, facts }: { card: Card; facts: FactRef[] }) {
             <li key={part.key} className="flex gap-3">
               <span
                 aria-hidden
-                className="type-figure grid size-7 shrink-0 place-items-center rounded-[4px] bg-chalk-soft text-[0.875rem] text-chalk"
+                className="type-figure grid size-7 shrink-0 place-items-center rounded-[2px] bg-teal-tint text-[1rem] text-teal-deep"
               >
                 {part.letter}
               </span>

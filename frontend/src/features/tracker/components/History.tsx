@@ -25,10 +25,10 @@ export function History({ events }: { events: Event[] }) {
       {events.map((event) => (
         <li
           key={event.id}
-          className="flex items-baseline justify-between gap-4 border-b border-line py-2 text-[0.875rem] last:border-b-0"
+          className="rule-dots flex items-baseline justify-between gap-4 py-2.5 text-[0.9375rem] last:bg-none"
         >
           <span>{sentence(event)}</span>
-          <span className="shrink-0 text-ink-3">{dayLabel(event.at)}</span>
+          <span className="shrink-0 text-ink-2">{dayLabel(event.at)}</span>
         </li>
       ))}
     </ol>

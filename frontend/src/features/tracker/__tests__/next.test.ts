@@ -12,7 +12,7 @@ describe("the next thing to do on each card", () => {
     });
     expect(
       nextAction(app("a", { stage: "preparing", kit_status: "ready" }), NOW),
-    ).toEqual({ text: "Ready: check it and send it", tone: "act" });
+    ).toEqual({ text: "Check it, then send it", tone: "act" });
     expect(
       nextAction(app("a", { stage: "preparing", kit_status: "building" }), NOW)
         .tone,

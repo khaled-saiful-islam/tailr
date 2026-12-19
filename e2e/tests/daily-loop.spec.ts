@@ -5,14 +5,15 @@ test.beforeEach(async ({ page }) => {
   await signIn(page, DEMO.email, DEMO.password);
 });
 
-test("home: today's jobs, what needs you and this week", async ({ page }) => {
+test("home: today's jobs and what needs you", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    /new jobs? (today|yesterday|on \w+)|No new jobs|Searching for new jobs|first jobs/,
+    /needs? you today|first search|what job you want|Searching/i,
   );
   await expect(page.getByRole("heading", { name: /Needs you now/ })).toBeVisible();
-  await expect(page.getByRole("region", { name: "This week" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /see your jobs/i }).first()).toBeVisible();
+  await expect(page.getByRole("region", { name: "This week" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "My applications" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /All jobs/ }).first()).toBeVisible();
   await fitsTheScreen(page);
   await accessible(page);
 });

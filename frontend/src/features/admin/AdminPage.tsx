@@ -1,9 +1,10 @@
-import { ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { useMe } from "@/features/auth/api";
+import { HeroFigure, PageHero } from "@/features/profile/components/PageHero";
+import { Section } from "@/features/profile/components/Section";
 import { PROFILE_PAGE } from "@/features/profile/layout";
 import { cn } from "@/lib/cn";
 import { useOverview, type Overview } from "./api";
@@ -14,30 +15,14 @@ import { UserSheet } from "./components/UserSheet";
 import { UsersPanel } from "./components/UsersPanel";
 import { compact, exact } from "./format";
 
-function Card({
-  title,
-  children,
-  className,
-}: {
-  title: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <section aria-label={title} className={className}>
-      <h2 className="type-heading border-b-2 border-ink pb-3">{title}</h2>
-      <div className="mt-4">{children}</div>
-    </section>
-  );
-}
-
+/** The figures under the title, on a dotted rule: each a display number with its note. */
 function Figures({ overview }: { overview: Overview }) {
-  const figures = [
-    {
-      label: "People",
-      value: exact(overview.users),
-      note: `${overview.active_7d} active and ${overview.new_7d} new this week`,
-    },
+  const figures: {
+    label: string;
+    value: string;
+    note: string;
+    warn?: boolean;
+  }[] = [
     {
       label: "Disabled",
       value: exact(overview.disabled),
@@ -47,7 +32,7 @@ function Figures({ overview }: { overview: Overview }) {
       label: "AI tokens, 24 hours",
       value: compact(overview.tokens_24h),
       note: `${exact(overview.calls_24h)} calls, ${exact(overview.errors_24h)} failed`,
-      tone: overview.errors_24h > 0 ? "warn" : undefined,
+      warn: overview.errors_24h > 0,
     },
     {
       label: "Default daily allowance",
@@ -58,27 +43,20 @@ function Figures({ overview }: { overview: Overview }) {
     },
   ];
   return (
-    <dl className="grid grid-cols-2 border-y border-line lg:grid-cols-4">
-      {figures.map((figure, index) => (
-        <div
-          key={figure.label}
-          className={cn(
-            "py-5 pr-4",
-            index % 2 === 1 && "border-l border-line pl-4 lg:pl-5",
-            index === 2 && "lg:border-l lg:border-line lg:pl-5",
-            index >= 2 && "border-t border-line lg:border-t-0",
-          )}
-        >
-          <dt className="text-[0.875rem] text-ink-2">{figure.label}</dt>
-          <dd className="type-figure mt-1 text-[2.25rem] leading-none">
+    <dl className="rule-dots-top mt-6 grid gap-x-8 gap-y-4 pt-4 sm:grid-cols-3">
+      {figures.map((figure) => (
+        <div key={figure.label} className="flex flex-col">
+          <dt className="order-2 text-[0.875rem] font-semibold">
+            {figure.label}
+          </dt>
+          <dd className="type-figure order-1 text-[2.25rem] leading-none">
             {figure.value}
           </dd>
           <dd
-            className={
-              figure.tone === "warn"
-                ? "mt-2 text-[0.8125rem] font-medium text-fit-stretch"
-                : "mt-2 text-[0.8125rem] text-ink-3"
-            }
+            className={cn(
+              "order-3 mt-0.5 text-[0.8125rem]",
+              figure.warn ? "font-semibold text-pink-deep" : "text-ink-2",
+            )}
           >
             {figure.note}
           </dd>
@@ -90,18 +68,31 @@ function Figures({ overview }: { overview: Overview }) {
 
 function NotForYou() {
   return (
-    <div className="mx-auto max-w-[34rem] px-5 py-20 text-center">
-      <span className="mx-auto grid size-12 place-items-center rounded-full bg-surface-2 text-ink-2">
-        <ShieldCheck className="size-6" aria-hidden />
-      </span>
-      <h1 className="type-heading mt-5">This page is for administrators</h1>
-      <p className="mt-2 text-ink-2">
-        It's where admins look after accounts and AI use. Everything you need is
-        on your own pages.
-      </p>
-      <Button asChild variant="secondary" className="mt-6">
-        <Link to="/">Back to today</Link>
-      </Button>
+    <div className="page-wrap py-16 sm:py-24">
+      <div className="mx-auto flex max-w-[34rem] flex-col items-start gap-5 sm:flex-row sm:gap-8">
+        <p aria-hidden className="rubber-stamp shrink-0">
+          <small>For</small>
+          <b>Admins</b>
+        </p>
+        <div>
+          <h1 className="type-heading">This page is for administrators</h1>
+          <p className="mt-2 text-ink-2">
+            It's where admins look after accounts and AI use. Everything you
+            need is on your own pages.
+          </p>
+          <Button asChild variant="secondary" className="mt-6">
+            <Link to="/">Back to today</Link>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Loading({ className }: { className?: string }) {
+  return (
+    <div className={cn("grid place-items-center", className)}>
+      <Spinner className="size-6 text-ink-3" />
     </div>
   );
 }
@@ -124,77 +115,78 @@ export function AdminPage() {
       { replace: !id },
     );
 
-  if (me.isPending) {
-    return (
-      <div className="grid min-h-[50vh] place-items-center">
-        <Spinner className="size-7 text-ink-3" />
+  if (me.isPending) return <Loading className="min-h-[50vh]" />;
+  if (!isAdmin) return <NotForYou />;
+
+  const data = overview.data;
+  let body: ReactNode;
+  if (overview.isPending) body = <Loading className="min-h-40" />;
+  else if (overview.isError)
+    body = (
+      <p role="alert" className="text-pink-deep">
+        {overview.error.message}
+      </p>
+    );
+  else
+    body = (
+      <div className="flex flex-col gap-14">
+        <div className="grid gap-14 lg:grid-cols-2 lg:items-start lg:gap-12 xl:gap-20">
+          <Section title="AI use">
+            <UsageChart
+              days={overview.data.days}
+              caption="Tokens a day, last 14 days"
+            />
+            <p className="rule-dots-top mt-5 pt-4 text-[0.875rem] text-ink-2">
+              Last 30 days:{" "}
+              <span className="type-figure text-[1.0625rem] text-ink">
+                {exact(overview.data.tokens_30d)}
+              </span>{" "}
+              tokens. Each person's own allowance resets on a rolling 24 hours.
+            </p>
+          </Section>
+          <Section title="What the AI did, last 30 days">
+            <Purposes items={overview.data.purposes_30d} />
+          </Section>
+        </div>
+        <Section title="Job sites, last 24 hours">
+          <Sources sources={overview.data.sources} />
+        </Section>
       </div>
     );
-  }
-  if (!isAdmin) return <NotForYou />;
 
   return (
     <div className={PROFILE_PAGE}>
-      <header>
-        <h1 className="type-title">Admin</h1>
-        <p className="mt-3 max-w-[40rem] text-[1.0625rem] leading-relaxed text-ink-2">
-          Who uses Tailr, how much AI they use, and whether the job sites are
-          answering. Open a person to change their access.
-        </p>
-      </header>
-
-      <div className="mt-8">
-        {overview.isPending ? (
-          <div className="grid min-h-40 place-items-center">
-            <Spinner className="size-6 text-ink-3" />
-          </div>
-        ) : overview.isError ? (
-          <p role="alert" className="text-pin">
-            {overview.error.message}
-          </p>
-        ) : (
-          <div className="flex flex-col gap-14">
-            <Figures overview={overview.data} />
-            <div className="grid gap-14 lg:grid-cols-2 lg:items-start lg:gap-12">
-              <Card title="AI use">
-                <UsageChart
-                  days={overview.data.days}
-                  caption="Tokens a day, last 14 days"
-                />
-                <p className="mt-5 border-t border-line pt-4 text-[0.875rem] text-ink-2">
-                  Last 30 days:{" "}
-                  <span className="type-figure text-ink">
-                    {exact(overview.data.tokens_30d)}
-                  </span>{" "}
-                  tokens. Each person's own allowance resets on a rolling 24
-                  hours.
-                </p>
-              </Card>
-              <Card title="What the AI did, last 30 days">
-                <Purposes items={overview.data.purposes_30d} />
-              </Card>
-            </div>
-            <Card title="Job sites, last 24 hours">
-              <Sources sources={overview.data.sources} />
-            </Card>
-          </div>
+      <PageHero
+        figure={
+          data ? (
+            <HeroFigure
+              above="Tailr has"
+              value={exact(data.users)}
+              below={data.users === 1 ? "person" : "people"}
+            />
+          ) : undefined
+        }
+        title="Admin"
+        lede="Who uses Tailr, how much AI they use, and whether the job sites are answering. Open a person to change their access."
+      >
+        {data && (
+          <>
+            <p className="mt-3 text-[0.9375rem] font-semibold">
+              {data.active_7d} active and {data.new_7d} new this week.
+            </p>
+            <Figures overview={data} />
+          </>
         )}
-      </div>
+      </PageHero>
 
-      <section aria-labelledby="people-heading" className="mt-14">
-        <h2
-          id="people-heading"
-          className="type-heading border-b-2 border-ink pb-3"
-        >
-          People
-        </h2>
-        <div className="mt-4">
-          <UsersPanel
-            defaultBudget={overview.data?.default_budget ?? 0}
-            onOpen={setOpen}
-          />
-        </div>
-      </section>
+      <div className="mt-12 lg:mt-14">{body}</div>
+
+      <Section title="People" className="mt-14">
+        <UsersPanel
+          defaultBudget={data?.default_budget ?? 0}
+          onOpen={setOpen}
+        />
+      </Section>
 
       <UserSheet
         id={openId}

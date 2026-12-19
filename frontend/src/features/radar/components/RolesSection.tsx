@@ -47,22 +47,22 @@ export function RolesSection({ settings, set }: SectionProps) {
         </p>
       )}
       {ideas.length > 0 && (
-        <div className="mt-5 border-l border-chalk pl-4">
+        <div className="chalk-mark mt-5 px-4 py-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <p className="type-label text-chalk">Suggested from your CV</p>
+            <p className="type-label text-teal-deep">Suggested from your CV</p>
             <button
               type="button"
               onClick={suggest.dismiss}
-              className="rounded-[6px] text-[0.875rem] font-semibold text-ink-2 hover:text-ink"
+              className="inline-flex min-h-9 items-center rounded-[2px] text-[0.875rem] font-semibold text-ink-2 hover:text-ink hover:underline"
             >
               Hide suggestions
             </button>
           </div>
-          <ul className="mt-3 flex flex-col gap-2">
+          <ul className="mt-2">
             {ideas.map((idea) => (
               <li
                 key={idea.title}
-                className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1"
+                className="rule-dots flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-2.5 last:bg-none"
               >
                 <span className="min-w-[min(100%,14rem)] flex-1">
                   <span className="block font-semibold">{idea.title}</span>
@@ -93,7 +93,7 @@ export function RolesSection({ settings, set }: SectionProps) {
               roles.{" "}
               <button
                 type="button"
-                className="font-semibold text-chalk hover:underline"
+                className="font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal"
                 onClick={() => set({ seniority: answer.seniority })}
               >
                 Use these levels

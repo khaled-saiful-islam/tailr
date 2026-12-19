@@ -13,12 +13,12 @@ export function Timer({ timer }: { timer: TimerState }) {
     <div className="flex items-center gap-2">
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[0.875rem] font-semibold tabular-nums",
+          "inline-flex min-h-9 items-center gap-1.5 rounded-[2px] px-2.5 py-1 text-[0.875rem] font-semibold tabular-nums",
           done
-            ? "bg-pin-soft text-pin"
+            ? "bg-pink text-on-pink"
             : timer.left <= 20 && timer.running
-              ? "bg-[color-mix(in_oklab,var(--fit-stretch)_15%,transparent)] text-fit-stretch"
-              : "bg-surface-2 text-ink-2",
+              ? "bg-pink-tint text-pink-deep"
+              : "bg-teal-tint text-ink",
         )}
       >
         <TimerIcon className="size-3.5" aria-hidden />
@@ -37,7 +37,7 @@ export function Timer({ timer }: { timer: TimerState }) {
               ? "Restart the timer"
               : "Start a two-minute timer"
         }
-        className="grid size-9 place-items-center rounded-control border-[1.5px] border-line-strong text-ink-2 hover:border-ink-3 hover:text-ink"
+        className="grid size-10 place-items-center rounded-full text-ink-2 shadow-[inset_0_0_0_1.5px_var(--ink-3)] transition-colors hover:bg-teal-tint hover:text-ink"
       >
         <Icon className="size-4" aria-hidden />
       </button>

@@ -41,6 +41,13 @@ export const STAGE_HINT: Record<Stage, string> = {
   rejected: "They said no this time. Every no is practice.",
 };
 
+/** The ink a stage prints in (data-stage in inks.css); "Not successful" prints as closed. */
+export type StageInk = Exclude<Stage, "rejected"> | "closed";
+
+export function inkOf(stage: Stage): StageInk {
+  return stage === "rejected" ? "closed" : stage;
+}
+
 export function isStage(value: string | null): value is Stage {
   return value !== null && (STAGES as string[]).includes(value);
 }

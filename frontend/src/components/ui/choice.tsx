@@ -11,8 +11,8 @@ interface Option<T extends string | number> {
 }
 
 /**
- * Small flat tags for picking several options (or one, with `single`).
- * A picked tag fills with the primary colour; the check makes the state clear without colour.
+ * Round chips for picking several options (or one, with `single`). A picked chip prints
+ * solid black; the check makes the state clear without colour.
  */
 export function ToggleChips<T extends string | number>({
   options,
@@ -47,10 +47,10 @@ export function ToggleChips<T extends string | number>({
             title={option.hint}
             onClick={() => toggle(option.value)}
             className={cn(
-              "flex min-h-9 items-center gap-1.5 rounded-[5px] border-[1.5px] px-3 py-1 text-left text-[0.875rem] font-semibold transition-[background-color,border-color,color] duration-150",
+              "flex min-h-10 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 py-1.5 text-left text-[0.875rem] font-semibold transition-[background-color,border-color,color] duration-150",
               on
-                ? "border-primary bg-primary text-primary-ink"
-                : "border-line-strong bg-surface text-ink-2 hover:border-ink-3 hover:text-ink",
+                ? "border-ink bg-ink text-canvas"
+                : "border-ink-3 text-ink hover:bg-pink-tint",
             )}
           >
             {on && (
@@ -117,20 +117,20 @@ export function ChipInput({
       <div
         className={cn(
           inputClass,
-          "flex min-h-11 flex-wrap items-center gap-1.5 px-2 py-1.5 focus-within:border-chalk focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--chalk)_22%,transparent)]",
+          "flex min-h-11 flex-wrap items-center gap-1.5 px-2 py-1.5 focus-within:border-focus focus-within:shadow-[0_0_0_1.5px_var(--focus)]",
         )}
       >
         {value.map((item) => (
           <span
             key={item}
-            className="flex items-center gap-1 rounded-[4px] border border-line-strong bg-surface-2 py-0.5 pl-2.5 pr-0.5 text-[0.875rem] font-semibold"
+            className="flex items-center gap-1 rounded-[2px] py-0.5 pl-2.5 pr-0.5 text-[0.875rem] font-semibold shadow-[inset_0_0_0_1.25px_var(--ink-3)]"
           >
             {item}
             <button
               type="button"
               onClick={() => onChange(value.filter((v) => v !== item))}
               aria-label={`Remove ${item}`}
-              className="grid size-6 place-items-center rounded-[3px] text-ink-2 hover:bg-pin-soft hover:text-pin"
+              className="grid size-6 place-items-center rounded-full text-ink-2 hover:bg-pin-soft hover:text-pin"
             >
               <X className="size-3.5" />
             </button>
@@ -185,12 +185,12 @@ export function Slider({
         className="relative flex h-6 touch-none select-none items-center"
         aria-label={label}
       >
-        <RadixSlider.Track className="relative h-1.5 grow overflow-hidden rounded-[2px] bg-surface-3">
+        <RadixSlider.Track className="relative h-2.5 grow overflow-hidden border-y-[1.5px] border-teal">
           <RadixSlider.Range className="absolute h-full bg-tape" />
         </RadixSlider.Track>
         <RadixSlider.Thumb
           aria-valuetext={format(value)}
-          className="block h-6 w-3.5 rounded-[4px] border-2 border-ink bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk"
+          className="block h-7 w-3.5 rounded-[2px] border-2 border-ink bg-surface"
         />
       </RadixSlider.Root>
     </div>
@@ -233,7 +233,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex flex-wrap gap-0.5 rounded-control border-[1.5px] border-line-strong bg-surface p-0.5"
+      className="inline-flex flex-wrap gap-1.5"
     >
       {options.map((option, index) => {
         const on = option.value === value;
@@ -248,15 +248,15 @@ export function Segmented<T extends string>({
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => move(event, index)}
             className={cn(
-              "rounded-[6px] font-semibold transition-[background-color,color] duration-150",
+              "rounded-[3px] font-semibold transition-[background-color,color,box-shadow] duration-150",
               size === "sm"
-                ? "h-7 px-2.5 text-[0.8125rem]"
-                : "h-8 px-3.5 text-[0.875rem]",
-              // The pick fills with the primary colour (pressboard blue, or tape yellow in
-              // dark), the same as a primary button, so it reads at once.
+                ? "min-h-9 px-3 text-[0.8125rem]"
+                : "min-h-10 px-3.5 text-[0.875rem]",
+              // The pick prints solid teal, the same ink as a primary button, so it reads
+              // at once; the others are black outlines.
               on
-                ? "bg-primary text-primary-ink"
-                : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+                ? "bg-teal-deep text-on-deep hover:bg-over"
+                : "text-ink shadow-[inset_0_0_0_1.75px_var(--ink)] hover:bg-pink-tint",
             )}
           >
             {option.label}

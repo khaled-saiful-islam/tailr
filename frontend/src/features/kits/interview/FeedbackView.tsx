@@ -15,9 +15,9 @@ const SCORES: { key: keyof Attempt["feedback"]["scores"]; label: string }[] = [
 ];
 
 function tone(score: number): string {
-  if (score >= 4) return "bg-fit-strong";
-  if (score === 3) return "bg-fit-good";
-  return "bg-fit-stretch";
+  if (score >= 4) return "bg-teal-deep";
+  if (score === 3) return "bg-over";
+  return "bg-pink";
 }
 
 function Meter({ label, score }: { label: string; score: number }) {
@@ -63,10 +63,10 @@ function List({
   const Icon = icon === "check" ? Check : icon === "arrow" ? ArrowRight : Info;
   const color =
     icon === "check"
-      ? "text-fit-strong"
+      ? "text-teal-deep"
       : icon === "arrow"
-        ? "text-chalk"
-        : "text-fit-stretch";
+        ? "text-ink"
+        : "text-pink-deep";
   return (
     <div>
       <h5 className="type-label text-ink-2">{title}</h5>
@@ -85,10 +85,7 @@ function List({
 export function FeedbackView({ attempt }: { attempt: Attempt }) {
   const feedback = attempt.feedback;
   return (
-    <div
-      className="flex flex-col gap-5 border-t-2 border-ink pt-4"
-      aria-live="polite"
-    >
+    <div className="rule-top flex flex-col gap-5" aria-live="polite">
       <div>
         <h4 className="font-semibold">{feedback.verdict}</h4>
         <p className="mt-1 text-[0.875rem] text-ink-2">
@@ -120,10 +117,10 @@ export function FeedbackView({ attempt }: { attempt: Attempt }) {
               Copy
             </Button>
           </div>
-          <p className="mt-2 rounded-control border border-line bg-surface p-3.5 leading-relaxed">
+          <p className="chalk-mark mt-2 leading-relaxed">
             <WithPrompts text={feedback.better_answer} />
           </p>
-          <p className="mt-1.5 text-[0.8125rem] text-ink-3">
+          <p className="mt-1.5 text-[0.8125rem] text-ink-2">
             Built only from what you wrote and your profile. Fill in the
             highlighted parts with your own details, then say it in your own
             words.

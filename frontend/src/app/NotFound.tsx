@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/Button";
 /** An address with no page: say so plainly, and offer the one way back. */
 export function NotFound() {
   return (
-    <div className="mx-auto w-full max-w-[80rem] px-5 pb-16 pt-10 sm:px-8 lg:px-10 xl:px-16 lg:pt-16">
+    <div className="page-wrap pb-16 pt-10 lg:pt-16">
       <div className="max-w-[44rem]">
-        <h1 className="type-display">We couldn't find that page.</h1>
+        <h1 className="type-display">
+          We couldn't <span className="highlight">find</span> that page.
+        </h1>
         <p className="mt-4 text-[1.1875rem] leading-relaxed text-ink-2">
           The link may be old, or the page has moved.{" "}
           <span className="type-figure text-ink-3">Error 404.</span>

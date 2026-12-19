@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Segmented } from "@/components/ui/choice";
 import { Spinner } from "@/components/ui/Spinner";
 import { inputClass } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
@@ -23,13 +24,21 @@ export function Badges({ user }: { user: AdminUser }) {
   const badges = [
     user.role === "admin" && {
       label: "Admin",
-      className: "bg-surface-3 text-ink",
+      className:
+        "[--label-bg:var(--teal-deep)] [--label-edge:var(--teal-deep)] [--label-fg:var(--on-deep)]",
     },
-    !user.is_active && { label: "Disabled", className: "bg-pin-soft text-pin" },
-    !user.ai_enabled && { label: "AI off", className: "bg-tape-soft text-ink" },
+    !user.is_active && {
+      label: "Disabled",
+      className:
+        "[--label-bg:var(--pink-deep)] [--label-edge:var(--pink-deep)] [--label-fg:var(--on-deep)]",
+    },
+    !user.ai_enabled && {
+      label: "AI off",
+      className: "[--label-edge:var(--pink)] [--label-fg:var(--ink)]",
+    },
     user.is_demo && {
       label: "Demo",
-      className: "border border-line-strong text-ink-2",
+      className: "[--label-edge:var(--ink-3)] [--label-fg:var(--ink-2)]",
     },
   ].filter(Boolean) as { label: string; className: string }[];
   if (!badges.length) return null;
@@ -38,10 +47,7 @@ export function Badges({ user }: { user: AdminUser }) {
       {badges.map((badge) => (
         <span
           key={badge.label}
-          className={cn(
-            "rounded-[3px] px-1.5 py-0.5 text-[0.75rem] font-semibold",
-            badge.className,
-          )}
+          className={cn("label-chip text-[0.75rem]", badge.className)}
         >
           {badge.label}
         </span>
@@ -59,16 +65,20 @@ export function Allowance({ used, budget }: { used: number; budget: number }) {
         <span className="type-figure" title={`${exact(used)} tokens`}>
           {compact(used)}
         </span>
-        <span className="text-ink-3">
+        <span className="text-ink-2">
           {budget > 0 ? ` of ${compact(budget)}` : " (no limit)"}
         </span>
       </span>
       {budget > 0 && (
-        <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-surface-3">
+        <span className="mt-1.5 block h-2 bg-surface-3">
           <span
             className={cn(
-              "block h-full rounded-full",
-              part >= 0.9 ? "bg-pin" : part >= 0.6 ? "bg-tape-deep" : "bg-ink",
+              "ink-speckle block h-full",
+              part >= 0.9
+                ? "bg-pink-deep"
+                : part >= 0.6
+                  ? "bg-pink"
+                  : "bg-teal-deep",
             )}
             style={{ width: `${Math.max(part * 100, used ? 2 : 0)}%` }}
           />
@@ -93,19 +103,19 @@ function Row({
         type="button"
         onClick={() => onOpen(user.id)}
         className={cn(
-          "grid w-full gap-3 border-b border-line px-1 py-4 text-left transition-colors hover:bg-surface-2/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chalk lg:items-center lg:gap-5",
+          "rule-dots group grid w-full gap-3 px-1 py-4 text-left transition-colors hover:bg-surface-2/70 focus-visible:-outline-offset-2 lg:items-center lg:gap-5",
           COLUMNS,
         )}
       >
         <span className="flex min-w-0 items-start gap-3">
           <span
             aria-hidden
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-3 text-[0.8125rem] font-bold"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-teal-tint text-[0.8125rem] font-bold"
           >
             {initials(user.name)}
           </span>
           <span className="min-w-0">
-            <span className="block font-semibold leading-snug">
+            <span className="block font-semibold leading-snug decoration-pink decoration-2 underline-offset-[0.25em] group-hover:underline">
               {user.name}
             </span>
             <span className="block text-[0.875rem] text-ink-2 [overflow-wrap:anywhere]">
@@ -120,7 +130,7 @@ function Row({
         <span className="text-[0.875rem] text-ink-2">
           {user.last_login_at ? (
             <>
-              <span className="text-ink-3 lg:hidden">Last signed in </span>
+              <span className="text-ink-2 lg:hidden">Last signed in </span>
               {relativeTime(user.last_login_at)}
             </>
           ) : (
@@ -131,7 +141,7 @@ function Row({
           )}
         </span>
         <span>
-          <span className="block text-[0.8125rem] text-ink-3 lg:hidden">
+          <span className="block text-[0.8125rem] text-ink-2 lg:hidden">
             AI in the last 24 hours
           </span>
           <Allowance
@@ -140,7 +150,7 @@ function Row({
           />
         </span>
         <span className="text-[0.875rem]">
-          <span className="text-ink-3 lg:hidden">30 days </span>
+          <span className="text-ink-2 lg:hidden">30 days </span>
           <span
             className="type-figure"
             title={`${exact(user.tokens_30d)} tokens`}
@@ -186,45 +196,29 @@ export function UsersPanel({
               setPage(0);
             }}
             placeholder="Name, email or username"
-            className={cn(inputClass, "h-10 pl-9 pr-3")}
+            className={cn(inputClass, "h-11 pl-9 pr-3")}
           />
         </label>
-        <div
-          role="radiogroup"
-          aria-label="Show"
-          className="flex flex-wrap gap-2"
-        >
-          {FILTERS.map((filter) => {
-            const on = status === filter.key;
-            return (
-              <button
-                key={filter.key}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                onClick={() => {
-                  setStatus(filter.key);
-                  setPage(0);
-                }}
-                className={cn(
-                  "h-9 rounded-control border px-4 text-[0.875rem] font-semibold transition-colors",
-                  on
-                    ? "border-primary bg-primary text-primary-ink"
-                    : "border-line-strong text-ink-2 hover:text-ink",
-                )}
-              >
-                {filter.label}
-              </button>
-            );
-          })}
-        </div>
+        <Segmented
+          label="Show"
+          size="sm"
+          options={FILTERS.map((filter) => ({
+            value: filter.key,
+            label: filter.label,
+          }))}
+          value={status}
+          onChange={(next) => {
+            setStatus(next);
+            setPage(0);
+          }}
+        />
       </div>
 
-      <div className="mt-5 border-t border-line">
+      <div className="mt-5">
         <div
           aria-hidden
           className={cn(
-            "hidden gap-5 border-b border-line px-1 py-2.5 text-[0.8125rem] font-medium text-ink-3 lg:grid",
+            "rule-dots hidden gap-5 px-1 py-2.5 text-[0.8125rem] font-semibold text-ink-2 lg:grid",
             COLUMNS,
           )}
         >
@@ -238,7 +232,7 @@ export function UsersPanel({
             <Spinner className="size-6 text-ink-3" />
           </div>
         ) : users.isError ? (
-          <p role="alert" className="p-5 text-pin">
+          <p role="alert" className="p-5 text-pink-deep">
             {users.error.message}
           </p>
         ) : users.data.items.length === 0 ? (

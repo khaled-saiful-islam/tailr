@@ -1,0 +1,261 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Tailr's inks: a two-ink risograph print run.
+   Teal ink carries the structure (rules, ticks, halftones); the second ink (fluoro
+   pink, see "The second ink" at the end) marks what needs attention; where the two
+   cross they overprint into deep navy. Body text is
+   crisp riso black on uncoated off-white paper with a fine grain behind it.
+   Dark mode prints the same inks on black stock and blends by lightening.
+
+   Components use the semantic names only, never hex. The older names (canvas,
+   surface, tape, chalk, pin, hue-*, fit-*) stay as aliases onto these inks so every
+   page reads riso before its own redesign. Every text pair meets WCAG AA (4.5:1).
+   ───────────────────────────────────────────────────────────────────────── */
+:root {
+  /* Paper and black. */
+  --paper: #f2f0ea;
+  --ink: #211e1f;
+  --ink-2: #47423f;
+  --ink-3: #69625e;
+
+  /* The two inks, their overprint, and the pale tints used for panels. */
+  --teal: #00838a; /* structure: rules, ticks, halftone dots. Not for small text. */
+  --teal-deep: #006a70; /* teal for text and solid fills */
+  --teal-tint: #d7e5e0;
+  --on-deep: #f6f4ee; /* text on teal-deep, over and pink-deep fills */
+  --on-pink: #211e1f; /* text on a second-ink fill, in both themes */
+
+  /* Second-ink sets (pick one at the end of this file): the ink itself (tape fill,
+     highlighter, active nav, stickers), -deep heavy enough to read as text (errors,
+     warnings), -tint for panels, -hover a lighter fill that keeps black text at 4.5:1,
+     and -over where teal prints over it (hover on teal, focus rings). */
+  --orange: #ff6c2f;
+  --orange-deep: #a83a0c;
+  --orange-tint: #fcdcc9;
+  --orange-hover: #ff8a55;
+  --orange-over: #14285a;
+  --fluoro: #ff48b0;
+  --fluoro-deep: #b0125f;
+  --fluoro-tint: #fadde9;
+  --fluoro-hover: #ff70c2;
+  --fluoro-over: #14285a;
+  /* How a second ink sits on the first: multiply on paper, screen on black stock. */
+  --blend: multiply;
+
+  /* Paper texture: a fine grain and a slow mottle, printed behind text only. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .14 0 0 0 0 .12 0 0 0 .6 -.23'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  --mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .42 0 0 0 .16 -.065'/%3E%3C/filter%3E%3Crect width='700' height='700' filter='url(%23m)'/%3E%3C/svg%3E");
+
+  /* Page, sheets and rules. */
+  --canvas: var(--paper);
+  --surface: #f8f7f3; /* a fresh sheet: inputs, menus, dialogs */
+  --surface-2: #e8e5dd; /* paper pressed a shade darker: hover, quiet fills */
+  --surface-3: #dcd8cf; /* unprinted track, disabled fills */
+  --line: #d6d1c8; /* hairlines between rows */
+  --line-strong: #8c857d; /* control edges (3:1 on paper) */
+
+  /* Roles. */
+  --primary: var(--teal-deep);
+  --primary-hover: var(--over);
+  --primary-ink: var(--on-deep);
+  --focus: var(--over);
+  --tape: var(--pink); /* the match tape's fill, and the attention button */
+  --tape-deep: var(
+    --pink-hover
+  ); /* hover lightens, so the black label keeps 4.5:1 */
+  --tape-ink: var(--on-pink);
+  --tape-soft: var(--pink-tint);
+  --chalk: var(--teal-deep); /* quiet teal text actions, Tailr's notes */
+  --chalk-soft: var(--teal-tint);
+  --pin: var(--pink-deep); /* errors and destructive actions */
+  --pin-soft: var(--pink-tint);
+
+  /*
+   * Areas no longer own hues: the old names collapse onto the two inks so pages that
+   * still use them print in riso. Home and Profile print pink, Jobs and Learn teal,
+   * Applications in the overprint.
+   */
+  --hue-home: var(--pink);
+  --hue-home-ink: var(--on-pink);
+  --hue-home-text: var(--pink-deep);
+  --hue-jobs: var(--teal-deep);
+  --hue-jobs-ink: var(--on-deep);
+  --hue-jobs-text: var(--teal-deep);
+  --hue-apps: var(--over);
+  --hue-apps-ink: var(--on-deep);
+  --hue-apps-text: var(--over);
+  --hue-profile: var(--pink);
+  --hue-profile-ink: var(--on-pink);
+  --hue-profile-text: var(--pink-deep);
+  --hue-learn: var(--teal-deep);
+  --hue-learn-ink: var(--on-deep);
+  --hue-learn-text: var(--teal-deep);
+  --hue-saved: var(--ink-3);
+  --hue-saved-ink: var(--paper);
+
+  /* Fit wording next to a large tape. */
+  --fit-strong: var(--teal-deep);
+  --fit-good: var(--over);
+  --fit-stretch: var(--pink-deep);
+  --fit-low: var(--ink-3);
+
+  --shade: 33 30 31;
+  --overlay: rgb(var(--shade) / 0.45);
+  /* Only things that float over the page (menus, dialogs, sheets) cast a shadow. */
+  --shadow-sheet:
+    0 1px 2px rgb(var(--shade) / 0.1),
+    0 18px 40px -16px rgb(var(--shade) / 0.38);
+  --shadow-lift: 0 10px 24px -14px rgb(var(--shade) / 0.35);
+  color-scheme: light;
+}
+
+/* Black stock: the inks lighten, and a second ink screens over the first. */
+[data-theme="dark"] {
+  --paper: #1a1918;
+  --ink: #eeeae2;
+  --ink-2: #d2ccc2;
+  --ink-3: #aba49a;
+  --teal: #3cc2c0;
+  --teal-deep: #5fd2cf;
+  --teal-tint: #1e3332;
+  --orange: #ff8a55;
+  --orange-deep: #ffa477;
+  --orange-tint: #3e2a20;
+  --orange-hover: #ffa477;
+  --orange-over: #ffe4d4;
+  --fluoro: #ff6fc2;
+  --fluoro-deep: #ff8fcf;
+  --fluoro-tint: #3e2232;
+  --fluoro-hover: #ff8fcf;
+  --fluoro-over: #ffe1f1;
+  --on-deep: #141312;
+  --on-pink: #141312;
+  --blend: screen;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .88 0 0 0 0 .84 0 0 0 .4 -.17'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  --mottle: none;
+
+  --surface: #22201f;
+  --surface-2: #2c2a28;
+  --surface-3: #3a3734;
+  --line: #36332f;
+  --line-strong: #77726b;
+  --hue-saved-ink: var(--paper);
+
+  --shade: 0 0 0;
+  --overlay: rgb(8 7 7 / 0.62);
+  --shadow-sheet:
+    0 0 0 1px rgb(238 234 226 / 0.1), 0 20px 48px -16px rgb(0 0 0 / 0.65);
+  --shadow-lift: 0 14px 32px -16px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+/*
+ * Application stages, printed as halftone density: the further along, the denser the
+ * print. Saved is a light teal screen, Preparing and Applied grow heavier, Interview
+ * switches to the pink plate, and an Offer is printed pink with the overprint on top.
+ * Children read --tab / --tab-ink / --tab-edge (a stage label) and --ht-dot / --ht-r /
+ * --ht-bg (a halftone swatch, see the halftone utility).
+ */
+[data-stage="saved"] {
+  --tab: transparent;
+  --tab-ink: var(--ink);
+  --tab-edge: var(--ink-3);
+  --ht-dot: var(--teal);
+  --ht-r: 0.95px;
+}
+[data-stage="preparing"] {
+  --tab: var(--teal-tint);
+  --tab-ink: var(--teal-deep);
+  --tab-edge: var(--teal-deep);
+  --ht-dot: var(--teal);
+  --ht-r: 1.45px;
+}
+[data-stage="applied"] {
+  --tab: var(--teal-deep);
+  --tab-ink: var(--on-deep);
+  --tab-edge: transparent;
+  --ht-dot: var(--teal);
+  --ht-r: 2.05px;
+}
+[data-stage="interview"] {
+  --tab: var(--pink);
+  --tab-ink: var(--on-pink);
+  --tab-edge: transparent;
+  --ht-dot: var(--pink);
+  --ht-r: 2.15px;
+}
+[data-stage="offer"] {
+  --tab: var(--over);
+  --tab-ink: var(--on-deep);
+  --tab-edge: transparent;
+  --ht-dot: var(--over);
+  --ht-r: 1.2px;
+  --ht-bg: var(--pink);
+}
+[data-stage="closed"] {
+  --tab: transparent;
+  --tab-ink: var(--ink-3);
+  --tab-edge: var(--line-strong);
+  --ht-dot: var(--ink-3);
+  --ht-r: 0.85px;
+}
+
+/*
+ * Learn's five post labels, printed with the two inks: a filled chip, an outlined chip,
+ * or a pink or teal edge. --label-bg / --label-fg / --label-edge draw the chip (see
+ * label-chip); --mark is the label's ink on paper (rules, icons, words) and --mark-soft
+ * a pale tint that --mark reads on.
+ */
+[data-mark="just_released"] {
+  --label-bg: var(--pink);
+  --label-fg: var(--on-pink);
+  --label-edge: transparent;
+  --mark: var(--pink-deep);
+  --mark-soft: var(--pink-tint);
+  --mark-edge: transparent;
+}
+[data-mark="cutting_edge"] {
+  --label-bg: var(--teal-deep);
+  --label-fg: var(--on-deep);
+  --label-edge: transparent;
+  --mark: var(--teal-deep);
+  --mark-soft: var(--teal-tint);
+  --mark-edge: transparent;
+}
+[data-mark="worth_learning"] {
+  --label-bg: transparent;
+  --label-fg: var(--teal-deep);
+  --label-edge: var(--teal-deep);
+  --mark: var(--teal-deep);
+  --mark-soft: transparent;
+  --mark-edge: var(--teal-deep);
+}
+[data-mark="hot"] {
+  --label-bg: transparent;
+  --label-fg: var(--ink);
+  --label-edge: var(--pink);
+  --mark: var(--pink-deep);
+  --mark-soft: transparent;
+  --mark-edge: var(--pink);
+}
+[data-mark="becoming_standard"] {
+  --label-bg: transparent;
+  --label-fg: var(--ink);
+  --label-edge: var(--ink);
+  --mark: var(--ink);
+  --mark-soft: transparent;
+  --mark-edge: var(--ink);
+}
+
+/* ─── The second ink ──────────────────────────────────────────────────────
+   Tailr prints teal plus one second ink: fluoro pink (riso orange was tried on
+   2026-12-19 and kept as the alternative). The utilities keep the name "pink" (bg-pink, text-pink-deep, pink-tint…)
+   whichever ink is in use. To swap, change "fluoro" to "orange" in the five lines
+   below; both themes follow, because each set has its own dark values above. */
+:root,
+[data-theme] {
+  --pink: var(--fluoro);
+  --pink-deep: var(--fluoro-deep);
+  --pink-tint: var(--fluoro-tint);
+  --pink-hover: var(--fluoro-hover);
+  --over: var(--fluoro-over);
+}

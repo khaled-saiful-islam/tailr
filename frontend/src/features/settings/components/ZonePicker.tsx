@@ -107,7 +107,7 @@ export function ZonePicker({
             id={listId}
             role="listbox"
             aria-label={label}
-            className="absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-y-auto rounded-panel border border-line bg-surface p-1 shadow-sheet"
+            className="absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-y-auto rounded-sheet border-[1.5px] border-ink bg-surface p-1 shadow-sheet"
           >
             {results.map((zone, index) => (
               <li
@@ -119,13 +119,16 @@ export function ZonePicker({
                 onMouseEnter={() => setActive(index)}
                 onClick={() => pick(zone)}
                 className={cn(
-                  "flex cursor-pointer items-center justify-between gap-3 rounded-[8px] px-3 py-2 text-[0.9375rem]",
-                  index === active && "bg-surface-2",
+                  "flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-[2px] px-3 py-2 text-[0.9375rem]",
+                  index === active && "bg-teal-tint",
                 )}
               >
                 <span className="flex items-center gap-2">
                   {zone === value ? (
-                    <Check className="size-4 shrink-0 text-chalk" aria-hidden />
+                    <Check
+                      className="size-4 shrink-0 text-teal-deep"
+                      aria-hidden
+                    />
                   ) : (
                     <span className="size-4 shrink-0" aria-hidden />
                   )}

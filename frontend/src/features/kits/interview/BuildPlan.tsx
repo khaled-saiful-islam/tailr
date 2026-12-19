@@ -41,7 +41,7 @@ export function BuildPlan({
   return (
     <section
       aria-labelledby="build-plan-heading"
-      className="border-y border-line py-5"
+      className="panel-teal p-5 sm:p-6"
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
@@ -57,7 +57,11 @@ export function BuildPlan({
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
         {INCLUDED.map((item) => (
           <li key={item} className="flex gap-2 text-[0.9375rem]">
-            <Check className="mt-1 size-4 shrink-0 text-chalk" aria-hidden />
+            <Check
+              className="mt-1 size-4 shrink-0 text-teal-deep"
+              aria-hidden
+              strokeWidth={3}
+            />
             <span>{item}</span>
           </li>
         ))}
@@ -98,7 +102,7 @@ export function BuildAgain({ builder }: { builder: Builder }) {
       <button
         type="button"
         onClick={builder.build}
-        className="inline-flex items-center gap-1.5 font-semibold text-chalk hover:underline"
+        className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal"
       >
         <RefreshCw className="size-3.5" aria-hidden />
         Write the plan again

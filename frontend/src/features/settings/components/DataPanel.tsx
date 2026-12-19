@@ -63,7 +63,7 @@ function DeleteDialog({
             <li key={item}>{item}</li>
           ))}
         </ul>
-        <p className="text-[0.875rem] text-ink-3">
+        <p className="text-[0.875rem] text-ink-2">
           Want to keep a copy? Download it first. Shared links to your CV and
           website stop working straight away.
         </p>
@@ -92,17 +92,18 @@ function DeleteDialog({
 }
 
 /** A copy of everything, or nothing at all. */
-export function DataPanel() {
+export function DataPanel({ className }: { className?: string }) {
   const [deleting, setDeleting] = useState(false);
   return (
     <Section
       id="data"
+      className={className}
       title="Your data"
       description="It's yours: take a copy any time, or delete your account."
     >
-      <div className="flex flex-col gap-8">
+      <div className="grid gap-x-14 gap-y-8 lg:grid-cols-2 xl:gap-x-20">
         <div>
-          <h3 className="type-heading text-[1.0625rem]">Download a copy</h3>
+          <h3 className="text-[1.0625rem] font-semibold">Download a copy</h3>
           <p className="mt-1 max-w-[38rem] text-[0.9375rem] text-ink-2">
             One JSON file with your profile, the jobs Tailr found, your prepared
             applications, CV, website, My applications and AI use. Pictures are
@@ -115,9 +116,11 @@ export function DataPanel() {
             </a>
           </Button>
         </div>
-        <div className="border-t border-line pt-6">
-          <h3 className="type-heading text-[1.0625rem]">Delete your account</h3>
-          <p className="mt-1 max-w-[38rem] text-[0.9375rem] text-ink-2">
+        <div className="panel-pink px-5 pb-5 pt-4">
+          <h3 className="text-[1.0625rem] font-semibold">
+            Delete your account
+          </h3>
+          <p className="mt-1 max-w-[38rem] text-[0.9375rem] text-ink">
             Removes your account and everything in it, including your public CV
             and website.
           </p>

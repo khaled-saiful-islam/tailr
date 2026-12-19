@@ -1,27 +1,18 @@
-import { ArrowLeft, ArrowUpRight, Check, ChevronDown } from "lucide-react";
-import { DropdownMenu } from "radix-ui";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router";
-import { fitLabel, fitLevel } from "@/components/ui/fit";
+import { FitTape } from "@/components/ui/FitTape";
 import { payLabel, WORK_MODE } from "@/features/brief/format";
 import { cn } from "@/lib/cn";
 import { relativeTime } from "@/lib/format";
 import type { Application } from "../../api";
 import { dayLabel, sentOn } from "../../dates";
-import { isStage, STAGE_LABEL, STAGES, step, type Stage } from "../../stages";
-import { SentStamp } from "../SentStamp";
+import { step, type Stage } from "../../stages";
+import { RubberStamp } from "../SentStamp";
+import { StageTrack } from "./StageTrack";
 
-const FIT_TEXT = {
-  strong: "text-fit-strong",
-  good: "text-fit-good",
-  stretch: "text-fit-stretch",
-  low: "text-ink-2",
-} as const;
-
-const item =
-  "flex cursor-pointer items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-[0.875rem] outline-none data-[highlighted]:bg-surface-2";
-
-const linkClass =
-  "inline-flex items-center gap-1 font-semibold text-chalk underline-offset-4 hover:underline";
+/** An ink link: black words over a pink underline that turns teal on hover. */
+export const inkLink =
+  "inline-flex min-h-10 items-center gap-1 font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal";
 
 /** "full_time" → "Full time". */
 function plain(value: string | null | undefined): string | null {
@@ -30,135 +21,89 @@ function plain(value: string | null | undefined): string | null {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-const tabOf = (stage: Stage) => (stage === "rejected" ? "closed" : stage);
-
-/** Where it stands, as its index tab, and a quiet way to move it by hand. */
-function StageControl({
-  app,
-  onMove,
-}: {
-  app: Application;
-  onMove: (stage: Stage) => void;
-}) {
+/** An offer is pressed on the pink pad; anything sent carries its teal date stamp. */
+function HeaderStamp({ app, landed }: { app: Application; landed: boolean }) {
+  if (app.stage === "offer")
+    return (
+      <RubberStamp
+        word="Offer"
+        iso={app.stage_changed_at}
+        pink
+        className="[&_b]:text-[1.5rem]"
+      />
+    );
+  const sent = Boolean(app.applied_at) || step(app.stage) >= step("applied");
+  if (!sent) return null;
   return (
-    <div className="flex items-center gap-1.5">
-      <span data-stage={tabOf(app.stage)} className="index-tab type-tab">
-        <span className="sr-only">Stage: </span>
-        {STAGE_LABEL[app.stage]}
-      </span>
-      <DropdownMenu.Root>
-        <DropdownMenu.Trigger className="inline-flex h-8 items-center gap-1 rounded-control px-2 text-[0.875rem] font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-chalk data-[state=open]:bg-surface-2">
-          Change
-          <span className="sr-only"> stage</span>
-          <ChevronDown className="size-3.5" aria-hidden />
-        </DropdownMenu.Trigger>
-        <DropdownMenu.Portal>
-          <DropdownMenu.Content
-            align="end"
-            sideOffset={6}
-            className="z-50 w-56 animate-pop rounded-panel border border-line bg-surface p-1.5 text-ink shadow-sheet"
-          >
-            <DropdownMenu.RadioGroup
-              value={app.stage}
-              onValueChange={(value) =>
-                isStage(value) && value !== app.stage && onMove(value)
-              }
-            >
-              {STAGES.map((stage) => (
-                <DropdownMenu.RadioItem
-                  key={stage}
-                  value={stage}
-                  className={item}
-                >
-                  <span
-                    aria-hidden
-                    data-stage={tabOf(stage)}
-                    className="size-2.5 rounded-[2px] bg-[var(--tab)]"
-                  />
-                  {STAGE_LABEL[stage]}
-                  <DropdownMenu.ItemIndicator className="ml-auto">
-                    <Check className="size-4" aria-hidden />
-                  </DropdownMenu.ItemIndicator>
-                </DropdownMenu.RadioItem>
-              ))}
-            </DropdownMenu.RadioGroup>
-          </DropdownMenu.Content>
-        </DropdownMenu.Portal>
-      </DropdownMenu.Root>
-    </div>
+    <RubberStamp
+      word="Sent"
+      iso={sentOn(app, landed)}
+      landed={landed}
+      className="[&_b]:text-[1.5rem]"
+    />
+  );
+}
+
+/** Back to the board. */
+export function BackToBoard() {
+  return (
+    <Link
+      to="/applications"
+      className="-ml-1 inline-flex min-h-10 items-center gap-1.5 rounded-[3px] px-1 text-[0.9375rem] font-semibold text-ink-2 hover:text-ink"
+    >
+      <ArrowLeft className="size-4" aria-hidden /> Applications
+    </Link>
   );
 }
 
 /**
- * Back to the folder and the stage tab, then the job: title, company, match, where to
- * read more. Once it's sent, the date stamp sits beside the title.
+ * The job: title, company, match and where to read more. Under it the path, printed:
+ * how far along it is, with its stamp pressed beside the path once it's sent.
  */
 export function JobHeader({
   app,
   onMove,
   landed,
+  className,
 }: {
   app: Application;
   onMove: (stage: Stage) => void;
   /** Marked sent just now, on this page: the stamp lands. */
   landed: boolean;
+  className?: string;
 }) {
   const where = [app.job.company, app.job.location].filter(Boolean).join(", ");
-  const sent = Boolean(app.applied_at) || step(app.stage) >= step("applied");
   return (
-    <header>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          to="/applications"
-          className="inline-flex items-center gap-1.5 text-[0.9375rem] font-medium text-ink-2 hover:text-ink"
-        >
-          <ArrowLeft className="size-4" aria-hidden /> Applications
-        </Link>
-        <StageControl app={app} onMove={onMove} />
-      </div>
-      <div className="mt-8 flex flex-wrap items-start justify-between gap-x-12 gap-y-5">
-        <div className="min-w-0 max-w-[52rem]">
-          <h1 className="type-title">{app.job.title}</h1>
-          <p className="mt-2 text-[1.0625rem] text-ink-2">{where}</p>
-          <p className="mt-4 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-[0.9375rem]">
-            {app.score !== null && (
-              <span>
-                <span
-                  className={cn(
-                    "type-figure text-[1.25rem]",
-                    FIT_TEXT[fitLevel(app.score)],
-                  )}
-                >
-                  {app.score}%
-                </span>{" "}
-                <span className="text-ink-2">
-                  {fitLabel[fitLevel(app.score)]}
-                </span>
-              </span>
-            )}
-            <a
-              href={app.job.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClass}
-            >
-              Job ad <ArrowUpRight className="size-4" aria-hidden />
-              <span className="sr-only">(opens the job site)</span>
-            </a>
-            {app.match_id && (
-              <Link to={`/jobs/${app.match_id}`} className={linkClass}>
-                Job details
-              </Link>
-            )}
-          </p>
-        </div>
-        {sent && (
-          <SentStamp
-            iso={sentOn(app, landed)}
-            landed={landed}
-            className="mr-2 mt-3 text-[1.375rem]"
-          />
+    <header className={cn("min-w-0", className)}>
+      <h1 className="type-title max-w-[54rem]">{app.job.title}</h1>
+      <p className="mt-3 text-[1.0625rem] text-ink-2 sm:text-[1.125rem]">
+        {where}
+      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[0.9375rem]">
+        {app.score !== null && (
+          <FitTape score={app.score} size="md" showLabel />
         )}
+        <a
+          href={app.job.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={inkLink}
+        >
+          Job ad <ArrowUpRight className="size-4" aria-hidden />
+          <span className="sr-only">(opens the job site)</span>
+        </a>
+        {app.match_id && (
+          <Link to={`/jobs/${app.match_id}`} className={inkLink}>
+            Job details
+          </Link>
+        )}
+      </div>
+      <div className="mt-8">
+        <StageTrack
+          app={app}
+          onMove={onMove}
+          stamp={<HeaderStamp app={app} landed={landed} />}
+        />
       </div>
     </header>
   );
@@ -189,20 +134,17 @@ export function AboutJob({ app }: { app: Application }) {
     Boolean(fact.value),
   );
   return (
-    <section aria-labelledby="about-job">
-      <h2
-        id="about-job"
-        className="border-b-2 border-ink pb-2 text-[1.0625rem] font-bold"
-      >
+    <section aria-labelledby="about-job" className="panel-teal p-5 sm:p-6">
+      <h2 id="about-job" className="type-heading text-[1.5rem]">
         About the job
       </h2>
-      <dl className="flex flex-col">
+      <dl className="mt-3 flex flex-col">
         {facts.map((fact) => (
           <div
             key={fact.label}
-            className="flex items-baseline justify-between gap-4 border-b border-line py-2.5 text-[0.9375rem]"
+            className="rule-dots flex items-baseline justify-between gap-4 py-2.5 text-[0.9375rem] last:bg-none"
           >
-            <dt className="shrink-0 text-ink-3">{fact.label}</dt>
+            <dt className="shrink-0 text-ink-2">{fact.label}</dt>
             <dd className="min-w-0 text-right">{fact.value}</dd>
           </div>
         ))}

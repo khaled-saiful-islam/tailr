@@ -139,9 +139,9 @@ export function Switch({
         id={switchId}
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className="relative inline-flex h-6 w-10 shrink-0 items-center rounded-full border-[1.5px] border-line-strong bg-surface-2 transition-colors data-[state=checked]:border-primary data-[state=checked]:bg-primary"
+        className="relative inline-flex h-6 w-10 shrink-0 items-center rounded-full border-[1.5px] border-ink-3 bg-surface transition-colors data-[state=checked]:border-teal-deep data-[state=checked]:bg-teal-deep"
       >
-        <RadixSwitch.Thumb className="block size-[18px] translate-x-[1.5px] rounded-full bg-ink-3 transition-[transform,background-color] duration-200 ease-tailor data-[state=checked]:translate-x-[17.5px] data-[state=checked]:bg-primary-ink" />
+        <RadixSwitch.Thumb className="block size-[18px] translate-x-[1.5px] rounded-full bg-ink-3 transition-[transform,background-color] duration-200 ease-tailor data-[state=checked]:translate-x-[17.5px] data-[state=checked]:bg-on-deep" />
       </RadixSwitch.Root>
       <label htmlFor={switchId} className="text-[0.9375rem] text-ink">
         {label}
@@ -168,10 +168,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         aria-label={label}
         title={label}
         className={cn(
-          "grid size-9 shrink-0 place-items-center rounded-control text-ink-2 transition-colors disabled:opacity-40",
+          "grid size-9 shrink-0 place-items-center rounded-full text-ink-2 transition-colors disabled:opacity-40",
           tone === "danger"
             ? "hover:bg-pin-soft hover:text-pin"
-            : "hover:bg-surface-2 hover:text-ink",
+            : "hover:bg-teal-tint hover:text-ink",
           className,
         )}
         {...props}
@@ -183,8 +183,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
 );
 
 /**
- * One titled part of a page. In the folder language a part is not a box: its heading sits
- * on a ruled line and its content follows on hairlines.
+ * One titled part of a page. In print a part is not a box: its heading sits under a
+ * teal rule and its content follows on dotted or hairline rows.
  */
 export function Panel({
   id,
@@ -208,13 +208,13 @@ export function Panel({
       aria-labelledby={headingId}
       className={cn("scroll-mt-24", className)}
     >
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b-2 border-ink pb-3">
+      <div className="rule-top mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="min-w-[min(100%,14rem)] flex-1">
           <h2 id={headingId} className="type-heading">
             {title}
           </h2>
           {description ? (
-            <p className="mt-1 text-[0.9375rem] text-ink-2">{description}</p>
+            <p className="mt-1.5 text-[0.9375rem] text-ink-2">{description}</p>
           ) : null}
         </div>
         {actions ? (

@@ -8,8 +8,13 @@ import { cn } from "@/lib/cn";
 import { useRemoveApplication, type Application } from "../api";
 import type { MoveTo } from "./FolderRow";
 
-const item =
-  "flex cursor-pointer items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-[0.875rem] outline-none data-[highlighted]:bg-surface-2";
+/** A menu item: it highlights in the pale teal ink. */
+export const menuItem =
+  "flex min-h-10 cursor-pointer items-center gap-2.5 rounded-[2px] px-2.5 py-2 text-[0.9375rem] outline-none data-[highlighted]:bg-teal-tint";
+
+/** A floating sheet: a fresh sheet with a 1.5px ink edge and the sheet shadow. */
+export const menuSheet =
+  "z-50 w-60 animate-pop rounded-sheet border-[1.5px] border-ink bg-surface p-1.5 text-ink shadow-sheet";
 
 /** Removing takes its notes with it, so it asks first. */
 function ConfirmRemove({
@@ -62,7 +67,7 @@ export function RowMenu({ app, onMove }: { app: Application; onMove: MoveTo }) {
       <DropdownMenu.Root>
         <DropdownMenu.Trigger
           aria-label={`More for ${app.job.title} at ${app.job.company}`}
-          className="grid size-8 place-items-center rounded-control text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-chalk data-[state=open]:bg-surface-2"
+          className="grid size-10 place-items-center rounded-full text-ink-2 transition-colors hover:bg-teal-tint hover:text-ink data-[state=open]:bg-teal-tint data-[state=open]:text-ink"
         >
           <MoreHorizontal className="size-4" aria-hidden />
         </DropdownMenu.Trigger>
@@ -70,11 +75,11 @@ export function RowMenu({ app, onMove }: { app: Application; onMove: MoveTo }) {
           <DropdownMenu.Content
             align="end"
             sideOffset={6}
-            className="z-50 w-56 animate-pop rounded-panel border border-line bg-surface p-1.5 text-ink shadow-sheet"
+            className={menuSheet}
           >
             {closed ? (
               <DropdownMenu.Item
-                className={item}
+                className={menuItem}
                 onSelect={() =>
                   onMove(app, app.applied_at ? "applied" : "saved")
                 }
@@ -84,16 +89,16 @@ export function RowMenu({ app, onMove }: { app: Application; onMove: MoveTo }) {
               </DropdownMenu.Item>
             ) : (
               <DropdownMenu.Item
-                className={item}
+                className={menuItem}
                 onSelect={() => onMove(app, "rejected")}
               >
                 <X className="size-4 text-ink-2" aria-hidden />
                 It didn't work out
               </DropdownMenu.Item>
             )}
-            <DropdownMenu.Separator className="my-1 h-px bg-line" />
+            <DropdownMenu.Separator className="rule-dots my-1 h-1" />
             <DropdownMenu.Item
-              className={cn(item, "text-pin")}
+              className={cn(menuItem, "text-pin")}
               onSelect={() => setConfirm(true)}
             >
               <Trash2 className="size-4" aria-hidden />

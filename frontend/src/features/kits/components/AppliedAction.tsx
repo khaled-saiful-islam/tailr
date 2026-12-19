@@ -38,9 +38,9 @@ export function AppliedAction({
     return (
       <Link
         to={`/applications/${application.id}`}
-        className="inline-flex min-h-8 items-center gap-2 rounded-control border-[1.5px] border-line-strong px-3 py-1 text-[0.875rem] font-semibold text-ink transition-colors hover:bg-surface-2"
+        className="inline-flex min-h-9 items-center gap-2 rounded-[3px] px-3.5 py-1.5 text-[0.875rem] font-semibold text-ink shadow-[inset_0_0_0_1.75px_var(--ink)] transition-colors hover:bg-pink-tint"
       >
-        <Check className="size-4 text-fit-strong" aria-hidden />
+        <Check className="size-4 text-teal-deep" aria-hidden strokeWidth={3} />
         {label}
         <span className="sr-only">, open in your tracker</span>
       </Link>

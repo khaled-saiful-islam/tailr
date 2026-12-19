@@ -2,7 +2,7 @@
 
 **Status:** shipped in M8.
 
-> **Users see:** *Applications* (`/applications`), with the stages Saved, Preparing, Applied, Interview, Offer, Not successful; *Needs you now* and *This week* on Home; *What employers ask for* on Jobs.
+> **Users see:** *Applications* (`/applications`), with the stages Saved, Preparing, Applied, Interview, Offer, Not successful; *Needs you now* on Home; *What employers ask for* on Jobs.
 
 The tracker is where every job you're pursuing lives, from saved to signed. Momentum is what
 brings you back: a weekly goal, a streak of days you checked your jobs, an honest funnel, and
@@ -115,18 +115,14 @@ redirect here.
 The scheduler checks every 15 minutes (`tracker.send_nudges`). Each nudge is sent once;
 changing the next step's date re-arms its reminder.
 
-## This week (on Home) and what employers ask for (on Jobs)
+## Sent this week (on Applications) and what employers ask for (on Jobs)
 
-**This week** is one line on Home, under Needs you now: "2 of 5 applications sent", a
-slot per application aimed for (filled as you send), "4 days in a row", and **Change goal**
-(opens **Your weekly goal**).
+The line under the Applications title says how many applications were marked applied since
+Monday (your time zone) and how many are in progress: "2 sent this week, 3 in progress."
 
-- **Weekly goal**: applications marked applied since Monday (your time zone) against
-  your weekly goal (5 unless you change it, 1 to 50).
-- **Days in a row** (shown from two days): days in a row you checked your new jobs
-  (opening Home or Jobs counts, once your search settings are set). Days with no daily
-  update scheduled (days off in your search settings, or a paused update) neither count nor
-  break it, and today only breaks it once it's over.
+Home has no weekly goal or streak: the **This week** block was removed on 2026-12-19 at the
+user's request. The backend still keeps the goal and the days-in-a-row streak
+(`app/modules/momentum/`), but nothing on screen sets or shows them.
 
 **What employers ask for** (Market Pulse), below the list on the Jobs page, from the jobs
 Tailr matched to you in the last seven days, with no AI involved. One line sums it up
@@ -177,6 +173,5 @@ where the job stands.
 - Frontend: `src/features/tracker/` (`TrackerPage` with the folder: `Folder`,
   `StageGroup`, `FolderRow`, `RowMenu`, `SentStamp`; `ApplicationPage` with the stage cards
   in `components/detail/now/`; `NeedsYou` for Home; pure logic in `board.ts` and
-  `next.ts`), `src/features/momentum/` (goal dialog, Market Pulse),
-  `src/features/today/WeekLine.tsx`, plus the tracker row on the job page and **I've
+  `next.ts`), `src/features/momentum/` (Market Pulse), plus the tracker row on the job page and **I've
   applied** on Your application.

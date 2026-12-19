@@ -10,13 +10,16 @@ interface DisclosureProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   defaultOpen?: boolean;
-  /** Section-sized title on an ink rule, for page-level folds. */
+  /** Section-sized title on the teal rule, for page-level folds. */
   large?: boolean;
   children: ReactNode;
   className?: string;
 }
 
-/** A fold on a hairline: secondary things stay one click away, not on the page. */
+/**
+ * A fold: secondary things stay one click away, not on the page. Page-level folds open
+ * under the 3px teal rule like any section; small ones sit on a dotted rule.
+ */
 export function Disclosure({
   title,
   summary,
@@ -38,41 +41,43 @@ export function Disclosure({
 
   return (
     <section className={className}>
-      <h2>
+      <h2 className={large ? "rule-top" : "rule-dots-top"}>
         <button
           type="button"
           aria-expanded={open}
           aria-controls={body}
           onClick={toggle}
           className={cn(
-            "group flex w-full items-center justify-between gap-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk",
-            large
-              ? "border-b-2 border-ink pb-3"
-              : "border-t border-line py-3.5",
+            "group flex w-full items-center justify-between gap-4 rounded-[2px] text-left",
+            large ? "min-h-12" : "py-3.5",
           )}
         >
           <span className="min-w-0">
             <span
               className={cn(
-                "block group-hover:underline",
+                "block decoration-pink decoration-2 underline-offset-[0.2em] group-hover:underline",
                 large ? "type-heading" : "text-[1.0625rem] font-semibold",
               )}
             >
               {title}
             </span>
             {summary && (
-              <span className="mt-0.5 block text-[0.875rem] text-ink-2">
+              <span className="mt-1 block text-[0.9375rem] text-ink-2">
                 {summary}
               </span>
             )}
           </span>
-          <ChevronDown
-            className={cn(
-              "size-5 shrink-0 text-ink-2 transition-transform duration-200",
-              open && "rotate-180",
-            )}
+          <span
             aria-hidden
-          />
+            className="grid size-10 shrink-0 place-items-center rounded-full text-ink transition-colors group-hover:bg-teal-tint"
+          >
+            <ChevronDown
+              className={cn(
+                "size-5 transition-transform duration-200",
+                open && "rotate-180",
+              )}
+            />
+          </span>
         </button>
       </h2>
       {open && (

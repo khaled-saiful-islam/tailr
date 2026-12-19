@@ -19,11 +19,13 @@ export function NowShell({
 }) {
   const heading = useId();
   return (
-    <section aria-labelledby={heading}>
-      <h2 id={heading} className="type-heading border-b-2 border-ink pb-3">
+    <section aria-labelledby={heading} className="rule-top">
+      <h2 id={heading} className="type-heading">
         {title}
       </h2>
-      {lead && <p className="mt-4 max-w-[42rem] text-ink-2">{lead}</p>}
+      {lead && (
+        <p className="mt-3 max-w-[42rem] text-[1.0625rem] text-ink-2">{lead}</p>
+      )}
       {children && <div className="mt-6">{children}</div>}
     </section>
   );
@@ -32,11 +34,12 @@ export function NowShell({
 /** A quiet row under the main action: "Already sent it? Mark as applied". */
 export function AsideRow({ children }: { children: ReactNode }) {
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-4 text-[0.9375rem]">
+    <div className="rule-dots-top mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 pt-5 text-[0.9375rem]">
       {children}
     </div>
   );
 }
 
+/** A quiet text action: ink words on a pink underline that turns teal on hover. */
 export const textButton =
-  "inline-flex min-h-9 items-center gap-1.5 rounded-control px-2 font-semibold text-chalk underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-chalk";
+  "inline-flex min-h-10 items-center gap-1.5 px-1 font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal";

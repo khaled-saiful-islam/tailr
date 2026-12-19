@@ -1,173 +1,45 @@
-@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/bricolage-grotesque/standard.css";
+@import "@fontsource-variable/work-sans/wght.css";
 @import "tailwindcss";
 @import "../public/tokens.css";
+@import "./inks.css";
+@import "./riso.css";
+@import "./marks.css";
+@import "./page-transition.css";
 
 /* Dark mode follows the data-theme attribute set in index.html / ThemeProvider. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* ─────────────────────────────────────────────────────────────────────────
-   Tailr design tokens: the application folder.
-   A pressboard-blue rail, a cool bond-white page, and index-tab hues at full
-   strength. Each hue belongs to one area of the app and one stage of an
-   application, so colour always means the same thing: yellow is Home and
-   "preparing", green Jobs and "offer", violet Applications and "sent",
-   orange Profile and "interview". The measuring tape stays the brand yellow.
-   No cards, no glows: rows sit on hairlines and size carries hierarchy.
-   Semantic names only: components never use hex. Every text colour meets
-   WCAG AA (4.5:1) on canvas, surface and surface-2.
-   ───────────────────────────────────────────────────────────────────────── */
-:root {
-  --canvas: #f5f6f4;
-  --rail: #22385c;
-  --rail-2: #2c4670;
-  --rail-ink: #e8eef7;
-  --rail-ink-2: #b7c3d6;
-  --surface: #fbfbfa;
-  --surface-2: #ebede8;
-  --surface-3: #dfe2dc;
-  --ink: #1b2230;
-  --ink-2: #3f4757;
-  --ink-3: #596273;
-  --line: #dcdfd8;
-  --line-strong: #b9beb4;
-  --primary: #22385c;
-  --primary-hover: #2c4670;
-  --primary-ink: #ffffff;
-  --tape: #f2c230;
-  --tape-deep: #d9a90f;
-  --tape-ink: #1d1700;
-  --tape-soft: #fbefc4;
-  --chalk: #2f55a4;
-  --chalk-soft: #e3e9f5;
-  --pin: #c2322f;
-  --pin-soft: #f9e4e2;
-  /* Index-tab hues: area colour, stage colour, and the ink that sits on each. */
-  --hue-home: var(--tape);
-  --hue-home-ink: var(--tape-ink);
-  --hue-jobs: #2f9e5b;
-  --hue-jobs-ink: #0b2615;
-  --hue-apps: #5b3fa8;
-  --hue-apps-ink: #ffffff;
-  --hue-profile: #e8743b;
-  --hue-profile-ink: #2a1206;
-  /* Acetate teal: the Learn area only. */
-  --hue-learn: #1d9aa8;
-  --hue-learn-ink: #04262b;
-  --hue-saved: #8a94a6;
-  --hue-saved-ink: #141a24;
-  /* The same hues as readable text on the page (darker where the swatch is light). */
-  --hue-jobs-text: #1d7543;
-  --hue-apps-text: #5b3fa8;
-  --hue-profile-text: #a8461a;
-  --hue-home-text: #7d5e00;
-  --hue-learn-text: #0d6d78;
-  /*
-   * Learn's five post labels. They are categories, not areas or stages, so they never use
-   * a full-strength swatch: a soft tint with deep ink, and a 2px rule in the ink above the
-   * post. Each pair meets 5:1 or better.
-   */
-  --mark-released: #0b5cad;
-  --mark-released-soft: #deedfb;
-  --mark-hot: #b3204c;
-  --mark-hot-soft: #fbe3ea;
-  --mark-standard: #4b6a10;
-  --mark-standard-soft: #e7efd3;
-  --mark-edge: #8a2a9b;
-  --mark-edge-soft: #f3e2f6;
-  --mark-learning: #0d6d78;
-  --mark-learning-soft: #d9f0f2;
-  --fit-strong: #1d7543;
-  --fit-good: #2f55a4;
-  --fit-stretch: #8a5804;
-  --fit-low: #596273;
-  --shade: 27 34 48;
-  --overlay: rgb(var(--shade) / 0.45);
-  /* Only things that float over the page (menus, dialogs, sheets) cast a shadow. */
-  --shadow-sheet:
-    0 1px 2px rgb(var(--shade) / 0.08),
-    0 16px 40px -12px rgb(var(--shade) / 0.32);
-  --shadow-lift: 0 10px 24px -14px rgb(var(--shade) / 0.35);
-  color-scheme: light;
-}
-
 /*
- * Dark is the folder after hours, not a black screen: a dimmed slate page, the rail
- * still recognisably pressboard blue, and surfaces a step lighter than the page so
- * rows and fields read without glows. Primary actions are a light pressboard blue
- * (matching navy in light mode); yellow stays the tape and Home's hue.
+ * Two faces: Bricolage Grotesque squeezed to 75% width at 750-800 for display type,
+ * Work Sans for body and UI. Defined as plain properties so utilities and inline
+ * styles can reach them.
  */
-[data-theme="dark"] {
-  --canvas: #212935;
-  --rail: #2a4269;
-  --rail-2: #34507d;
-  --rail-ink: #eef2f8;
-  --rail-ink-2: #c2cde0;
-  --surface: #28313f;
-  --surface-2: #2f3947;
-  --surface-3: #3a4555;
-  --ink: #edf0f5;
-  --ink-2: #c7cdd8;
-  --ink-3: #a3acbb;
-  --line: rgb(214 224 240 / 0.14);
-  --line-strong: rgb(214 224 240 / 0.3);
-  --primary: #a7c0f0;
-  --primary-hover: #bdd0f5;
-  --primary-ink: #11213f;
-  --tape: #f2c230;
-  --tape-deep: #d9a90f;
-  --tape-ink: #1d1700;
-  --tape-soft: #3b3522;
-  --chalk: #a7c0f0;
-  --chalk-soft: #2d3c5a;
-  --pin: #ff9b92;
-  --pin-soft: #4a2a2e;
-  --hue-jobs: #4cc27e;
-  --hue-jobs-ink: #08200f;
-  --hue-apps: #a48af0;
-  --hue-apps-ink: #170d33;
-  --hue-profile: #f2925e;
-  --hue-profile-ink: #2a1206;
-  --hue-learn: #45c2d1;
-  --hue-learn-ink: #032428;
-  --hue-saved: #a3acbb;
-  --hue-saved-ink: #141a24;
-  --hue-jobs-text: #79d9a2;
-  --hue-apps-text: #c0aef7;
-  --hue-profile-text: #f7b088;
-  --hue-home-text: #f4cb4e;
-  --hue-learn-text: #7fd6e2;
-  --mark-released: #9fcaf6;
-  --mark-released-soft: #22374f;
-  --mark-hot: #f6a5bd;
-  --mark-hot-soft: #47283a;
-  --mark-standard: #bddb8c;
-  --mark-standard-soft: #313f29;
-  --mark-edge: #e3a8ee;
-  --mark-edge-soft: #402c4b;
-  --mark-learning: #7fd6e2;
-  --mark-learning-soft: #1d3d45;
-  --fit-strong: #79d9a2;
-  --fit-good: #a7c0f0;
-  --fit-stretch: #f4c463;
-  --fit-low: #a3acbb;
-  --shade: 6 10 18;
-  --overlay: rgb(10 14 22 / 0.6);
-  --shadow-sheet:
-    0 0 0 1px rgb(214 224 240 / 0.12), 0 20px 48px -16px rgb(6 10 18 / 0.6);
-  --shadow-lift: 0 14px 32px -16px rgb(6 10 18 / 0.6);
-  color-scheme: dark;
+:root {
+  --face-display:
+    "Bricolage Grotesque Variable", "Arial Narrow", ui-sans-serif, sans-serif;
+  --face-body:
+    "Work Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
 }
 
 @theme inline {
-  --font-sans:
-    "Archivo Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    sans-serif;
+  --font-sans: var(--face-body);
+  --font-display: var(--face-display);
+
+  --color-paper: var(--paper);
+  --color-teal: var(--teal);
+  --color-teal-deep: var(--teal-deep);
+  --color-teal-tint: var(--teal-tint);
+  --color-pink: var(--pink);
+  --color-pink-deep: var(--pink-deep);
+  --color-pink-tint: var(--pink-tint);
+  --color-over: var(--over);
+  --color-on-deep: var(--on-deep);
+  --color-on-pink: var(--on-pink);
+  --color-focus: var(--focus);
 
   --color-canvas: var(--canvas);
-  --color-rail: var(--rail);
-  --color-rail-2: var(--rail-2);
-  --color-rail-ink: var(--rail-ink);
-  --color-rail-ink-2: var(--rail-ink-2);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
@@ -215,252 +87,98 @@
   --shadow-sheet: var(--shadow-sheet);
   --shadow-lift: var(--shadow-lift);
 
-  /* Folder radii: paper is square, tabs and controls are softly cut, sheets barely round. */
+  /* Printed paper is nearly square: blocks 2px, controls 3px, sheets 4px. */
   --radius-doc: 2px;
-  --radius-control: 8px;
-  --radius-panel: 10px;
-  --radius-sheet: 14px;
+  --radius-control: 3px;
+  --radius-panel: 3px;
+  --radius-sheet: 4px;
 
   --ease-tailor: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ── Type scale (Archivo). Condensed width is reserved for display type and tabs. ── */
+/* ── Type scale. Display faces are Bricolage at 75% width; everything else Work Sans. ── */
 @utility type-display {
-  font-stretch: 72%;
+  font-family: var(--face-display);
+  font-stretch: 75%;
   font-weight: 800;
-  font-size: clamp(2.75rem, 1.9rem + 3.2vw, 4.75rem);
+  font-size: clamp(2.75rem, 1.5rem + 3.6vw, 4.5rem);
   line-height: 0.95;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.012em;
 }
+/* Every page title, including the five areas' fact headlines: one size for all. */
 @utility type-title {
-  font-stretch: 76%;
-  font-weight: 780;
-  font-size: clamp(2rem, 1.55rem + 1.6vw, 3rem);
-  line-height: 1;
-  letter-spacing: -0.015em;
+  font-family: var(--face-display);
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 4.6vw, 4.125rem);
+  line-height: 0.95;
+  letter-spacing: -0.012em;
 }
+/* Section headings under a teal rule, dialog titles. */
 @utility type-heading {
-  font-weight: 700;
-  font-size: 1.375rem;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-family: var(--face-display);
+  font-stretch: 75%;
+  font-weight: 750;
+  font-size: clamp(1.6875rem, 1.4rem + 0.6vw, 1.875rem);
+  line-height: 1;
+  letter-spacing: -0.005em;
 }
 @utility type-label {
   font-weight: 600;
   font-size: 0.8125rem;
   line-height: 1.3;
 }
-/* The words printed on an index tab: condensed capitals, slightly spaced. */
+/* The words on a stage label or chip: sentence case, never capitals. */
 @utility type-tab {
-  font-stretch: 75%;
-  font-weight: 750;
-  font-size: 0.75rem;
-  line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--face-body);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  line-height: 1.2;
 }
+/* Counts and percentages: condensed display figures, tabular. */
 @utility type-figure {
-  font-stretch: 82%;
+  font-family: var(--face-display);
+  font-stretch: 75%;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
-}
-
-/*
- * Inside the pressboard rail, the page's text and surface tokens are remapped to read on
- * blue, so shared controls (bell, account menu) need no rail-specific styles. Menus they
- * open are portalled to the page and keep the page's colours.
- */
-.on-rail {
-  --ink: var(--rail-ink);
-  --ink-2: var(--rail-ink-2);
-  --ink-3: var(--rail-ink-2);
-  --surface-2: var(--rail-2);
-  --line: rgb(232 238 247 / 0.16);
-  --primary: var(--tape);
-  --primary-ink: var(--tape-ink);
-  color: var(--rail-ink);
-}
-
-/*
- * An index tab: a small coloured tab carrying a stage name. Set --tab and --tab-ink
- * (or use one of the data-stage values) and put the stage's words inside.
- */
-@utility index-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.3125rem 0.5rem 0.25rem;
-  border-radius: 5px 5px 2px 2px;
-  background: var(--tab, var(--hue-saved));
-  color: var(--tab-ink, var(--hue-saved-ink));
-  white-space: nowrap;
-  transition:
-    background-color 180ms var(--ease-tailor),
-    color 180ms var(--ease-tailor);
-}
-[data-stage="saved"] {
-  --tab: var(--hue-saved);
-  --tab-ink: var(--hue-saved-ink);
-}
-[data-stage="preparing"] {
-  --tab: var(--hue-home);
-  --tab-ink: var(--hue-home-ink);
-}
-[data-stage="applied"] {
-  --tab: var(--hue-apps);
-  --tab-ink: var(--hue-apps-ink);
-}
-[data-stage="interview"] {
-  --tab: var(--hue-profile);
-  --tab-ink: var(--hue-profile-ink);
-}
-[data-stage="offer"] {
-  --tab: var(--hue-jobs);
-  --tab-ink: var(--hue-jobs-ink);
-}
-[data-stage="closed"] {
-  --tab: var(--surface-3);
-  --tab-ink: var(--ink-2);
-}
-
-/*
- * Learn's label tones: set data-mark on a post (or a key) and its children read --mark
- * (the ink: rules, icons, words) and --mark-soft (the tint behind a label).
- */
-[data-mark="just_released"] {
-  --mark: var(--mark-released);
-  --mark-soft: var(--mark-released-soft);
-}
-[data-mark="hot"] {
-  --mark: var(--mark-hot);
-  --mark-soft: var(--mark-hot-soft);
-}
-[data-mark="becoming_standard"] {
-  --mark: var(--mark-standard);
-  --mark-soft: var(--mark-standard-soft);
-}
-[data-mark="cutting_edge"] {
-  --mark: var(--mark-edge);
-  --mark-soft: var(--mark-edge-soft);
-}
-[data-mark="worth_learning"] {
-  --mark: var(--mark-learning);
-  --mark-soft: var(--mark-learning-soft);
-}
-
-/* A label hanging from a post's coloured rule: square at the rule, cut at the foot. */
-@utility hang-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.3125rem 0.5625rem 0.3125rem 0.5rem;
-  border-radius: 1px 1px 5px 5px;
-  background: var(--mark-soft, var(--surface-3));
-  color: var(--mark, var(--ink));
-  white-space: nowrap;
-}
-
-/*
- * The date stamp: violet ink pressed onto a row when an application is sent.
- * It lands once (scale and settle) and the ink edge is roughened by #stamp-ink.
- */
-@utility date-stamp {
-  display: inline-block;
-  padding: 0.1875rem 0.625rem 0.125rem;
-  border: 2.5px solid var(--hue-apps-text);
-  border-radius: 4px;
-  color: var(--hue-apps-text);
-  font-stretch: 68%;
-  font-weight: 850;
-  font-size: 1rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transform: rotate(-7deg);
-  opacity: 0.85;
-  filter: url(#stamp-ink);
-}
-/* On the dark page the ink reads at full strength. */
-[data-theme="dark"] .date-stamp {
-  opacity: 1;
-}
-@keyframes tailr-stamp {
-  from {
-    transform: rotate(-7deg) scale(1.15);
-    opacity: 0;
-  }
-}
-@utility animate-stamp {
-  animation: tailr-stamp 180ms var(--ease-tailor) both;
-}
-
-/* Pattern paper: a faint dot grid with a stronger dot every fourth, like drafting paper. */
-
-/* Basting stitch: the dashed thread line used for selection and AI-in-progress. */
-@utility stitch {
-  background-image: linear-gradient(90deg, currentColor 55%, transparent 0);
-  background-size: 9px 1.5px;
-  background-repeat: repeat-x;
-}
-
-/*
- * Tailor's chalk: text the AI wrote or changed, as a pencilled note: a faint chalk
- * tint inside a dashed edge, so it reads as "Tailr suggests this", never as a link.
- */
-@utility chalk-mark {
-  border-radius: var(--radius-control);
-  padding: 0.625rem 0.875rem;
-  background-color: color-mix(in oklab, var(--chalk) 8%, transparent);
-  border: 1px dashed color-mix(in oklab, var(--chalk) 55%, transparent);
-}
-
-/* Rows that respond to the pointer: the page tone deepens under them. Nothing lifts. */
-@utility hover-lift {
-  transition:
-    background-color 160ms var(--ease-tailor),
-    border-color 160ms var(--ease-tailor);
-  @media (hover: hover) {
-    &:hover {
-      background-color: color-mix(in oklab, var(--surface-2) 70%, transparent);
-      border-color: var(--line-strong);
-    }
-  }
-}
-
-/* Anything pressable: a quick give under the finger. */
-@utility press {
-  transition: transform 140ms var(--ease-tailor);
-  &:active:not(:disabled) {
-    transform: scale(0.97);
-  }
+  letter-spacing: 0;
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    background-color: var(--canvas);
+    scrollbar-color: var(--teal) var(--canvas);
   }
   body {
-    @apply bg-canvas text-ink antialiased;
-    font-family: var(--font-sans);
-    font-size: 0.9375rem;
+    background-color: var(--canvas);
+    /* The paper's grain sits behind everything printed on it. */
+    background-image: var(--grain), var(--mottle);
+    background-size:
+      220px 220px,
+      700px 700px;
+    color: var(--ink);
+    font-family: var(--face-body);
+    font-size: 1rem;
+    font-weight: 420;
     line-height: 1.55;
     font-variant-numeric: tabular-nums;
-    caret-color: var(--chalk);
-    scrollbar-color: var(--line-strong) transparent;
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--pink);
   }
   ::selection {
-    background: color-mix(in oklab, var(--tape) 60%, transparent);
-    color: var(--tape-ink);
+    background: var(--pink);
+    color: var(--on-pink);
   }
   :focus-visible {
-    outline: 2px solid var(--chalk);
-    outline-offset: 2px;
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
   }
   a {
-    text-underline-offset: 0.2em;
-    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--pink);
   }
   /* Headings balance their lines; paragraphs avoid a lone last word. */
   h1,
@@ -483,7 +201,7 @@
   }
 }
 
-/* Changing theme or palette: colours ease across instead of snapping. */
+/* Changing theme: colours ease across instead of snapping. */
 .theme-fading,
 .theme-fading *,
 .theme-fading *::before,

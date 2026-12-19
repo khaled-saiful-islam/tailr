@@ -88,6 +88,8 @@ export function transition(update: () => void, origin?: Origin): void {
   }
   const doc = document as TransitionDocument;
   if (typeof doc.startViewTransition === "function") {
+    // A theme change spreads over the whole screen: no page slides with it.
+    delete document.documentElement.dataset.pageMove;
     const view = doc.startViewTransition(() => flushSync(update));
     view.ready
       .then(() => {

@@ -1,10 +1,11 @@
 import { Check, CircleDashed, Info } from "lucide-react";
+import type { CSSProperties } from "react";
+import { cn } from "@/lib/cn";
 import type { MatchDetail } from "../api";
+import { RuleHeading } from "./marks";
 
 type Insights = NonNullable<MatchDetail["insights"]>;
 type Requirement = MatchDetail["requirements"][number];
-
-const sectionHeading = "type-heading border-b-2 border-ink pb-3";
 
 /** The ad in a few lines, the facts people ask first, and anything worth knowing. */
 export function InShort({ insights }: { insights: Insights }) {
@@ -23,25 +24,23 @@ export function InShort({ insights }: { insights: Insights }) {
 
   return (
     <section aria-labelledby="summary-heading">
-      <h2 id="summary-heading" className={sectionHeading}>
-        In short
-      </h2>
-      <p className="mt-4 max-w-[46rem] text-[1.0625rem] leading-relaxed">
+      <RuleHeading id="summary-heading">In short</RuleHeading>
+      <p className="mt-4 max-w-[46rem] text-[1.125rem] leading-relaxed">
         {insights.summary}
       </p>
       {facts.length > 0 && (
-        <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-3 text-[0.9375rem]">
+        <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-4">
           {facts.map((fact) => (
-            <div key={fact.term}>
-              <dt className="text-ink-3">{fact.term}</dt>
-              <dd className="font-medium">{fact.value}</dd>
+            <div key={fact.term} className="min-w-[7rem]">
+              <dt className="type-label text-ink-3">{fact.term}</dt>
+              <dd className="mt-0.5 font-semibold">{fact.value}</dd>
             </div>
           ))}
         </dl>
       )}
       {insights.concerns.length > 0 && (
-        <p className="mt-5 flex max-w-[46rem] gap-2.5 text-[0.9375rem]">
-          <Info className="mt-0.5 size-4 shrink-0 text-ink-2" aria-hidden />
+        <p className="panel-pink mt-6 flex max-w-[46rem] gap-2.5 px-4 py-3 text-[0.9375rem]">
+          <Info className="mt-0.5 size-4 shrink-0 text-pink-deep" aria-hidden />
           <span>
             <span className="font-semibold">Worth knowing: </span>
             {insights.concerns.join(". ")}.
@@ -49,6 +48,36 @@ export function InShort({ insights }: { insights: Insights }) {
         </p>
       )}
     </section>
+  );
+}
+
+/** A dense teal halftone for a skill you have, an empty pink box for one you don't. */
+const HAVE_DOTS = {
+  "--ht-dot": "var(--teal)",
+  "--ht-r": "1.35px",
+  "--ht-p": "4.5px",
+} as CSSProperties;
+
+/** One small printed square per skill the ad asks for, so the share shows at a glance. */
+function Coverage({ requirements }: { requirements: Requirement[] }) {
+  const sorted = [...requirements].sort(
+    (a, b) => Number(b.have) - Number(a.have),
+  );
+  return (
+    <span aria-hidden className="flex flex-wrap gap-1">
+      {sorted.map((item) => (
+        <span
+          key={item.skill}
+          style={item.have ? HAVE_DOTS : undefined}
+          className={cn(
+            "block size-3.5 rounded-[1px]",
+            item.have
+              ? "halftone ink-speckle"
+              : "shadow-[inset_0_0_0_1.5px_var(--pink)]",
+          )}
+        />
+      ))}
+    </span>
   );
 }
 
@@ -66,15 +95,23 @@ function SkillList({
   return (
     <div>
       <h3 className="type-label text-ink-2">{title}</h3>
-      <ul className="mt-2.5 flex flex-col gap-1.5">
+      <ul className="mt-3 flex flex-wrap gap-2">
         {items.map((item) => (
-          <li key={item.skill} className="flex items-start gap-2.5">
+          <li
+            key={item.skill}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-[2px] px-2.5 pb-1 pt-[0.1875rem] text-[0.9375rem] font-semibold",
+              have
+                ? "shadow-[inset_0_0_0_1.75px_var(--teal-deep)]"
+                : "shadow-[inset_0_0_0_1.75px_var(--pink)]",
+            )}
+          >
             <Mark
-              className={
-                have
-                  ? "mt-1 size-4 shrink-0 text-fit-strong"
-                  : "mt-1 size-4 shrink-0 text-fit-stretch"
-              }
+              className={cn(
+                "size-3.5 shrink-0",
+                have ? "text-teal-deep" : "text-pink-deep",
+              )}
+              strokeWidth={2.75}
               aria-hidden
             />
             {item.skill}
@@ -91,15 +128,17 @@ export function TheyAskFor({ requirements }: { requirements: Requirement[] }) {
   const missing = requirements.filter((r) => !r.have);
   return (
     <section aria-labelledby="asks-heading">
-      <h2
+      <RuleHeading
         id="asks-heading"
-        className={`${sectionHeading} flex flex-wrap items-baseline gap-x-3 gap-y-1`}
+        aside={
+          <span className="flex items-center gap-3 text-[0.9375rem] text-ink-2">
+            <Coverage requirements={requirements} />
+            {have.length} of {requirements.length} in your profile
+          </span>
+        }
       >
         What they ask for
-        <span className="ml-auto text-[0.9375rem] font-normal text-ink-2">
-          {have.length} of {requirements.length} in your profile
-        </span>
-      </h2>
+      </RuleHeading>
       <div className="mt-5 grid gap-x-10 gap-y-6 sm:grid-cols-2">
         <SkillList title="In your profile" items={have} have />
         <SkillList title="Not in your profile" items={missing} have={false} />

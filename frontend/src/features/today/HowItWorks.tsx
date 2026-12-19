@@ -1,4 +1,7 @@
 import { FitTape } from "@/components/ui/FitTape";
+import { fitLabel, fitLevel } from "@/components/ui/fit";
+import { cn } from "@/lib/cn";
+import { HomeSection } from "./HomeSection";
 
 const STEPS = [
   {
@@ -30,67 +33,74 @@ const EXAMPLE_JOBS = [
   { title: "Data Analyst", company: "Hijau Energy, Cyberjaya", score: 71 },
 ];
 
-/** Four steps, one line each: what Tailr does for you. */
-export function HowItWorks() {
+/** Four steps, one line each, on a teal ticket: what Tailr does for you. */
+export function HowItWorks({ className }: { className?: string }) {
   return (
-    <section aria-labelledby="how-heading">
-      <h2 id="how-heading" className="type-heading border-b-2 border-ink pb-3">
+    <aside
+      aria-labelledby="how-heading"
+      className={cn("panel-teal px-[22px] pb-3 pt-5", className)}
+    >
+      <h2
+        id="how-heading"
+        className="mb-1.5 font-display text-[1.6875rem] font-[750] leading-none [font-stretch:75%]"
+      >
         How Tailr works
       </h2>
       <dl>
         {STEPS.map((step) => (
           <div
             key={step.title}
-            className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 border-b border-line py-3.5"
+            className="rule-dots grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 py-2.5 last:bg-none"
           >
-            <dt className="type-tab pt-1 text-[0.8125rem]">{step.title}</dt>
+            <dt className="type-tab pt-0.5">{step.title}</dt>
             <dd className="text-[0.9375rem] leading-snug text-ink-2">
               {step.body}
             </dd>
           </div>
         ))}
       </dl>
-    </section>
+    </aside>
   );
 }
 
 /** What the Jobs page will look like, clearly marked as an example. */
-export function ExampleJobs() {
+export function ExampleJobs({ className }: { className?: string }) {
   return (
-    <section aria-labelledby="example-heading">
-      <h2
-        id="example-heading"
-        className="type-heading flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b-2 border-ink pb-3"
-      >
-        Your Jobs page will look like this
-        <span className="type-tab rounded-[3px] border border-line-strong px-1.5 py-1 text-ink-2">
-          Example
-        </span>
-      </h2>
+    <HomeSection
+      id="example-heading"
+      title="Your Jobs page will look like this"
+      className={className}
+    >
+      <p className="mt-1 flex flex-wrap items-center gap-2 text-[0.90625rem] text-ink-2">
+        <span className="tag-outline">Example</span>
+        Yours will show real jobs, matched to your own CV.
+      </p>
       <ul>
         {EXAMPLE_JOBS.map((job) => (
-          <li
-            key={job.title}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-line py-3.5"
-          >
-            <span className="min-w-0">
-              <span className="block font-semibold leading-snug">
-                {job.title}
+          <li key={job.title} className="rule-dots pb-[18px] pt-4">
+            <p className="text-[1.0625rem] font-semibold leading-[1.3]">
+              {job.title}
+            </p>
+            <p className="text-[0.875rem] text-ink-3">{job.company}</p>
+            <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2.5 gap-y-2">
+              <span
+                aria-hidden
+                className="pb-0.5 text-[0.84375rem] font-semibold text-ink-2"
+              >
+                {fitLabel[fitLevel(job.score)]}
               </span>
-              <span className="block text-[0.875rem] text-ink-2">
-                {job.company}
+              <span
+                aria-hidden
+                className="type-figure text-[2.25rem] leading-[0.78]"
+              >
+                {job.score}
+                <small className="ml-px text-[0.55em]">%</small>
               </span>
-            </span>
-            <span className="type-figure text-right text-[1.375rem] leading-none">
-              {job.score}%
-            </span>
-            <FitTape score={job.score} size="row" className="col-span-2" />
+              <FitTape score={job.score} size="row" className="col-span-full" />
+            </div>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-[0.875rem] text-ink-2">
-        Yours will show real jobs, matched to your own CV.
-      </p>
-    </section>
+    </HomeSection>
   );
 }

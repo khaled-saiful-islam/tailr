@@ -1,175 +1,130 @@
-import { CircleAlert, Search } from "lucide-react";
-import { Link } from "react-router";
-import { Button } from "@/components/ui/Button";
-import { Spinner } from "@/components/ui/Spinner";
-import { useToday, type Brief } from "@/features/brief/api";
-import { useFindNow } from "@/features/brief/useFindNow";
-import { useBoard } from "@/features/tracker/api";
-import { NeedsYou } from "@/features/tracker/components/NeedsYou";
-import { longDate } from "@/lib/format";
-import { BestMatches } from "./BestMatches";
+import { NewMatches } from "./BestMatches";
+import { FirstSteps } from "./FirstSteps";
+import { HeadlineText, HomeHero } from "./HomeHero";
+import { NeedsYou } from "./NeedsYou";
 import { NewInLearn } from "./NewInLearn";
-import { headline, ledeLine, nextUpdateLabel, searchLine } from "./status";
-import { WeekLine } from "./WeekLine";
-import { WhileSearching } from "./WhileSearching";
+import { Pipeline } from "./Pipeline";
+import { SearchTicket, TicketPlaceholder } from "./SearchTicket";
+import { homeHeadline, homeLede } from "./status";
+import { useHome, type HomeData } from "./useHome";
+
+/*
+ * Where each section prints. Phones and tablets: one column (needs, applications, matches, Learn).
+ * From 1024px: needs beside applications, then matches and Learn full width. From 1280px:
+ * three ruled columns, with Learn running down the right beside needs and matches.
+ */
+const AREA = {
+  needs: "xl:col-start-1 xl:row-start-1",
+  pipe: "xl:col-start-2 xl:row-start-1",
+  matches: "lg:col-span-2 xl:col-start-1 xl:row-start-2",
+  learn:
+    "lg:col-span-2 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1",
+};
+
+function Bar({ className }: { className: string }) {
+  return (
+    <span
+      className={`block max-w-full rounded-[2px] bg-surface-2 ${className}`}
+    />
+  );
+}
+
+/** The headline, the line under it, and the ticket: each says only what it knows so far. */
+function Hero({ home }: { home: HomeData }) {
+  const { today, board, facts } = home;
+  const pending = today.isPending || board.isPending;
+  const lost = today.isError && facts.needs.length === 0;
+  const title = pending ? (
+    <Bar className="h-[0.9em] w-[9em]" />
+  ) : lost ? (
+    "Tailr couldn't load your day."
+  ) : (
+    <HeadlineText headline={homeHeadline(facts)} />
+  );
+  const lede = pending ? (
+    <Bar className="h-[1em] w-[24em]" />
+  ) : lost ? (
+    "Check your connection, then try again. Anything that did load is below."
+  ) : (
+    homeLede(facts)
+  );
+  const ticket =
+    today.isPending || today.isError ? (
+      <TicketPlaceholder
+        failed={today.isError}
+        onRetry={() => void today.refetch()}
+      />
+    ) : (
+      <SearchTicket
+        ticket={home.ticket}
+        next={home.next}
+        brief={facts.brief}
+        canSearch={facts.radarReady}
+      />
+    );
+  return <HomeHero busy={pending} title={title} lede={lede} ticket={ticket} />;
+}
+
+function Dashboard({ home }: { home: HomeData }) {
+  const { today, board, jobs, facts, items } = home;
+  const beforeFirstSearch =
+    today.isSuccess && (!facts.brief || !facts.radarReady);
+  const retryBoard = () => void board.refetch();
+  return (
+    <div className="page-wrap grid grid-cols-1 gap-y-10 pb-[72px] md:gap-y-11 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-11 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]">
+      {beforeFirstSearch && facts.needs.length === 0 ? (
+        <FirstSteps
+          title={home.stepsTitle}
+          radarReady={facts.radarReady}
+          summary={home.summary}
+          className={AREA.needs}
+        />
+      ) : (
+        <NeedsYou
+          needs={facts.needs}
+          items={items}
+          best={facts.best}
+          pending={board.isPending}
+          failed={board.isError}
+          onRetry={retryBoard}
+          className={AREA.needs}
+        />
+      )}
+      <Pipeline
+        items={items}
+        pending={board.isPending}
+        failed={board.isError}
+        onRetry={retryBoard}
+        className={AREA.pipe}
+      />
+      <NewMatches
+        jobs={home.open}
+        pending={jobs.isPending}
+        failed={jobs.isError}
+        onRetry={() => void jobs.refetch()}
+        emptyTitle={home.matchesTitle}
+        minFit={home.minFit}
+        className={AREA.matches}
+      />
+      <NewInLearn
+        firstDay={beforeFirstSearch && items.length === 0}
+        className={AREA.learn}
+      />
+    </div>
+  );
+}
 
 /**
- * Home once you're set up: one fact as the headline, one thing to press, then two lists
- * on the grid: what needs you now, and the best new matches.
+ * Home once you're set up, as one printed sheet: the date and the one fact that matters
+ * today, this week and the job search beside it, then what needs you, your applications,
+ * the best open jobs and today's Learn, all at a glance.
  */
 export function BriefView() {
-  const today = useToday();
-  const board = useBoard();
-  const { find: findNow, starting } = useFindNow();
-  const brief = today.data?.brief;
-  const building = brief?.status === "building";
-  const next = nextUpdateLabel(today.data?.next_brief_at);
-  const hasPreferences = today.data?.radar_ready ?? true;
-
+  const home = useHome();
   return (
-    <div className="mx-auto w-full max-w-[80rem] px-5 pb-16 pt-8 sm:px-8 lg:px-10 xl:px-16 lg:pt-12">
-      <header className="max-w-[52rem]">
-        <h1 className="type-title" aria-live="polite">
-          {today.isPending
-            ? " "
-            : hasPreferences
-              ? headline(brief)
-              : "Tell Tailr what job you want."}
-        </h1>
-        <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-2">
-          <span className="text-ink">{longDate(new Date())}.</span>{" "}
-          {today.isPending
-            ? ""
-            : hasPreferences
-              ? ledeLine(brief, next)
-              : "Set your search once and Tailr finds matching jobs every morning."}
-        </p>
-        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-          {hasPreferences ? (
-            <>
-              <Button asChild size="lg">
-                <Link to="/jobs">See your jobs</Link>
-              </Button>
-              <button
-                type="button"
-                onClick={findNow}
-                disabled={building || starting}
-                className="inline-flex items-center gap-2 font-semibold text-primary underline decoration-[1.5px] underline-offset-4 disabled:text-ink-3 disabled:no-underline dark:text-ink"
-              >
-                {(building || starting) && <Spinner className="size-4" />}
-                {building ? "Searching now" : "Search now"}
-              </button>
-            </>
-          ) : (
-            <Button asChild size="lg">
-              <Link to="/preferences">Set up your search</Link>
-            </Button>
-          )}
-        </div>
-      </header>
-
-      <div className="mt-12 grid gap-x-12 gap-y-12 xl:grid-cols-12">
-        <div className="xl:col-span-7">
-          <NeedsYou items={board.data?.items ?? []} />
-          {today.data && <WeekLine className="mt-6" />}
-        </div>
-        <div className="xl:col-span-5 xl:border-l xl:border-line xl:pl-12">
-          {today.isPending ? (
-            <div className="grid min-h-[12rem] place-items-center">
-              <Spinner className="size-7 text-ink-3" />
-            </div>
-          ) : building && brief ? (
-            <WhileSearching brief={brief} />
-          ) : brief?.status === "failed" ? (
-            <Failed brief={brief} onRetry={findNow} retrying={starting} />
-          ) : brief && brief.matches.length > 0 ? (
-            <Latest brief={brief} />
-          ) : hasPreferences ? (
-            <NothingYet
-              hasSearched={Boolean(brief)}
-              onFind={findNow}
-              finding={starting}
-            />
-          ) : null}
-          <NewInLearn className="mt-12" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Latest({ brief }: { brief: Brief }) {
-  const line = searchLine(brief);
-  return (
-    <div>
-      <BestMatches matches={brief.matches} total={brief.matches.length} />
-      {line && <p className="mt-3 text-[0.875rem] text-ink-3">{line}</p>}
-    </div>
-  );
-}
-
-function Failed({
-  brief,
-  onRetry,
-  retrying,
-}: {
-  brief: Brief;
-  onRetry: () => void;
-  retrying: boolean;
-}) {
-  return (
-    <div role="alert" className="border-t-2 border-pin pt-4">
-      <p className="flex gap-2.5">
-        <CircleAlert className="mt-0.5 size-5 shrink-0 text-pin" aria-hidden />
-        {brief.error ?? "The job search didn't finish."}
-      </p>
-      <Button onClick={onRetry} loading={retrying} className="mt-4">
-        Try again
-      </Button>
-    </div>
-  );
-}
-
-function NothingYet({
-  hasSearched,
-  onFind,
-  finding,
-}: {
-  hasSearched: boolean;
-  onFind: () => void;
-  finding: boolean;
-}) {
-  return (
-    <section aria-labelledby="nothing-heading">
-      <h2
-        id="nothing-heading"
-        className="type-heading border-b-2 border-ink pb-3"
-      >
-        {hasSearched ? "No new jobs this time" : "Find your first jobs"}
-      </h2>
-      <p className="mt-4 text-ink-2">
-        {hasSearched
-          ? "Nothing new matched since the last search. Try another role, another place, or jobs up to a week old."
-          : "Tailr checks LinkedIn and JobStreet and shows how well each job matches you. It runs in the background."}
-      </p>
-      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Button
-          variant="tape"
-          onClick={onFind}
-          loading={finding}
-          icon={<Search className="size-4" />}
-        >
-          {hasSearched ? "Search again" : "Find jobs now"}
-        </Button>
-        {hasSearched && (
-          <Link
-            to="/preferences"
-            className="font-semibold text-chalk underline-offset-4 hover:underline"
-          >
-            Change search settings
-          </Link>
-        )}
-      </div>
-    </section>
+    <>
+      <Hero home={home} />
+      <Dashboard home={home} />
+    </>
   );
 }

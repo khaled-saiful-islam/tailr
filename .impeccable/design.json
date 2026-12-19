@@ -1,726 +1,363 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T07:31:24+00:00",
+  "generatedAt": "2026-12-19T06:08:16+00:00",
   "title": "Design System: Tailr",
   "extensions": {
     "colorMeta": {
-      "pressboard": {
-        "role": "primary",
-        "displayName": "Pressboard Blue",
-        "canonical": "#22385c",
-        "cssVar": "--rail",
-        "tonalRamp": [
-          "oklch(15% 0.017 260)",
-          "oklch(26% 0.031 260)",
-          "oklch(38% 0.044 260)",
-          "oklch(49% 0.057 260)",
-          "oklch(61% 0.069 260)",
-          "oklch(72% 0.055 260)",
-          "oklch(84% 0.042 260)",
-          "oklch(95% 0.029 260)"
-        ],
-        "dark": "#2a4269"
-      },
-      "pressboard-raised": {
-        "role": "primary",
-        "displayName": "Pressboard Raised",
-        "canonical": "#2c4670",
-        "cssVar": "--rail-2",
-        "tonalRamp": [
-          "oklch(15% 0.020 260)",
-          "oklch(26% 0.035 260)",
-          "oklch(38% 0.049 260)",
-          "oklch(49% 0.064 260)",
-          "oklch(61% 0.077 260)",
-          "oklch(72% 0.063 260)",
-          "oklch(84% 0.048 260)",
-          "oklch(95% 0.033 260)"
-        ],
-        "dark": "#34507d"
-      },
-      "rail-ink": {
+      "paper": {
         "role": "neutral",
-        "displayName": "Rail Ink",
-        "canonical": "#e8eef7",
-        "cssVar": "--rail-ink",
+        "displayName": "Uncoated Paper",
+        "canonical": "#f2f0ea",
+        "cssVar": "--paper",
+        "dark": "#1a1918",
         "tonalRamp": [
-          "oklch(15% 0.003 258)",
-          "oklch(26% 0.006 258)",
-          "oklch(38% 0.009 258)",
-          "oklch(49% 0.011 258)",
-          "oklch(61% 0.014 258)",
-          "oklch(72% 0.011 258)",
-          "oklch(84% 0.008 258)",
-          "oklch(95% 0.006 258)"
-        ],
-        "dark": "#eef2f8"
-      },
-      "rail-ink-muted": {
-        "role": "neutral",
-        "displayName": "Rail Ink Muted",
-        "canonical": "#b7c3d6",
-        "cssVar": "--rail-ink-2",
-        "tonalRamp": [
-          "oklch(15% 0.007 260)",
-          "oklch(26% 0.013 260)",
-          "oklch(38% 0.019 260)",
-          "oklch(49% 0.025 260)",
-          "oklch(61% 0.030 260)",
-          "oklch(72% 0.024 260)",
-          "oklch(84% 0.018 260)",
-          "oklch(95% 0.012 260)"
-        ],
-        "dark": "#c2cde0"
-      },
-      "bond-canvas": {
-        "role": "neutral",
-        "displayName": "Bond Canvas",
-        "canonical": "#f5f6f4",
-        "cssVar": "--canvas",
-        "tonalRamp": [
-          "oklch(15% 0.001 128)",
-          "oklch(26% 0.001 128)",
-          "oklch(38% 0.002 128)",
-          "oklch(49% 0.002 128)",
-          "oklch(61% 0.003 128)",
-          "oklch(72% 0.002 128)",
-          "oklch(84% 0.002 128)",
-          "oklch(95% 0.001 128)"
-        ],
-        "dark": "#212935"
-      },
-      "surface": {
-        "role": "neutral",
-        "displayName": "Surface",
-        "canonical": "#fbfbfa",
-        "cssVar": "--surface",
-        "tonalRamp": [
-          "oklch(15% 0.000 106)",
-          "oklch(26% 0.001 106)",
-          "oklch(38% 0.001 106)",
-          "oklch(49% 0.001 106)",
-          "oklch(61% 0.001 106)",
-          "oklch(72% 0.001 106)",
-          "oklch(84% 0.001 106)",
-          "oklch(95% 0.001 106)"
-        ],
-        "dark": "#28313f"
-      },
-      "surface-2": {
-        "role": "neutral",
-        "displayName": "Surface Tone",
-        "canonical": "#ebede8",
-        "cssVar": "--surface-2",
-        "tonalRamp": [
-          "oklch(15% 0.002 124)",
-          "oklch(26% 0.003 124)",
-          "oklch(38% 0.004 124)",
-          "oklch(49% 0.006 124)",
-          "oklch(61% 0.007 124)",
-          "oklch(72% 0.006 124)",
-          "oklch(84% 0.004 124)",
-          "oklch(95% 0.003 124)"
-        ],
-        "dark": "#2f3947"
-      },
-      "surface-3": {
-        "role": "neutral",
-        "displayName": "Surface Deep",
-        "canonical": "#dfe2dc",
-        "cssVar": "--surface-3",
-        "tonalRamp": [
-          "oklch(15% 0.002 129)",
-          "oklch(26% 0.004 129)",
-          "oklch(38% 0.005 129)",
-          "oklch(49% 0.007 129)",
-          "oklch(61% 0.009 129)",
-          "oklch(72% 0.007 129)",
-          "oklch(84% 0.005 129)",
-          "oklch(95% 0.004 129)"
-        ],
-        "dark": "#3a4555"
+          "oklch(15% 0.001 91)",
+          "oklch(26% 0.001 91)",
+          "oklch(38% 0.001 91)",
+          "oklch(49% 0.002 91)",
+          "oklch(61% 0.004 91)",
+          "oklch(72% 0.005 91)",
+          "oklch(84% 0.007 91)",
+          "oklch(95% 0.008 91)"
+        ]
       },
       "ink": {
         "role": "neutral",
-        "displayName": "Ink",
-        "canonical": "#1b2230",
+        "displayName": "Riso Black",
+        "canonical": "#211e1f",
         "cssVar": "--ink",
+        "dark": "#eeeae2",
         "tonalRamp": [
-          "oklch(15% 0.007 264)",
-          "oklch(26% 0.013 264)",
-          "oklch(38% 0.018 264)",
-          "oklch(49% 0.023 264)",
-          "oklch(61% 0.028 264)",
-          "oklch(72% 0.023 264)",
-          "oklch(84% 0.017 264)",
-          "oklch(95% 0.012 264)"
-        ],
-        "dark": "#edf0f5"
+          "oklch(15% 0.004 355)",
+          "oklch(26% 0.005 355)",
+          "oklch(38% 0.004 355)",
+          "oklch(49% 0.003 355)",
+          "oklch(61% 0.002 355)",
+          "oklch(72% 0.001 355)",
+          "oklch(84% 0.001 355)",
+          "oklch(95% 0.001 355)"
+        ]
       },
       "ink-2": {
         "role": "neutral",
-        "displayName": "Ink Secondary",
-        "canonical": "#3f4757",
+        "displayName": "Riso Black, secondary",
+        "canonical": "#47423f",
         "cssVar": "--ink-2",
+        "dark": "#d2ccc2",
         "tonalRamp": [
-          "oklch(15% 0.007 264)",
-          "oklch(26% 0.013 264)",
-          "oklch(38% 0.018 264)",
-          "oklch(49% 0.024 264)",
-          "oklch(61% 0.029 264)",
-          "oklch(72% 0.023 264)",
-          "oklch(84% 0.018 264)",
-          "oklch(95% 0.012 264)"
-        ],
-        "dark": "#c7cdd8"
+          "oklch(15% 0.005 53)",
+          "oklch(26% 0.007 53)",
+          "oklch(38% 0.008 53)",
+          "oklch(49% 0.007 53)",
+          "oklch(61% 0.005 53)",
+          "oklch(72% 0.004 53)",
+          "oklch(84% 0.002 53)",
+          "oklch(95% 0.001 53)"
+        ]
       },
       "ink-3": {
         "role": "neutral",
-        "displayName": "Ink Meta",
-        "canonical": "#596273",
+        "displayName": "Riso Black, meta",
+        "canonical": "#69625e",
         "cssVar": "--ink-3",
+        "dark": "#aba49a",
         "tonalRamp": [
-          "oklch(15% 0.007 263)",
-          "oklch(26% 0.013 263)",
-          "oklch(38% 0.019 263)",
-          "oklch(49% 0.024 263)",
-          "oklch(61% 0.029 263)",
-          "oklch(72% 0.023 263)",
-          "oklch(84% 0.018 263)",
-          "oklch(95% 0.012 263)"
+          "oklch(15% 0.005 52)",
+          "oklch(26% 0.007 52)",
+          "oklch(38% 0.009 52)",
+          "oklch(49% 0.011 52)",
+          "oklch(61% 0.009 52)",
+          "oklch(72% 0.007 52)",
+          "oklch(84% 0.005 52)",
+          "oklch(95% 0.003 52)"
+        ]
+      },
+      "teal": {
+        "role": "primary",
+        "displayName": "Riso Teal",
+        "canonical": "#00838a",
+        "cssVar": "--teal",
+        "dark": "#3cc2c0",
+        "tonalRamp": [
+          "oklch(15% 0.033 201)",
+          "oklch(26% 0.050 201)",
+          "oklch(38% 0.068 201)",
+          "oklch(49% 0.085 201)",
+          "oklch(61% 0.087 201)",
+          "oklch(72% 0.069 201)",
+          "oklch(84% 0.052 201)",
+          "oklch(95% 0.035 201)"
         ],
-        "dark": "#a3acbb"
+        "note": "3.99:1 on paper: rules, ticks, outlines and halftone only, never small text."
+      },
+      "teal-deep": {
+        "role": "primary",
+        "displayName": "Deep Teal",
+        "canonical": "#006a70",
+        "cssVar": "--teal-deep",
+        "dark": "#5fd2cf",
+        "tonalRamp": [
+          "oklch(15% 0.039 202)",
+          "oklch(26% 0.054 202)",
+          "oklch(38% 0.068 202)",
+          "oklch(49% 0.079 202)",
+          "oklch(61% 0.064 202)",
+          "oklch(72% 0.049 202)",
+          "oklch(84% 0.035 202)",
+          "oklch(95% 0.020 202)"
+        ]
+      },
+      "pink": {
+        "role": "secondary",
+        "displayName": "Fluoro Pink",
+        "canonical": "#ff48b0",
+        "cssVar": "--pink",
+        "dark": "#ff6fc2"
+      },
+      "pink-deep": {
+        "role": "secondary",
+        "displayName": "Deep Pink",
+        "canonical": "#b0125f",
+        "cssVar": "--pink-deep",
+        "dark": "#ff8fcf"
+      },
+      "over": {
+        "role": "tertiary",
+        "displayName": "Overprint Navy",
+        "canonical": "#14285a",
+        "cssVar": "--over",
+        "dark": "#ffe1f1",
+        "tonalRamp": [
+          "oklch(15% 0.072 265)",
+          "oklch(26% 0.089 265)",
+          "oklch(38% 0.081 265)",
+          "oklch(49% 0.064 265)",
+          "oklch(61% 0.047 265)",
+          "oklch(72% 0.029 265)",
+          "oklch(84% 0.014 265)",
+          "oklch(95% 0.014 265)"
+        ],
+        "note": "Light: teal over pink. Dark: a pale pink so hover and focus read on black stock."
+      },
+      "teal-tint": {
+        "role": "tertiary",
+        "displayName": "Teal Tint",
+        "canonical": "#d7e5e0",
+        "cssVar": "--teal-tint",
+        "dark": "#1e3332",
+        "tonalRamp": [
+          "oklch(15% 0.002 173)",
+          "oklch(26% 0.002 173)",
+          "oklch(38% 0.002 173)",
+          "oklch(49% 0.005 173)",
+          "oklch(61% 0.008 173)",
+          "oklch(72% 0.011 173)",
+          "oklch(84% 0.014 173)",
+          "oklch(95% 0.015 173)"
+        ]
+      },
+      "pink-tint": {
+        "role": "tertiary",
+        "displayName": "Pink Tint",
+        "canonical": "#fadde9",
+        "cssVar": "--pink-tint",
+        "dark": "#3e2232",
+        "tonalRamp": [
+          "oklch(15% 0.005 351)",
+          "oklch(26% 0.005 351)",
+          "oklch(38% 0.005 351)",
+          "oklch(49% 0.011 351)",
+          "oklch(61% 0.017 351)",
+          "oklch(72% 0.024 351)",
+          "oklch(84% 0.030 351)",
+          "oklch(95% 0.034 351)"
+        ]
+      },
+      "on-deep": {
+        "role": "neutral",
+        "displayName": "Text on Deep Ink",
+        "canonical": "#f6f4ee",
+        "cssVar": "--on-deep",
+        "dark": "#141312",
+        "tonalRamp": [
+          "oklch(15% 0.001 91)",
+          "oklch(26% 0.001 91)",
+          "oklch(38% 0.001 91)",
+          "oklch(49% 0.002 91)",
+          "oklch(61% 0.003 91)",
+          "oklch(72% 0.005 91)",
+          "oklch(84% 0.007 91)",
+          "oklch(95% 0.008 91)"
+        ]
+      },
+      "on-pink": {
+        "role": "neutral",
+        "displayName": "Text on Pink",
+        "canonical": "#211e1f",
+        "cssVar": "--on-pink",
+        "dark": "#141312",
+        "tonalRamp": [
+          "oklch(15% 0.004 355)",
+          "oklch(26% 0.005 355)",
+          "oklch(38% 0.004 355)",
+          "oklch(49% 0.003 355)",
+          "oklch(61% 0.002 355)",
+          "oklch(72% 0.001 355)",
+          "oklch(84% 0.001 355)",
+          "oklch(95% 0.001 355)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Fresh Sheet",
+        "canonical": "#f8f7f3",
+        "cssVar": "--surface",
+        "dark": "#22201f",
+        "tonalRamp": [
+          "oklch(15% 0.001 95)",
+          "oklch(26% 0.001 95)",
+          "oklch(38% 0.001 95)",
+          "oklch(49% 0.001 95)",
+          "oklch(61% 0.002 95)",
+          "oklch(72% 0.003 95)",
+          "oklch(84% 0.004 95)",
+          "oklch(95% 0.005 95)"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Pressed Paper",
+        "canonical": "#e8e5dd",
+        "cssVar": "--surface-2",
+        "dark": "#2c2a28",
+        "tonalRamp": [
+          "oklch(15% 0.002 90)",
+          "oklch(26% 0.002 90)",
+          "oklch(38% 0.002 90)",
+          "oklch(49% 0.004 90)",
+          "oklch(61% 0.006 90)",
+          "oklch(72% 0.008 90)",
+          "oklch(84% 0.010 90)",
+          "oklch(95% 0.011 90)"
+        ]
+      },
+      "surface-3": {
+        "role": "neutral",
+        "displayName": "Unprinted Track",
+        "canonical": "#dcd8cf",
+        "cssVar": "--surface-3",
+        "dark": "#3a3734",
+        "tonalRamp": [
+          "oklch(15% 0.002 87)",
+          "oklch(26% 0.002 87)",
+          "oklch(38% 0.003 87)",
+          "oklch(49% 0.005 87)",
+          "oklch(61% 0.007 87)",
+          "oklch(72% 0.010 87)",
+          "oklch(84% 0.012 87)",
+          "oklch(95% 0.012 87)"
+        ]
       },
       "line": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "#dcdfd8",
+        "canonical": "#d6d1c8",
         "cssVar": "--line",
+        "dark": "#36332f",
         "tonalRamp": [
-          "oklch(15% 0.002 126)",
-          "oklch(26% 0.004 126)",
-          "oklch(38% 0.006 126)",
-          "oklch(49% 0.008 126)",
-          "oklch(61% 0.010 126)",
-          "oklch(72% 0.008 126)",
-          "oklch(84% 0.006 126)",
-          "oklch(95% 0.004 126)"
-        ],
-        "dark": "rgb(214 224 240 / 0.14)"
+          "oklch(15% 0.002 82)",
+          "oklch(26% 0.002 82)",
+          "oklch(38% 0.003 82)",
+          "oklch(49% 0.006 82)",
+          "oklch(61% 0.008 82)",
+          "oklch(72% 0.010 82)",
+          "oklch(84% 0.013 82)",
+          "oklch(95% 0.012 82)"
+        ]
       },
       "line-strong": {
         "role": "neutral",
-        "displayName": "Strong Line",
-        "canonical": "#b9beb4",
+        "displayName": "Control Edge",
+        "canonical": "#8c857d",
         "cssVar": "--line-strong",
+        "dark": "#77726b",
         "tonalRamp": [
-          "oklch(15% 0.004 129)",
-          "oklch(26% 0.007 129)",
-          "oklch(38% 0.009 129)",
-          "oklch(49% 0.012 129)",
-          "oklch(61% 0.015 129)",
-          "oklch(72% 0.012 129)",
-          "oklch(84% 0.009 129)",
-          "oklch(95% 0.006 129)"
-        ],
-        "dark": "rgb(214 224 240 / 0.3)"
-      },
-      "primary": {
-        "role": "primary",
-        "displayName": "Primary Action",
-        "canonical": "#22385c",
-        "cssVar": "--primary",
-        "tonalRamp": [
-          "oklch(15% 0.017 260)",
-          "oklch(26% 0.031 260)",
-          "oklch(38% 0.044 260)",
-          "oklch(49% 0.057 260)",
-          "oklch(61% 0.069 260)",
-          "oklch(72% 0.055 260)",
-          "oklch(84% 0.042 260)",
-          "oklch(95% 0.029 260)"
-        ],
-        "dark": "#a7c0f0"
-      },
-      "primary-hover": {
-        "role": "primary",
-        "displayName": "Primary Hover",
-        "canonical": "#2c4670",
-        "cssVar": "--primary-hover",
-        "tonalRamp": [
-          "oklch(15% 0.020 260)",
-          "oklch(26% 0.035 260)",
-          "oklch(38% 0.049 260)",
-          "oklch(49% 0.064 260)",
-          "oklch(61% 0.077 260)",
-          "oklch(72% 0.063 260)",
-          "oklch(84% 0.048 260)",
-          "oklch(95% 0.033 260)"
-        ],
-        "dark": "#bdd0f5"
-      },
-      "primary-ink": {
-        "role": "primary",
-        "displayName": "Primary Ink",
-        "canonical": "#ffffff",
-        "cssVar": "--primary-ink",
-        "tonalRamp": [
-          "oklch(15% 0.000 90)",
-          "oklch(26% 0.000 90)",
-          "oklch(38% 0.000 90)",
-          "oklch(49% 0.000 90)",
-          "oklch(61% 0.000 90)",
-          "oklch(72% 0.000 90)",
-          "oklch(84% 0.000 90)",
-          "oklch(95% 0.000 90)"
-        ],
-        "dark": "#11213f"
-      },
-      "tape": {
-        "role": "secondary",
-        "displayName": "Tape Yellow",
-        "canonical": "#f2c230",
-        "cssVar": "--tape",
-        "tonalRamp": [
-          "oklch(15% 0.040 89)",
-          "oklch(26% 0.070 89)",
-          "oklch(38% 0.100 89)",
-          "oklch(49% 0.130 89)",
-          "oklch(61% 0.157 89)",
-          "oklch(72% 0.126 89)",
-          "oklch(84% 0.096 89)",
-          "oklch(95% 0.066 89)"
-        ],
-        "dark": "#f2c230"
+          "oklch(15% 0.004 71)",
+          "oklch(26% 0.006 71)",
+          "oklch(38% 0.009 71)",
+          "oklch(49% 0.012 71)",
+          "oklch(61% 0.014 71)",
+          "oklch(72% 0.012 71)",
+          "oklch(84% 0.010 71)",
+          "oklch(95% 0.007 71)"
+        ]
       },
       "tape-deep": {
         "role": "secondary",
-        "displayName": "Tape Deep",
-        "canonical": "#d9a90f",
+        "displayName": "Pink, pressed",
+        "canonical": "#ff70c2",
         "cssVar": "--tape-deep",
+        "dark": "#ff8fcf",
         "tonalRamp": [
-          "oklch(15% 0.038 88)",
-          "oklch(26% 0.067 88)",
-          "oklch(38% 0.096 88)",
-          "oklch(49% 0.125 88)",
-          "oklch(61% 0.151 88)",
-          "oklch(72% 0.122 88)",
-          "oklch(84% 0.093 88)",
-          "oklch(95% 0.064 88)"
-        ],
-        "dark": "#d9a90f"
-      },
-      "tape-ink": {
-        "role": "secondary",
-        "displayName": "Tape Ink",
-        "canonical": "#1d1700",
-        "cssVar": "--tape-ink",
-        "tonalRamp": [
-          "oklch(15% 0.011 96)",
-          "oklch(26% 0.019 96)",
-          "oklch(38% 0.027 96)",
-          "oklch(49% 0.035 96)",
-          "oklch(61% 0.042 96)",
-          "oklch(72% 0.034 96)",
-          "oklch(84% 0.026 96)",
-          "oklch(95% 0.018 96)"
-        ],
-        "dark": "#1d1700"
-      },
-      "tape-soft": {
-        "role": "secondary",
-        "displayName": "Tape Soft",
-        "canonical": "#fbefc4",
-        "cssVar": "--tape-soft",
-        "tonalRamp": [
-          "oklch(15% 0.014 94)",
-          "oklch(26% 0.025 94)",
-          "oklch(38% 0.036 94)",
-          "oklch(49% 0.047 94)",
-          "oklch(61% 0.056 94)",
-          "oklch(72% 0.046 94)",
-          "oklch(84% 0.035 94)",
-          "oklch(95% 0.024 94)"
-        ],
-        "dark": "#3b3522"
-      },
-      "chalk": {
-        "role": "secondary",
-        "displayName": "Chalk Blue",
-        "canonical": "#2f55a4",
-        "cssVar": "--chalk",
-        "tonalRamp": [
-          "oklch(15% 0.034 263)",
-          "oklch(26% 0.059 263)",
-          "oklch(38% 0.085 263)",
-          "oklch(49% 0.111 263)",
-          "oklch(61% 0.133 263)",
-          "oklch(72% 0.108 263)",
-          "oklch(84% 0.082 263)",
-          "oklch(95% 0.056 263)"
-        ],
-        "dark": "#a7c0f0"
-      },
-      "chalk-soft": {
-        "role": "secondary",
-        "displayName": "Chalk Soft",
-        "canonical": "#e3e9f5",
-        "cssVar": "--chalk-soft",
-        "tonalRamp": [
-          "oklch(15% 0.004 264)",
-          "oklch(26% 0.008 264)",
-          "oklch(38% 0.011 264)",
-          "oklch(49% 0.014 264)",
-          "oklch(61% 0.017 264)",
-          "oklch(72% 0.014 264)",
-          "oklch(84% 0.011 264)",
-          "oklch(95% 0.007 264)"
-        ],
-        "dark": "#2d3c5a"
-      },
-      "pin": {
-        "role": "error",
-        "displayName": "Pin Red",
-        "canonical": "#c2322f",
-        "cssVar": "--pin",
-        "tonalRamp": [
-          "oklch(15% 0.045 27)",
-          "oklch(26% 0.080 27)",
-          "oklch(38% 0.114 27)",
-          "oklch(49% 0.149 27)",
-          "oklch(61% 0.179 27)",
-          "oklch(72% 0.145 27)",
-          "oklch(84% 0.110 27)",
-          "oklch(95% 0.076 27)"
-        ],
-        "dark": "#ff9b92"
-      },
-      "pin-soft": {
-        "role": "error",
-        "displayName": "Pin Soft",
-        "canonical": "#f9e4e2",
-        "cssVar": "--pin-soft",
-        "tonalRamp": [
-          "oklch(15% 0.006 24)",
-          "oklch(26% 0.010 24)",
-          "oklch(38% 0.015 24)",
-          "oklch(49% 0.019 24)",
-          "oklch(61% 0.023 24)",
-          "oklch(72% 0.019 24)",
-          "oklch(84% 0.014 24)",
-          "oklch(95% 0.010 24)"
-        ],
-        "dark": "#4a2a2e"
-      },
-      "hue-jobs": {
-        "role": "tertiary",
-        "displayName": "Ledger Green",
-        "canonical": "#2f9e5b",
-        "cssVar": "--hue-jobs",
-        "tonalRamp": [
-          "oklch(15% 0.035 153)",
-          "oklch(26% 0.062 153)",
-          "oklch(38% 0.089 153)",
-          "oklch(49% 0.116 153)",
-          "oklch(61% 0.139 153)",
-          "oklch(72% 0.113 153)",
-          "oklch(84% 0.086 153)",
-          "oklch(95% 0.059 153)"
-        ],
-        "dark": "#4cc27e"
-      },
-      "hue-jobs-ink": {
-        "role": "tertiary",
-        "displayName": "Ledger Green Ink",
-        "canonical": "#0b2615",
-        "cssVar": "--hue-jobs-ink",
-        "tonalRamp": [
-          "oklch(15% 0.012 153)",
-          "oklch(26% 0.020 153)",
-          "oklch(38% 0.029 153)",
-          "oklch(49% 0.038 153)",
-          "oklch(61% 0.046 153)",
-          "oklch(72% 0.037 153)",
-          "oklch(84% 0.028 153)",
-          "oklch(95% 0.019 153)"
-        ],
-        "dark": "#08200f"
-      },
-      "hue-jobs-text": {
-        "role": "tertiary",
-        "displayName": "Ledger Green Text",
-        "canonical": "#1d7543",
-        "cssVar": "--hue-jobs-text",
-        "tonalRamp": [
-          "oklch(15% 0.028 154)",
-          "oklch(26% 0.050 154)",
-          "oklch(38% 0.072 154)",
-          "oklch(49% 0.093 154)",
-          "oklch(61% 0.112 154)",
-          "oklch(72% 0.091 154)",
-          "oklch(84% 0.069 154)",
-          "oklch(95% 0.047 154)"
-        ],
-        "dark": "#79d9a2"
-      },
-      "hue-apps": {
-        "role": "tertiary",
-        "displayName": "Stamp Violet",
-        "canonical": "#5b3fa8",
-        "cssVar": "--hue-apps",
-        "tonalRamp": [
-          "oklch(15% 0.040 291)",
-          "oklch(26% 0.071 291)",
-          "oklch(38% 0.101 291)",
-          "oklch(49% 0.132 291)",
-          "oklch(61% 0.159 291)",
-          "oklch(72% 0.128 291)",
-          "oklch(84% 0.098 291)",
-          "oklch(95% 0.067 291)"
-        ],
-        "dark": "#a48af0"
-      },
-      "hue-apps-ink": {
-        "role": "tertiary",
-        "displayName": "Stamp Violet Ink",
-        "canonical": "#ffffff",
-        "cssVar": "--hue-apps-ink",
-        "tonalRamp": [
-          "oklch(15% 0.000 90)",
-          "oklch(26% 0.000 90)",
-          "oklch(38% 0.000 90)",
-          "oklch(49% 0.000 90)",
-          "oklch(61% 0.000 90)",
-          "oklch(72% 0.000 90)",
-          "oklch(84% 0.000 90)",
-          "oklch(95% 0.000 90)"
-        ],
-        "dark": "#170d33"
-      },
-      "hue-apps-text": {
-        "role": "tertiary",
-        "displayName": "Stamp Violet Text",
-        "canonical": "#5b3fa8",
-        "cssVar": "--hue-apps-text",
-        "tonalRamp": [
-          "oklch(15% 0.040 291)",
-          "oklch(26% 0.071 291)",
-          "oklch(38% 0.101 291)",
-          "oklch(49% 0.132 291)",
-          "oklch(61% 0.159 291)",
-          "oklch(72% 0.128 291)",
-          "oklch(84% 0.098 291)",
-          "oklch(95% 0.067 291)"
-        ],
-        "dark": "#c0aef7"
-      },
-      "hue-profile": {
-        "role": "tertiary",
-        "displayName": "Folder Orange",
-        "canonical": "#e8743b",
-        "cssVar": "--hue-profile",
-        "tonalRamp": [
-          "oklch(15% 0.040 45)",
-          "oklch(26% 0.070 45)",
-          "oklch(38% 0.101 45)",
-          "oklch(49% 0.131 45)",
-          "oklch(61% 0.158 45)",
-          "oklch(72% 0.128 45)",
-          "oklch(84% 0.097 45)",
-          "oklch(95% 0.067 45)"
-        ],
-        "dark": "#f2925e"
-      },
-      "hue-profile-ink": {
-        "role": "tertiary",
-        "displayName": "Folder Orange Ink",
-        "canonical": "#2a1206",
-        "cssVar": "--hue-profile-ink",
-        "tonalRamp": [
-          "oklch(15% 0.011 47)",
-          "oklch(26% 0.020 47)",
-          "oklch(38% 0.029 47)",
-          "oklch(49% 0.037 47)",
-          "oklch(61% 0.045 47)",
-          "oklch(72% 0.036 47)",
-          "oklch(84% 0.027 47)",
-          "oklch(95% 0.019 47)"
-        ],
-        "dark": "#2a1206"
-      },
-      "hue-profile-text": {
-        "role": "tertiary",
-        "displayName": "Folder Orange Text",
-        "canonical": "#a8461a",
-        "cssVar": "--hue-profile-text",
-        "tonalRamp": [
-          "oklch(15% 0.035 42)",
-          "oklch(26% 0.062 42)",
-          "oklch(38% 0.089 42)",
-          "oklch(49% 0.115 42)",
-          "oklch(61% 0.139 42)",
-          "oklch(72% 0.112 42)",
-          "oklch(84% 0.085 42)",
-          "oklch(95% 0.058 42)"
-        ],
-        "dark": "#f7b088"
-      },
-      "hue-home-text": {
-        "role": "tertiary",
-        "displayName": "Tape Yellow Text",
-        "canonical": "#7d5e00",
-        "cssVar": "--hue-home-text",
-        "tonalRamp": [
-          "oklch(15% 0.026 86)",
-          "oklch(26% 0.045 86)",
-          "oklch(38% 0.065 86)",
-          "oklch(49% 0.084 86)",
-          "oklch(61% 0.101 86)",
-          "oklch(72% 0.082 86)",
-          "oklch(84% 0.062 86)",
-          "oklch(95% 0.043 86)"
-        ],
-        "dark": "#f4cb4e"
-      },
-      "hue-saved": {
-        "role": "tertiary",
-        "displayName": "Manila Grey",
-        "canonical": "#8a94a6",
-        "cssVar": "--hue-saved",
-        "tonalRamp": [
-          "oklch(15% 0.007 262)",
-          "oklch(26% 0.013 262)",
-          "oklch(38% 0.018 262)",
-          "oklch(49% 0.024 262)",
-          "oklch(61% 0.029 262)",
-          "oklch(72% 0.023 262)",
-          "oklch(84% 0.018 262)",
-          "oklch(95% 0.012 262)"
-        ],
-        "dark": "#a3acbb"
-      },
-      "hue-saved-ink": {
-        "role": "tertiary",
-        "displayName": "Manila Grey Ink",
-        "canonical": "#141a24",
-        "cssVar": "--hue-saved-ink",
-        "tonalRamp": [
-          "oklch(15% 0.005 261)",
-          "oklch(26% 0.010 261)",
-          "oklch(38% 0.014 261)",
-          "oklch(49% 0.018 261)",
-          "oklch(61% 0.022 261)",
-          "oklch(72% 0.017 261)",
-          "oklch(84% 0.013 261)",
-          "oklch(95% 0.009 261)"
-        ],
-        "dark": "#141a24"
-      },
-      "fit-strong": {
-        "role": "tertiary",
-        "displayName": "Fit Strong",
-        "canonical": "#1d7543",
-        "cssVar": "--fit-strong",
-        "tonalRamp": [
-          "oklch(15% 0.028 154)",
-          "oklch(26% 0.050 154)",
-          "oklch(38% 0.072 154)",
-          "oklch(49% 0.093 154)",
-          "oklch(61% 0.112 154)",
-          "oklch(72% 0.091 154)",
-          "oklch(84% 0.069 154)",
-          "oklch(95% 0.047 154)"
-        ],
-        "dark": "#79d9a2"
-      },
-      "fit-good": {
-        "role": "tertiary",
-        "displayName": "Fit Good",
-        "canonical": "#2f55a4",
-        "cssVar": "--fit-good",
-        "tonalRamp": [
-          "oklch(15% 0.034 263)",
-          "oklch(26% 0.059 263)",
-          "oklch(38% 0.085 263)",
-          "oklch(49% 0.111 263)",
-          "oklch(61% 0.133 263)",
-          "oklch(72% 0.108 263)",
-          "oklch(84% 0.082 263)",
-          "oklch(95% 0.056 263)"
-        ],
-        "dark": "#a7c0f0"
-      },
-      "fit-stretch": {
-        "role": "tertiary",
-        "displayName": "Fit Stretch",
-        "canonical": "#8a5804",
-        "cssVar": "--fit-stretch",
-        "tonalRamp": [
-          "oklch(15% 0.027 71)",
-          "oklch(26% 0.047 71)",
-          "oklch(38% 0.068 71)",
-          "oklch(49% 0.088 71)",
-          "oklch(61% 0.106 71)",
-          "oklch(72% 0.085 71)",
-          "oklch(84% 0.065 71)",
-          "oklch(95% 0.045 71)"
-        ],
-        "dark": "#f4c463"
-      },
-      "fit-low": {
-        "role": "tertiary",
-        "displayName": "Fit Low",
-        "canonical": "#596273",
-        "cssVar": "--fit-low",
-        "tonalRamp": [
-          "oklch(15% 0.007 263)",
-          "oklch(26% 0.013 263)",
-          "oklch(38% 0.019 263)",
-          "oklch(49% 0.024 263)",
-          "oklch(61% 0.029 263)",
-          "oklch(72% 0.023 263)",
-          "oklch(84% 0.018 263)",
-          "oklch(95% 0.012 263)"
-        ],
-        "dark": "#a3acbb"
+          "oklch(15% 0.055 352)",
+          "oklch(26% 0.098 352)",
+          "oklch(38% 0.141 352)",
+          "oklch(49% 0.184 352)",
+          "oklch(61% 0.227 352)",
+          "oklch(72% 0.200 352)",
+          "oklch(84% 0.157 352)",
+          "oklch(95% 0.114 352)"
+        ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The single fact headline on Home and the sign-in promise; one per screen at most."
+        "purpose": "The 404 and error pages; the sign-in poster pushes the same voice to 6rem.",
+        "cssUtility": "type-display"
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Page titles."
+        "purpose": "Every page title, including the five areas' fact headlines: one size for all.",
+        "cssUtility": "type-title"
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Section headings on a 2px ink rule; dialog titles."
+        "purpose": "Section headings under a teal rule; dialog titles.",
+        "cssUtility": "type-heading"
       },
       "body": {
         "displayName": "Body",
-        "purpose": "All running text, row titles (600) and secondary lines (ink-2)."
+        "purpose": "Everything you read; row titles at 600, secondary lines in ink-2."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Field labels, fit wording, small button text."
+        "purpose": "Field labels, fit wording, menu headings.",
+        "cssUtility": "type-label"
       },
       "tab": {
         "displayName": "Tab",
-        "purpose": "Words printed on an index tab; uppercase, condensed."
+        "purpose": "Words on stage labels and chips, sentence case.",
+        "cssUtility": "type-tab"
       },
       "figure": {
         "displayName": "Figure",
-        "purpose": "Percentages and counts; tabular, right-aligned in lists."
+        "purpose": "Counts, percentages, the large tape figure, stamp dates. Always tabular.",
+        "cssUtility": "type-figure"
       }
     },
     "shadows": [
       {
         "name": "sheet",
-        "value": "0 1px 2px rgb(27 34 48 / 0.08), 0 16px 40px -12px rgb(27 34 48 / 0.32)",
-        "dark": "0 0 0 1px rgb(214 224 240 / 0.12), 0 20px 48px -16px rgb(6 10 18 / 0.6)",
-        "purpose": "Only things floating over the page: menus, popovers, dialogs, side sheets."
+        "value": "0 1px 2px rgb(33 30 31 / 0.1), 0 18px 40px -16px rgb(33 30 31 / 0.38)",
+        "dark": "0 0 0 1px rgb(238 234 226 / 0.1), 0 20px 48px -16px rgb(0 0 0 / 0.65)",
+        "purpose": "Only things floating over the page: menus, popovers, dialogs, side sheets, the sign-in sheet."
+      },
+      {
+        "name": "overlay",
+        "value": "rgb(33 30 31 / 0.45)",
+        "dark": "rgb(8 7 7 / 0.62)",
+        "purpose": "Behind dialogs and side sheets."
       }
     ],
     "motion": [
@@ -730,56 +367,114 @@
         "purpose": "The one easing curve."
       },
       {
-        "name": "date-stamp-land",
+        "name": "stamp-land",
         "value": "180ms ease-tailor; from rotate(-7deg) scale(1.15) opacity 0 to rest",
-        "purpose": "Moment 1: an application is marked sent. Only at that moment."
+        "purpose": "The date stamp lands when an application is marked sent. Only at that moment."
       },
       {
-        "name": "stage-tab-change",
-        "value": "background-color and color 180ms ease-tailor",
-        "purpose": "Moment 2: an application moves stage and its tab takes the new stage colour."
+        "name": "stage-label-change",
+        "value": "background-color, color, box-shadow 180ms ease-tailor",
+        "purpose": "A stage label eases to its new ink when an application moves stage."
       },
       {
-        "name": "hue-band-run",
-        "value": "420ms ease-tailor; scaleX 0 -> 1 from the left",
-        "purpose": "Moment 3: change of area."
+        "name": "theme-spread",
+        "value": "view transition, clip-path circle from the toggle, 520ms ease-tailor; fallback colour fade 320ms",
+        "purpose": "The new stock spreads from the theme toggle."
       },
       {
-        "name": "open-feedback",
-        "value": "overlay and dialog fade 160ms ease-out; menus drop 4px and scale from 0.96 over 180ms ease-tailor",
-        "purpose": "Functional feedback that a menu, popover or dialog opened; not a moment."
+        "name": "pop",
+        "value": "180ms ease-tailor; from translateY(4px) scale(0.96) opacity 0",
+        "purpose": "Menus and popovers drop in from their trigger."
+      },
+      {
+        "name": "fade",
+        "value": "160ms ease-out opacity",
+        "purpose": "Dialog overlay and sheet."
+      },
+      {
+        "name": "sheet-in",
+        "value": "from translateX(28px) opacity 0",
+        "purpose": "Side sheets slide in from the right."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.97), 140ms ease-tailor",
+        "purpose": "Anything pressable gives under the finger."
       },
       {
         "name": "reduced-motion",
-        "value": "all durations 0.01ms",
-        "purpose": "Everything becomes instant."
+        "value": "all animation and transition durations 0.01ms",
+        "purpose": "Reduced motion makes everything instant."
       }
     ],
     "breakpoints": [
       {
         "name": "xs",
-        "value": "360px"
+        "value": "360px",
+        "purpose": "Smallest supported width."
       },
       {
-        "name": "sm",
-        "value": "640px"
+        "name": "md",
+        "value": "768px",
+        "purpose": "Page padding grows to 40px; the sign-in poster shows its three steps."
       },
       {
         "name": "lg",
         "value": "1024px",
-        "purpose": "Rail replaces top bar and bottom tab bar."
+        "purpose": "Areas move into the masthead; the phone tab bar goes; masthead 72px."
       },
       {
         "name": "xl",
-        "value": "1280px",
-        "purpose": "12-column grid and side columns."
+        "value": "1280px"
       }
     ],
     "layout": {
-      "rail": "240px",
-      "page-max": "80rem",
-      "hue-band": "8px",
-      "phone-foot-reserve": "96px"
+      "page-max": "85rem",
+      "page-x": "16px phone, 40px from 768px",
+      "masthead": "60px phone, 72px from 1024px",
+      "masthead-rule": "rule-double: 3px teal over 1px teal, 7px tall, speckled",
+      "section-rule": "rule-top: 3px speckled teal, 16px above the heading",
+      "row-divider": "rule-dots: ink-3 dots every 5px, or a 1px line",
+      "phone-foot-reserve": "96px",
+      "auth-sheet": "27rem",
+      "stages": {
+        "saved": {
+          "label": "outlined ink-3",
+          "halftone": "teal dots r 0.95px"
+        },
+        "preparing": {
+          "label": "teal-deep on teal-tint",
+          "halftone": "teal r 1.45px"
+        },
+        "applied": {
+          "label": "solid teal-deep",
+          "halftone": "teal r 2.05px"
+        },
+        "interview": {
+          "label": "solid pink",
+          "halftone": "pink r 2.15px"
+        },
+        "offer": {
+          "label": "solid overprint navy",
+          "halftone": "navy r 1.2px over a pink ground"
+        },
+        "closed": {
+          "label": "outlined line-strong, ink-3 text",
+          "halftone": "ink-3 r 0.85px"
+        }
+      },
+      "halftone": "45-degree lattice, 6px pitch; density per stage via --ht-dot/--ht-r/--ht-bg under data-stage. Defined in inks.css and riso.css; no component prints a stage swatch yet.",
+      "learnLabels": {
+        "just_released": "pink fill",
+        "cutting_edge": "teal-deep fill",
+        "worth_learning": "teal-deep outline",
+        "hot": "pink edge, ink text",
+        "becoming_standard": "ink outline"
+      },
+      "printFilters": {
+        "rough": "SVG #rough: turbulence displacement plus eaten edge, for stamps, display numerals, hand-cut blocks",
+        "speckle": "SVG #speckle: holes knocked in a solid fill, for plates, rules, the tape fill"
+      }
     }
   },
   "components": [
@@ -787,161 +482,170 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one primary action on a screen; 48px (lg) in page headers.",
+      "description": "The one primary action on a screen: a teal-deep plate that overprints navy on hover.",
       "html": "<button class=\"ds-btn ds-btn-primary\">See your jobs</button>",
-      "css": ".ds-btn { font-family: var(--font-sans, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px; font-size: 0.9375rem; font-weight: 700; border: 0; cursor: pointer; transition: background-color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), border-color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), transform 140ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 2px solid var(--chalk, #2f55a4); outline-offset: 2px; } .ds-btn-primary { background: var(--primary, #22385c); color: var(--primary-ink, #ffffff); } .ds-btn-primary:hover { background: var(--primary-hover, #2c4670); }"
+      "css": ".ds-btn { font-family: var(--face-body, 'Work Sans Variable', ui-sans-serif, system-ui, sans-serif); position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 3px; background: transparent; font-size: 0.9375rem; font-weight: 600; line-height: 1.25; cursor: pointer; transition: background-color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), box-shadow 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), transform 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--focus, #14285a); outline-offset: 3px; } .ds-btn-primary { color: var(--on-deep, #f6f4ee); } .ds-btn-primary::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--teal-deep, #006a70); transition: background-color 200ms; } .ds-btn-primary:hover::before { background: var(--over, #14285a); }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Outlined, small; the per-row move-to-next-stage action.",
-      "html": "<button class=\"ds-btn ds-btn-secondary\">Mark as sent</button>",
-      "css": ".ds-btn { font-family: var(--font-sans, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px; font-size: 0.9375rem; font-weight: 700; border: 0; cursor: pointer; transition: background-color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), border-color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), transform 140ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 2px solid var(--chalk, #2f55a4); outline-offset: 2px; } .ds-btn-secondary { height: 32px; padding: 0 12px; font-size: 0.8125rem; background: transparent; color: var(--primary, #22385c); border: 1.5px solid var(--primary, #22385c); } .ds-btn-secondary:hover { background: var(--primary, #22385c); color: var(--primary-ink, #ffffff); }"
+      "description": "A riso-black outline; pink tint on hover.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Check and send</button>",
+      "css": ".ds-btn { font-family: var(--face-body, 'Work Sans Variable', ui-sans-serif, system-ui, sans-serif); position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 3px; background: transparent; font-size: 0.9375rem; font-weight: 600; line-height: 1.25; cursor: pointer; transition: background-color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), box-shadow 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), transform 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--focus, #14285a); outline-offset: 3px; } .ds-btn-secondary { color: var(--ink, #211e1f); box-shadow: inset 0 0 0 1.75px var(--ink, #211e1f); } .ds-btn-secondary:hover { background: var(--pink-tint, #fadde9); }"
     },
     {
       "name": "Tape Button",
       "kind": "button",
       "refersTo": "button-tape",
-      "description": "Tape-yellow fill reserved for the search action.",
-      "html": "<button class=\"ds-btn ds-btn-tape\">Find jobs now</button>",
-      "css": ".ds-btn { font-family: var(--font-sans, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px; font-size: 0.9375rem; font-weight: 700; border: 0; cursor: pointer; transition: background-color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), border-color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), transform 140ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 2px solid var(--chalk, #2f55a4); outline-offset: 2px; } .ds-btn-tape { background: var(--tape, #f2c230); color: var(--tape-ink, #1d1700); } .ds-btn-tape:hover { background: var(--tape-deep, #d9a90f); }"
+      "description": "The pink plate for the one search action.",
+      "html": "<button class=\"ds-btn ds-btn-tape\">Search again</button>",
+      "css": ".ds-btn { font-family: var(--face-body, 'Work Sans Variable', ui-sans-serif, system-ui, sans-serif); position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 3px; background: transparent; font-size: 0.9375rem; font-weight: 600; line-height: 1.25; cursor: pointer; transition: background-color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), box-shadow 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), transform 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--focus, #14285a); outline-offset: 3px; } .ds-btn-tape { color: var(--on-pink, #211e1f); background: var(--pink, #ff48b0); } .ds-btn-tape:hover { background: var(--tape-deep, #e82d97); }"
     },
     {
-      "name": "Ghost Button",
+      "name": "Link Button",
       "kind": "button",
-      "refersTo": "button-ghost",
-      "description": "Quiet secondary action; surface tone on hover.",
-      "html": "<button class=\"ds-btn ds-btn-ghost\">Cancel</button>",
-      "css": ".ds-btn { font-family: var(--font-sans, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px; font-size: 0.9375rem; font-weight: 700; border: 0; cursor: pointer; transition: background-color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), border-color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), transform 140ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 2px solid var(--chalk, #2f55a4); outline-offset: 2px; } .ds-btn-ghost { background: transparent; color: var(--ink-2, #3f4757); } .ds-btn-ghost:hover { background: var(--surface-2, #ebede8); color: var(--ink, #1b2230); }"
+      "refersTo": "button-link",
+      "description": "Ink words on a 2px pink underline that turns teal on hover.",
+      "html": "<button class=\"ds-btn ds-btn-link\">Search now</button>",
+      "css": ".ds-btn { font-family: var(--face-body, 'Work Sans Variable', ui-sans-serif, system-ui, sans-serif); position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 3px; background: transparent; font-size: 0.9375rem; font-weight: 600; line-height: 1.25; cursor: pointer; transition: background-color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), box-shadow 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), color 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), transform 200ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--focus, #14285a); outline-offset: 3px; } .ds-btn-link { padding: 0 2px; color: var(--ink, #211e1f); text-decoration: underline; text-decoration-color: var(--pink, #ff48b0); text-decoration-thickness: 2px; text-underline-offset: 0.3em; } .ds-btn-link:hover { text-decoration-color: var(--teal, #00838a); }"
     },
     {
       "name": "Text Field",
       "kind": "input",
       "refersTo": "input-field",
-      "description": "Labelled 44px input; chalk border and halo on focus.",
-      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Job title</span><input class=\"ds-input\" placeholder=\"e.g. Data analyst\"><span class=\"ds-field-hint\">One role per line works best.</span></label>",
-      "css": ".ds-field { font-family: var(--font-sans, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); display: flex; flex-direction: column; gap: 6px; max-width: 22rem; } .ds-field-label { font-size: 0.8125rem; font-weight: 600; line-height: 1.3; color: var(--ink, #1b2230); } .ds-field-hint { font-size: 0.8125rem; color: var(--ink-2, #3f4757); } .ds-input { font: inherit; height: 44px; padding: 0 14px; font-size: 0.9375rem; color: var(--ink, #1b2230); background: var(--surface, #fbfbfa); border: 1.5px solid var(--line-strong, #b9beb4); border-radius: 8px; transition: border-color 150ms, box-shadow 150ms; } .ds-input::placeholder { color: var(--ink-3, #596273); } .ds-input:hover { border-color: var(--ink-3, #596273); } .ds-input:focus { outline: none; border-color: var(--chalk, #2f55a4); box-shadow: 0 0 0 3px color-mix(in oklab, var(--chalk, #2f55a4) 22%, transparent); }"
+      "description": "A fresh sheet with a 1.5px printed edge; focus turns it overprint navy.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Email</span><input class=\"ds-input\" placeholder=\"you@example.com\" /></label>",
+      "css": ".ds-field { font-family: var(--face-body, 'Work Sans Variable', ui-sans-serif, system-ui, sans-serif); display: flex; flex-direction: column; gap: 6px; } .ds-field-label { font-size: 0.8125rem; font-weight: 600; color: var(--ink, #211e1f); } .ds-input { font-family: var(--face-body, 'Work Sans Variable', ui-sans-serif, system-ui, sans-serif); height: 44px; padding: 0 14px; border-radius: 3px; border: 1.5px solid var(--line-strong, #8c857d); background: var(--surface, #f8f7f3); color: var(--ink, #211e1f); font-size: 0.9375rem; transition: border-color 150ms, box-shadow 150ms; } .ds-input::placeholder { color: var(--ink-3, #69625e); } .ds-input:hover { border-color: var(--ink-3, #69625e); } .ds-input:focus { outline: none; border-color: var(--focus, #14285a); box-shadow: 0 0 0 1.5px var(--focus, #14285a); }"
     },
     {
-      "name": "Choice Chip",
-      "kind": "chip",
-      "refersTo": "choice-chip",
-      "description": "Toggle chip for multi-choice settings; selected fills with primary and shows a check.",
-      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg>Remote</button><button class=\"ds-chip\" aria-pressed=\"false\">On-site</button></div>",
-      "css": ".ds-chips { font-family: var(--font-sans, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { font: inherit; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border-radius: 5px; border: 1.5px solid var(--line-strong, #b9beb4); background: var(--surface, #fbfbfa); color: var(--ink-2, #3f4757); font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background-color 150ms, border-color 150ms, color 150ms; } .ds-chip:hover { border-color: var(--ink-3, #596273); color: var(--ink, #1b2230); } .ds-chip[aria-pressed=true] { background: var(--primary, #22385c); border-color: var(--primary, #22385c); color: var(--primary-ink, #ffffff); } .ds-chip:focus-visible { outline: 2px solid var(--chalk, #2f55a4); outline-offset: 2px; }"
-    },
-    {
-      "name": "Rail Navigation",
+      "name": "Masthead Nav",
       "kind": "nav",
-      "refersTo": "rail-item-active",
-      "description": "Pressboard rail of index tabs; active area fills with its hue, inactive ones peek a sliver of theirs.",
-      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-item is-active\" style=\"--tab: var(--hue-home, #f2c230); --tab-ink: var(--hue-home-ink, #1d1700)\">Home</a><a class=\"ds-rail-item\" style=\"--tab: var(--hue-jobs, #2f9e5b)\">Jobs</a><a class=\"ds-rail-item\" style=\"--tab: var(--hue-apps, #5b3fa8)\">Applications</a><a class=\"ds-rail-item\" style=\"--tab: var(--hue-profile, #e8743b)\">Profile</a></nav>",
-      "css": ".ds-rail { font-family: var(--font-sans, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); display: flex; flex-direction: column; gap: 6px; width: 240px; padding: 24px 0 24px 20px; background: var(--rail, #22385c); } .ds-rail-item { position: relative; display: flex; align-items: center; height: 48px; padding: 0 24px 0 16px; border-radius: 10px 0 0 10px; font-size: 1rem; font-weight: 500; color: var(--rail-ink, #e8eef7); cursor: pointer; text-decoration: none; transition: background-color 150ms; } .ds-rail-item::after { content: ''; position: absolute; right: 0; top: 50%; width: 6px; height: 24px; transform: translateY(-50%); border-radius: 3px 0 0 3px; background: var(--tab); transition: width 150ms; } .ds-rail-item:hover { background: var(--rail-2, #2c4670); } .ds-rail-item:hover::after { width: 10px; } .ds-rail-item.is-active { background: var(--tab); color: var(--tab-ink); font-weight: 700; } .ds-rail-item.is-active::after { display: none; } .ds-rail-item:focus-visible { outline: 2px solid var(--chalk, #2f55a4); outline-offset: 2px; }"
+      "refersTo": "nav-item-active",
+      "description": "Five areas over the double teal rule; the current one on a hand-cut pink block.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-wordmark\" data-text=\"Tailr\">Tailr</span><a class=\"ds-nav-item is-active\" href=\"#\">Home</a><a class=\"ds-nav-item\" href=\"#\">Jobs</a><a class=\"ds-nav-item\" href=\"#\">Applications</a><a class=\"ds-nav-item\" href=\"#\">Learn <span class=\"ds-count\">9</span></a><a class=\"ds-nav-item\" href=\"#\">Profile</a></nav><div class=\"ds-rule-double\"></div>",
+      "css": ".ds-nav { font-family: var(--face-body, 'Work Sans Variable', ui-sans-serif, system-ui, sans-serif); display: flex; align-items: center; gap: 6px; height: 72px; padding: 0 16px; } .ds-wordmark { font-family: var(--face-display, 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif); font-stretch: 75%; position: relative; isolation: isolate; margin-right: 32px; font-size: 2.375rem; font-weight: 800; line-height: 1; color: var(--teal, #00838a); } .ds-wordmark::after { content: attr(data-text); position: absolute; inset: 0; color: var(--pink, #ff48b0); mix-blend-mode: var(--blend, multiply); transform: translate(0.05em, 0.035em); } .ds-nav-item { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 14px; border-radius: 3px; color: var(--ink-2, #47423f); font-weight: 600; text-decoration: none; } .ds-nav-item:hover { color: var(--ink, #211e1f); background: var(--teal-tint, #d7e5e0); } .ds-nav-item.is-active { color: var(--on-pink, #211e1f); background: none; } .ds-nav-item.is-active::before { content: ''; position: absolute; inset: 7px 4px 5px 6px; z-index: -1; border-radius: 1px; background: var(--pink, #ff48b0); transform: rotate(-1.2deg); } .ds-nav-item:focus-visible { outline: 3px solid var(--focus, #14285a); outline-offset: 3px; } .ds-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--teal-deep, #006a70); color: var(--on-deep, #f6f4ee); font-size: 0.75rem; font-weight: 700; } .ds-rule-double { height: 7px; border-top: 3px solid var(--teal, #00838a); border-bottom: 1px solid var(--teal, #00838a); }"
     },
     {
-      "name": "Stage Group with Folder Row",
+      "name": "Stage Labels",
+      "kind": "chip",
+      "refersTo": "stage-label-applied",
+      "description": "An application's stage printed in its ink: outlined, tinted, solid teal, pink, overprint navy.",
+      "html": "<div class=\"ds-stages\"><span class=\"ds-stage ds-saved\">Saved</span><span class=\"ds-stage ds-preparing\">Preparing</span><span class=\"ds-stage ds-applied\">Applied</span><span class=\"ds-stage ds-interview\">Interview</span><span class=\"ds-stage ds-offer\">Offer</span></div>",
+      "css": ".ds-stages { display: flex; flex-wrap: wrap; gap: 8px; } .ds-stage { font-family: var(--face-body, 'Work Sans Variable', ui-sans-serif, system-ui, sans-serif); display: inline-flex; padding: 3px 9px 4px; border-radius: 2px; font-size: 0.8125rem; font-weight: 600; line-height: 1.2; transition: background-color 180ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), color 180ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-saved { color: var(--ink, #211e1f); box-shadow: inset 0 0 0 1.75px var(--ink-3, #69625e); } .ds-preparing { background: var(--teal-tint, #d7e5e0); color: var(--teal-deep, #006a70); box-shadow: inset 0 0 0 1.75px var(--teal-deep, #006a70); } .ds-applied { background: var(--teal-deep, #006a70); color: var(--on-deep, #f6f4ee); } .ds-interview { background: var(--pink, #ff48b0); color: var(--on-pink, #211e1f); } .ds-offer { background: var(--over, #14285a); color: var(--on-deep, #f6f4ee); }"
+    },
+    {
+      "name": "Date Stamp",
       "kind": "custom",
-      "refersTo": "index-tab-applied",
-      "description": "A stage heading (index tab and count on a 2px rule in the stage hue) over rows on hairlines, with the violet date stamp on a sent row.",
-      "html": "<section class=\"ds-stage\"><header class=\"ds-stage-head\"><span class=\"ds-tab\">Applied</span><span class=\"ds-count\">1</span></header><div class=\"ds-row\"><div><div class=\"ds-row-title\">AI Solutions Engineer</div><div class=\"ds-row-sub\">Langkawi Air · Sepang, Selangor</div></div><div class=\"ds-row-next\">Sent yesterday. Waiting to hear back</div><span class=\"ds-stamp\">Sent 15 Dec</span></div></section>",
-      "css": ".ds-stage { font-family: var(--font-sans, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); --tab: var(--hue-apps, #5b3fa8); --tab-ink: var(--hue-apps-ink, #ffffff); color: var(--ink, #1b2230); } .ds-stage-head { display: flex; align-items: flex-end; gap: 10px; border-bottom: 2px solid var(--tab); } .ds-tab { display: inline-flex; align-items: center; padding: 5px 8px 4px; border-radius: 5px 5px 2px 2px; background: var(--tab); color: var(--tab-ink); font-stretch: 75%; font-weight: 750; font-size: 0.75rem; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; transition: background-color 180ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)), color 180ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-count { font-stretch: 82%; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 0.9375rem; color: var(--ink-3, #596273); padding-bottom: 4px; } .ds-row { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr) auto; align-items: center; gap: 20px; padding: 14px 8px; border-bottom: 1px solid var(--line, #dcdfd8); transition: background-color 160ms; } .ds-row:hover { background: color-mix(in oklab, var(--surface-2, #ebede8) 60%, transparent); } .ds-row-title { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; } .ds-row-sub, .ds-row-next { font-size: 0.9375rem; color: var(--ink-2, #3f4757); } .ds-stamp { display: inline-block; padding: 3px 10px 2px; border: 2.5px solid var(--hue-apps-text, #5b3fa8); border-radius: 4px; color: var(--hue-apps-text, #5b3fa8); font-stretch: 68%; font-weight: 850; font-size: 0.875rem; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; transform: rotate(-7deg); opacity: 0.85; }"
+      "refersTo": "date-stamp",
+      "description": "Pressed onto a sent application; lands once, 1.15 to 1 over 180ms.",
+      "html": "<span class=\"ds-stamp\">Sent 8 Dec</span>",
+      "css": ".ds-stamp { font-family: var(--face-display, 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif); font-stretch: 75%; display: inline-block; padding: 4px 10px 3px; border: 2.25px solid currentColor; border-radius: 4px; color: var(--teal-deep, #006a70); font-weight: 800; font-size: 1.0625rem; line-height: 1; transform: rotate(-7deg); animation: ds-stamp 180ms var(--ease-tailor, cubic-bezier(0.22, 1, 0.36, 1)) both; } @keyframes ds-stamp { from { transform: rotate(-7deg) scale(1.15); opacity: 0; } } @media (prefers-reduced-motion: reduce) { .ds-stamp { animation: none; } }"
     },
     {
-      "name": "FitTape (row)",
+      "name": "FitTape",
       "kind": "custom",
-      "description": "The match gauge in a list: full-width measuring tape clipped at the score, ink pin, right-aligned tabular percentage.",
-      "html": "<div class=\"ds-tape-row\"><svg class=\"ds-tape\" viewBox=\"0 -4 400 20\" preserveAspectRatio=\"none\"><defs><pattern id=\"ds-ticks\" width=\"8\" height=\"12\" patternUnits=\"userSpaceOnUse\"><line x1=\"0.5\" x2=\"0.5\" y1=\"0\" y2=\"3\" stroke=\"currentColor\" stroke-width=\"1\"/></pattern><pattern id=\"ds-ticks-major\" width=\"40\" height=\"12\" patternUnits=\"userSpaceOnUse\"><line x1=\"0.5\" x2=\"0.5\" y1=\"0\" y2=\"6.6\" stroke=\"currentColor\" stroke-width=\"1.5\"/></pattern></defs><rect class=\"ds-track\" x=\"0\" y=\"0\" width=\"400\" height=\"12\" rx=\"2\"/><rect class=\"ds-measured\" x=\"0\" y=\"0\" width=\"372\" height=\"12\" rx=\"2\"/><rect class=\"ds-ticks\" x=\"0\" y=\"0\" width=\"372\" height=\"12\" fill=\"url(#ds-ticks)\"/><rect class=\"ds-ticks\" x=\"0\" y=\"0\" width=\"372\" height=\"12\" fill=\"url(#ds-ticks-major)\"/><line class=\"ds-pin\" x1=\"372\" x2=\"372\" y1=\"-4\" y2=\"16\" vector-effect=\"non-scaling-stroke\"/></svg><span class=\"ds-pct\">93%</span></div>",
-      "css": ".ds-tape-row { font-family: var(--font-sans, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); display: flex; align-items: center; gap: 12px; width: 18rem; } .ds-tape { flex: 1; height: 20px; overflow: visible; } .ds-track { fill: var(--surface-3, #dfe2dc); } .ds-measured { fill: var(--tape, #f2c230); } .ds-ticks { color: var(--tape-ink, #1d1700); } .ds-pin { stroke: var(--ink, #1b2230); stroke-width: 2; } .ds-pct { min-width: 3.5ch; text-align: right; font-stretch: 82%; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 1.25rem; line-height: 1; letter-spacing: -0.01em; color: var(--ink, #1b2230); }"
+      "description": "The match gauge: pink fill between two teal rules, teal ticks overprinting navy.",
+      "html": "<div class=\"ds-tape-row\"><div class=\"ds-tape\" style=\"--score: 86%\"><span class=\"ds-tape-fill\"></span><span class=\"ds-tape-ticks\"></span></div><span class=\"ds-tape-fig\">86%</span></div>",
+      "css": ".ds-tape-row { display: flex; align-items: center; gap: 12px; width: 320px; } .ds-tape { position: relative; isolation: isolate; flex: 1; height: 16px; border-block: 1.75px solid var(--teal, #00838a); } .ds-tape-fill { position: absolute; inset: 0 auto 0 0; width: var(--score); background: var(--pink, #ff48b0); } .ds-tape-ticks { position: absolute; inset: 0; mix-blend-mode: var(--blend, multiply); background-image: repeating-linear-gradient(90deg, var(--teal, #00838a) 0 1.75px, transparent 1.75px 10%), repeating-linear-gradient(90deg, transparent 0 5%, var(--teal, #00838a) 5% calc(5% + 1.25px), transparent calc(5% + 1.25px) 10%); background-size: 100% 72%, 100% 42%; background-repeat: no-repeat; } .ds-tape-fig { font-family: var(--face-display, 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif); font-stretch: 75%; font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; color: var(--ink, #211e1f); }"
     },
     {
-      "name": "Tailr's Note",
-      "kind": "custom",
-      "description": "Text Tailr wrote or changed, as a pencilled note: 8% chalk tint inside a 1px dashed chalk edge. No icon.",
-      "html": "<p class=\"ds-note\">Led a team of four to ship a fraud model that cut false alerts by a third.</p>",
-      "css": ".ds-note { font-family: var(--font-sans, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); max-width: 32rem; margin: 0; padding: 10px 14px; border-radius: 8px; background: color-mix(in oklab, var(--chalk, #2f55a4) 8%, transparent); border: 1px dashed color-mix(in oklab, var(--chalk, #2f55a4) 55%, transparent); color: var(--ink, #1b2230); font-size: 0.9375rem; line-height: 1.55; }"
-    },
-    {
-      "name": "Folder Cover Sheet",
-      "kind": "custom",
-      "description": "Auth surface: a bond sheet on the pressboard cover; folder tabs on its top edge switch Sign in / Create account.",
-      "html": "<div class=\"ds-cover\"><div class=\"ds-sheet-wrap\"><nav class=\"ds-sheet-tabs\"><a class=\"is-on\" href=\"#\">Sign in</a><a href=\"#\">Create account</a></nav><div class=\"ds-sheet\"><h1>Welcome back</h1><p>Sign in to see today's jobs.</p></div></div></div>",
-      "css": ".ds-cover { font-family: var(--font-sans, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); background: var(--rail, #22385c); padding: 64px 24px 24px; } .ds-sheet-wrap { position: relative; max-width: 27rem; } .ds-sheet-tabs { position: absolute; bottom: 100%; left: 0; display: flex; align-items: flex-end; gap: 4px; } .ds-sheet-tabs a { display: flex; align-items: center; height: 36px; padding: 0 20px; border-radius: 10px 10px 0 0; background: var(--rail-2, #2c4670); color: var(--rail-ink-2, #b7c3d6); font-stretch: 75%; font-weight: 750; font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; transition: color 150ms; } .ds-sheet-tabs a:hover { color: var(--rail-ink, #e8eef7); } .ds-sheet-tabs a.is-on { height: 44px; background: var(--surface, #fbfbfa); color: var(--ink, #1b2230); } .ds-sheet-tabs a:focus-visible { outline: 2px solid var(--chalk, #2f55a4); outline-offset: 2px; } .ds-sheet { background: var(--surface, #fbfbfa); color: var(--ink, #1b2230); border-radius: 0 14px 14px 14px; padding: 32px; box-shadow: var(--shadow-sheet, 0 1px 2px rgb(27 34 48 / 0.08), 0 16px 40px -12px rgb(27 34 48 / 0.32)); } .ds-sheet h1 { margin: 0; font-stretch: 76%; font-weight: 780; font-size: 2.25rem; line-height: 1; } .ds-sheet p { margin: 12px 0 0; color: var(--ink-2, #3f4757); }"
-    },
-    {
-      "name": "Section Panel",
+      "name": "Dialog",
       "kind": "card",
-      "description": "A titled part of a page: headline on a 2px ink rule, content on hairlines. Replaces cards.",
-      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-head\"><h2>Needs you now <span>3</span></h2><a href=\"#\">Your Jobs page</a></div><div class=\"ds-panel-row\">Follow up with Gajah Logistics</div><div class=\"ds-panel-row\">Send your application to Teratai Bank</div></section>",
-      "css": ".ds-panel { font-family: var(--font-sans, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); color: var(--ink, #1b2230); max-width: 36rem; } .ds-panel-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; border-bottom: 2px solid var(--ink, #1b2230); padding-bottom: 12px; } .ds-panel-head h2 { margin: 0; font-size: 1.375rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; } .ds-panel-head h2 span { font-stretch: 82%; font-weight: 800; font-size: 0.9375rem; color: var(--ink-3, #596273); font-variant-numeric: tabular-nums; } .ds-panel-head a { font-size: 0.875rem; font-weight: 600; color: var(--chalk, #2f55a4); text-decoration: none; } .ds-panel-head a:hover { text-decoration: underline; text-underline-offset: 0.2em; } .ds-panel-row { padding: 14px 8px; border-bottom: 1px solid var(--line, #dcdfd8); font-weight: 600; }"
+      "refersTo": "dialog",
+      "description": "A fresh sheet with an ink edge and the sheet shadow; title under a teal rule.",
+      "html": "<div class=\"ds-dialog\"><div class=\"ds-rule-top\"><h2 class=\"ds-dialog-title\">Mark as sent?</h2></div><p class=\"ds-dialog-body\">Tailr will stamp today's date on this application.</p></div>",
+      "css": ".ds-dialog { font-family: var(--face-body, 'Work Sans Variable', ui-sans-serif, system-ui, sans-serif); width: min(34rem, 100%); padding: 28px; border-radius: 4px; border: 1.5px solid var(--ink, #211e1f); background: var(--surface, #f8f7f3); color: var(--ink, #211e1f); box-shadow: var(--shadow-sheet, 0 1px 2px rgb(33 30 31 / 0.1), 0 18px 40px -16px rgb(33 30 31 / 0.38)); } .ds-rule-top { position: relative; padding-top: 16px; } .ds-rule-top::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; background: var(--teal, #00838a); } .ds-dialog-title { font-family: var(--face-display, 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif); font-stretch: 75%; margin: 0; font-weight: 750; font-size: 1.875rem; line-height: 1; } .ds-dialog-body { margin: 12px 0 0; font-size: 0.9375rem; line-height: 1.6; color: var(--ink-2, #47423f); }"
     }
   ],
   "narrative": {
-    "northStar": "The Application Folder",
-    "overview": "Tailr is a filing system you keep on your desk. A pressboard-blue rail holds the app's four areas as index tabs; the page is cool bond-white paper; every job and application is a row on a hairline, not a card. Colour is never decoration: each index-tab hue belongs to one area of the app and one stage of an application, so yellow always means Home and Preparing, green Jobs and Offer, violet Applications and Sent, orange Profile and Interview. Hierarchy comes from type scale and ruled lines, not from boxes or shadows.\n\nThe page is calm and plain so the few marks on it carry weight. A condensed Archivo headline states one fact (\"4 new jobs today.\"); one primary button follows; lists sit on a 12-column grid underneath. The match is carried only by the length of the measuring tape (FitTape), the product's signature. Motion is capped at three moments: the date stamp landing when an application is marked sent, a stage tab changing colour when an application moves stage, and the hue band running across the page top on a change of area. Menus, popovers and dialogs fade in briefly as functional feedback, not as moments. Everything else appears at once.\n\nThe system is one identity in light and dark. Dark mode is a dimmed slate, not black: the page and surfaces step up in grey-blue, the rail stays a lighter pressboard, the hues lift to stay readable, and the primary action turns a light pressboard blue with dark navy text. Yellow stays the tape and Home in both modes. The CV print designs and public website designs are the user's documents and sit outside this system. Rejected: the grey sidebar, floating white cards with soft shadows, pills everywhere, greeting heroes, user-selectable colour palettes, glows, and sparkle icons on AI actions.",
+    "northStar": "The Morning Print Run",
+    "overview": "Tailr is a two-ink risograph zine printed for the job seeker each morning. Crisp riso black type sits on uncoated off-white paper with a fine grain behind it. Teal ink carries the structure: section rules, the masthead's double rule, tape ticks, outlines. Fluoro pink marks what needs you: the page you are on, the measured part of the tape, a highlighter swipe under a headline's key words, counts that want attention. Where the two inks cross they overprint into deep navy, and that navy is also the hover on teal and the focus ring. Nothing else is coloured.\n\nThe page is a sheet, not an app chrome. A printed masthead (the misregistered Tailr wordmark, five areas, tools) sits over a double teal rule; under it each page states one fact in condensed Bricolage display type, offers one action, and lays its lists out on ruled lines. Print devices (grain, a speckled plate where ink didn't take, roughened stamp edges, the teal and pink plates slipping off register) make it feel printed, and every one of them stays off body text.\n\nThere is one identity in light and dark. Dark prints the same inks on black stock: the paper goes near-black, the inks lighten, and a second ink screens over the first instead of multiplying. The CV print designs and public website designs are the user's documents and sit outside this system. Rejected: the grey sidebar, white cards with soft shadows, a greeting hero, user-selectable palettes, and sparkle icons on AI actions.",
     "keyCharacteristics": [
-      "Pressboard rail (240px) of index tabs; the active area is a full-hue tab breaking into the page.",
-      "An 8px band of the area's hue across the top of every page.",
-      "Rows on hairlines; section headings sit on a 2px ink rule. No cards, no resting shadows.",
-      "One typeface, Archivo variable: condensed width for display, tabs and figures; normal width for everything else.",
-      "Tabular figures, right-aligned.",
-      "One mark grammar: tab = stage, stamp = sent.",
-      "One primary action per screen; advanced options fold under \"More options\" or a disclosure."
+      "Two inks plus their overprint on paper; black for words.",
+      "A masthead over a double teal rule; sections open under a 3px speckled teal rule; rows divide on dotted rules or hairlines.",
+      "Condensed Bricolage (75% width, 750 to 800) for display, headings and figures; Work Sans (420) for everything you read.",
+      "Nearly square paper: 2px to 4px corners.",
+      "The active place prints on a hand-cut pink block.",
+      "One primary action per screen; advanced options fold under a disclosure.",
+      "Motion is the stamp landing and the theme spreading from its toggle; reduced motion makes everything instant."
     ],
     "rules": [
       {
-        "name": "The One Hue, One Meaning Rule",
-        "body": "An index-tab hue may only mean its area or its stage. Never use green, violet, orange or yellow for emphasis, decoration or status that is not that area or stage.",
+        "name": "The Two Inks Rule",
+        "body": "Teal is structure, pink is attention, navy is where they cross. No third hue, no colour for decoration, and areas of the app do not own colours.",
+        "section": "colors"
+      },
+      {
+        "name": "The Teal Is Not Text Rule",
+        "body": "Bright teal draws rules, ticks and outlines. Words in teal use teal-deep.",
         "section": "colors"
       },
       {
         "name": "The Semantic Token Rule",
-        "body": "Components use token names only, never hex. Every new colour pair is checked for 4.5:1 in both light and dark before it ships.",
+        "body": "Components use token names only, never hex. Every text pair is checked for 4.5:1 in light and dark before it ships.",
         "section": "colors"
       },
       {
         "name": "The One Identity Rule",
-        "body": "There is one palette, in light and dark. No user-selectable themes or accent colours.",
+        "body": "One palette in light and dark. No user-selectable themes, palettes or accent colours.",
         "section": "colors"
       },
       {
-        "name": "The Condensed Is Reserved Rule",
-        "body": "Condensed width belongs to display, title, tab and figure roles only. Body copy, buttons and row titles stay at normal width.",
+        "name": "The One Title Rule",
+        "body": "All five area pages open with the same title size (the title role). No page gets a bigger or smaller headline.",
         "section": "typography"
       },
       {
         "name": "The Words Wrap Rule",
-        "body": "Text wraps and never truncates. Headings balance their lines, paragraphs avoid a lone last word, and long tokens break anywhere rather than overflow.",
+        "body": "Text wraps and never truncates; no ellipses. Headings balance their lines, paragraphs avoid a lone last word, long tokens break anywhere.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Copy follows docs/ux-language.md: sentence case, plain words, no all-caps, and no middle dots as separators in new work.",
+        "section": "typography"
+      },
+      {
+        "name": "The Misregistration Is Display Rule",
+        "body": "The off-register teal and pink plates belong to the wordmark and display numerals only, never to headings people read in sentences or to body text.",
         "section": "typography"
       },
       {
         "name": "The One Next Thing Rule",
-        "body": "Each screen has one primary button. Secondary actions are text links or outlined buttons; advanced settings live under \"More options\" or a disclosure on a hairline.",
+        "body": "Each screen has one primary button. Other actions are outlined buttons or links; advanced settings fold under \"More options\" or a disclosure.",
         "section": "layout"
       },
       {
         "name": "The Only Floating Things Cast Shadows Rule",
-        "body": "A shadow means \"this is above the page\". Rows, sections, panels and buttons never carry one. The sign-in sheet and the slips behind it count as floating: they are paper laid on the folder cover.",
+        "body": "A shadow means \"this is above the page\". Nothing that sits on the page carries one.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Grain Behind Rule",
+        "body": "The grain and mottle are the body's background, printed behind everything. Grain, speckle, roughened edges and misregistration are decoration and never sit on top of body text.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** put every list item on a hairline (1px line) and every section heading on a 2px ink rule.",
-      "**Do** give each screen one primary button and fold advanced options under \"More options\" or a disclosure.",
-      "**Do** carry a match only by the FitTape and a right-aligned tabular percentage.",
-      "**Do** mark a stage with its index tab and a sent application with its date stamp.",
-      "**Do** use the hue's `-text` variant for coloured words and the swatch only as a fill.",
-      "**Do** limit motion to the three moments: the date stamp landing when marked sent, a stage tab changing colour, and the hue band on a change of area. Brief open fades on menus and dialogs are feedback, not moments. Reduced motion makes everything instant.",
+      "**Do** use teal for structure, pink for what needs the user, and navy only where they cross, on teal hover and for focus.",
+      "**Do** set words in teal-deep or pink-deep, never in bright teal or pink.",
+      "**Do** open sections under the 3px teal rule and divide rows with dotted rules or hairlines.",
+      "**Do** give all five area pages the same title size, one primary button, and fold advanced options under a disclosure.",
+      "**Do** carry a match only by the FitTape and a tabular percentage, and mark a sent application with its date stamp.",
+      "**Do** use semantic tokens only and check every text pair for 4.5:1 in light and dark.",
+      "**Do** keep motion to the stamp landing, stage labels easing on change, the theme spreading from its toggle, and brief open fades on menus and dialogs. Reduced motion makes everything instant.",
       "**Do** use the pen icon (PenLine) for actions where Tailr writes or rewrites."
     ],
     "donts": [
+      "**Don't** put grain, speckle, roughened edges or misregistration on body text.",
+      "**Don't** give areas of the app their own colours or add a third hue.",
       "**Don't** use cards, floating white boxes, glows, or shadows on anything that sits on the page.",
-      "**Don't** use an area hue for anything except its area or stage.",
-      "**Don't** add user-selectable palettes or accent colours; there is one identity in light and dark.",
+      "**Don't** add user-selectable palettes or accent colours.",
       "**Don't** use sparkle icons for AI actions.",
-      "**Don't** set body copy, buttons or row titles in the condensed width.",
       "**Don't** truncate text with ellipses; let it wrap.",
-      "**Don't** animate entrances, lists, counters or the tape; content appears at once."
+      "**Don't** write in all caps, tracked capitals, or with middle dots as separators.",
+      "**Don't** apply this system to CV print designs or public website designs; they are the user's documents."
     ]
   }
 }

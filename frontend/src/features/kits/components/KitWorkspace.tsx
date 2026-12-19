@@ -125,7 +125,7 @@ export function KitWorkspace({
   };
 
   return (
-    <div className="mt-10 flex flex-col gap-10">
+    <div className="mt-12 flex flex-col gap-12">
       <ApplySteps
         kit={kit}
         progress={progress}
@@ -146,10 +146,11 @@ export function KitWorkspace({
         onValueChange={setTab}
         className="scroll-mt-24 lg:scroll-mt-6"
       >
-        {/* The documents are the folder's index tabs, standing on its edge in the Jobs hue. */}
+        {/* The documents, set like the masthead: the open one on the hand-cut pink block,
+            all of them over a teal rule. */}
         <Tabs.List
           aria-label="Your application"
-          className="flex flex-wrap items-end gap-x-0.5 gap-y-1 border-b-[3px] sm:gap-x-1 border-[color:var(--tab)]"
+          className="relative flex flex-wrap items-center gap-x-1 gap-y-1 pb-2 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-teal after:[filter:url(#speckle)]"
         >
           {TABS.map((item) => {
             const active = tab === item.value;
@@ -158,27 +159,18 @@ export function KitWorkspace({
                 key={item.value}
                 value={item.value}
                 className={cn(
-                  "type-tab relative flex h-10 items-center gap-1.5 rounded-t-[6px] px-2.5 text-[0.8125rem] transition-colors sm:px-4",
+                  "relative flex min-h-11 items-center gap-1.5 rounded-[3px] px-3 text-[0.9375rem] font-semibold transition-colors sm:px-4",
                   active
-                    ? "text-[color:var(--tab-ink)]"
-                    : "bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink",
+                    ? "pink-block"
+                    : "text-ink-2 hover:bg-teal-tint hover:text-ink",
                 )}
               >
-                {active && (
-                  <span
-                    aria-hidden
-                    className="absolute inset-0 rounded-t-[6px] bg-[color:var(--tab)]"
-                  />
-                )}
-                <span className="relative">{item.label}</span>
+                {item.label}
                 {ticked[item.value] && (
                   <>
                     <Check
                       aria-hidden
-                      className={cn(
-                        "relative size-3.5",
-                        !active && "text-fit-strong",
-                      )}
+                      className={cn("size-4", !active && "text-teal-deep")}
                       strokeWidth={3}
                     />
                     <span className="sr-only">, done</span>

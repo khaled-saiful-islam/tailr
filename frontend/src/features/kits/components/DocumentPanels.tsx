@@ -68,7 +68,7 @@ export function DocumentPanel({
   const [view, setView] = useState<"edit" | "preview">("edit");
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line pb-5">
+      <div className="rule-dots mb-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pb-5">
         <div className="min-w-[min(100%,18rem)] flex-1">
           <h2 className="type-heading">{title}</h2>
           <p className="mt-1 text-[0.9375rem] text-ink-2">

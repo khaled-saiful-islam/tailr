@@ -10,6 +10,11 @@ import {
 import { Popover } from "radix-ui";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import {
+  shellBadge,
+  shellIconButton,
+  shellSheet,
+} from "@/app/layouts/shellStyles";
 import { cn } from "@/lib/cn";
 import { relativeTime } from "@/lib/format";
 import {
@@ -72,11 +77,11 @@ export function NotificationBell({
         aria-label={
           unread ? `Notifications, ${unread} unread` : "Notifications"
         }
-        className="relative grid size-9 shrink-0 place-items-center rounded-control text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink data-[state=open]:bg-surface-2 data-[state=open]:text-ink"
+        className={shellIconButton}
       >
-        <Bell className="size-[18px]" aria-hidden />
+        <Bell className="size-5" aria-hidden />
         {unread > 0 && (
-          <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-tape px-1 text-[0.625rem] font-bold leading-none text-tape-ink">
+          <span aria-hidden className={shellBadge}>
             {unread > 9 ? "9+" : unread}
           </span>
         )}
@@ -87,13 +92,13 @@ export function NotificationBell({
           align={align}
           sideOffset={8}
           collisionPadding={16}
-          className="z-50 w-[min(24rem,calc(100vw-2rem))] animate-pop overflow-hidden rounded-sheet border border-line-strong bg-surface text-ink shadow-sheet"
+          className={cn(shellSheet, "w-[min(24rem,calc(100vw-2rem))]")}
         >
-          <div className="mx-4 flex items-baseline justify-between gap-3 border-b-2 border-ink pb-2.5 pt-3.5">
-            <h2 className="flex items-baseline gap-2 text-[1.0625rem] font-bold">
-              Notifications
+          <div className="rule-top mx-4 mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pb-2.5 pt-3">
+            <h2 className="flex items-baseline gap-2">
+              <span className="type-heading text-[1.5rem]">Notifications</span>
               {unread > 0 && (
-                <span className="type-figure text-[0.9375rem] text-ink-2">
+                <span className="text-[0.875rem] font-semibold text-ink-2">
                   {unread} new
                 </span>
               )}
@@ -102,7 +107,7 @@ export function NotificationBell({
               <button
                 type="button"
                 onClick={() => markAll.mutate()}
-                className="text-[0.875rem] font-semibold text-chalk underline-offset-4 hover:underline"
+                className="min-h-9 text-[0.875rem] font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal"
               >
                 Mark all as read
               </button>
@@ -116,14 +121,11 @@ export function NotificationBell({
           ) : (
             <ul className="max-h-[min(28rem,60vh)] overflow-y-auto">
               {items.map((note) => (
-                <li
-                  key={note.id}
-                  className="mx-4 border-b border-line last:border-b-0"
-                >
+                <li key={note.id} className="rule-dots mx-4 last:bg-none">
                   <button
                     type="button"
                     onClick={() => openNote(note)}
-                    className="-mx-4 flex w-[calc(100%+2rem)] gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-2"
+                    className="-mx-4 flex w-[calc(100%+2rem)] gap-3 px-4 py-3 text-left transition-colors hover:bg-teal-tint focus-visible:outline-offset-[-3px]"
                   >
                     <span className="mt-0.5 shrink-0">
                       <KindIcon kind={note.kind} />
@@ -147,7 +149,7 @@ export function NotificationBell({
                       </span>
                     </span>
                     {!note.read && (
-                      <span className="mt-2 size-2 shrink-0 rounded-full bg-chalk">
+                      <span className="mt-2 size-2.5 shrink-0 rounded-full bg-pink">
                         <span className="sr-only">Unread</span>
                       </span>
                     )}

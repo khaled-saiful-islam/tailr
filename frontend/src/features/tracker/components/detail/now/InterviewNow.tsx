@@ -33,10 +33,10 @@ function StartPrep({ matchId }: { matchId: string }) {
 function GetReady({ app }: { app: ApplicationDetail }) {
   if (!app.kit_id && !app.match_id) return null;
   return (
-    <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
+    <div className="panel-teal mt-7 flex flex-wrap items-center justify-between gap-4 p-5">
       <div className="flex min-w-[min(100%,16rem)] flex-1 items-start gap-3">
         <MessagesSquare
-          className="mt-0.5 size-5 shrink-0 text-chalk"
+          className="mt-0.5 size-5 shrink-0 text-teal-deep"
           aria-hidden
         />
         <div>

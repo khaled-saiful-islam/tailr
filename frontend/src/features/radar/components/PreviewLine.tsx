@@ -1,5 +1,6 @@
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
+import { Misregistered } from "@/components/riso/Misregistered";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/cn";
@@ -44,6 +45,30 @@ interface PreviewLineProps {
   onRescan: () => void;
 }
 
+/** The count, printed: "About" over a big misregistered figure, the words beside it. */
+function Count({ matching }: { matching: number }) {
+  return (
+    <p className="mt-3 flex items-end gap-3">
+      <span className="sr-only">
+        About {matching} recent {matching === 1 ? "job fits" : "jobs fit"} these
+        settings
+      </span>
+      <span aria-hidden className="flex flex-col">
+        <span className="text-[0.875rem] font-semibold text-ink-2">About</span>
+        <Misregistered
+          text={String(matching)}
+          className="mt-2 text-[5.25rem] font-extrabold leading-[0.78]"
+        />
+      </span>
+      <span aria-hidden className="pb-0.5 font-semibold leading-snug">
+        recent {matching === 1 ? "job fits" : "jobs fit"}
+        <br />
+        these settings
+      </span>
+    </p>
+  );
+}
+
 function Headline({
   preview,
   scanning,
@@ -53,41 +78,39 @@ function Headline({
 }: Omit<PreviewLineProps, "outdated" | "onRescan">) {
   if (!hasRoles)
     return (
-      <p className="text-ink-2">
+      <p className="mt-2 text-[0.9375rem] text-ink-2">
         Add a job title and Tailr can check how many recent jobs fit.
       </p>
     );
-  if (error) return <p className="text-pin">{error}</p>;
+  if (error) return <p className="mt-2 text-pin">{error}</p>;
   if (preview)
     return (
-      <p className={cn("transition-opacity", scanning && "opacity-50")}>
-        <span className="font-semibold">
-          About <span className="type-figure">{preview.matching}</span> recent{" "}
-          {preview.matching === 1 ? "job fits" : "jobs fit"} these settings
-        </span>
-        <span className="text-ink-2">
-          , out of {preview.found} posted in{" "}
+      <div className={cn("transition-opacity", scanning && "opacity-50")}>
+        <Count matching={preview.matching} />
+        <p className="mt-3 text-[0.9375rem] text-ink-2">
+          Out of {preview.found} posted in{" "}
           {FRESHNESS[freshness] ?? "recent days"}.
-        </span>
-      </p>
+        </p>
+      </div>
     );
   if (scanning)
     return (
-      <p className="flex items-center gap-2 text-ink-2">
-        <Spinner className="size-4 shrink-0" />
+      <p className="mt-2 flex gap-2 text-[0.9375rem] text-ink-2">
+        <Spinner className="mt-1 size-4 shrink-0" />
         Checking LinkedIn and JobStreet. About half a minute; keep editing.
       </p>
     );
   return (
-    <p className="text-ink-2">
+    <p className="mt-2 text-[0.9375rem] text-ink-2">
       Check how many recent jobs on LinkedIn and JobStreet fit these settings.
     </p>
   );
 }
 
 /**
- * A quick count of recent jobs that fit, in one line with its Check button. It's only a
- * preview: "Save and find jobs" is what puts jobs on the Jobs page.
+ * The quick check, on a pale teal ticket: about how many recent jobs fit, printed as a big
+ * figure, with its Check button. It's only a preview: "Save and find jobs" is what puts
+ * jobs on the Jobs page.
  */
 export function PreviewLine(props: PreviewLineProps) {
   const { preview, scanning, error, hasRoles, outdated, onRescan } = props;
@@ -101,33 +124,21 @@ export function PreviewLine(props: PreviewLineProps) {
 
   return (
     <section
-      aria-label="Quick check"
+      aria-labelledby="quick-check"
       aria-live="polite"
-      className="border-y border-line py-4"
+      className="panel-teal px-5 pb-5 pt-5 sm:px-6"
     >
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="min-w-[min(100%,18rem)] flex-1">
-          <Headline {...props} />
-          {checkedAt && (
-            <p className="mt-1 text-[0.8125rem] text-ink-3">
-              Checked {relativeTime(checkedAt)}.
-              {outdated && " You've changed your settings since."}
-              {dropped.length > 0 && (
-                <>
-                  {" "}
-                  <button
-                    type="button"
-                    onClick={() => setShowDropped((v) => !v)}
-                    aria-expanded={showDropped}
-                    className="font-semibold text-ink-2 underline underline-offset-4 hover:text-ink"
-                  >
-                    {showDropped ? "Hide why" : `Why ${left} were left out`}
-                  </button>
-                </>
-              )}
-            </p>
-          )}
-        </div>
+      <h2 id="quick-check" className="type-heading text-[1.5rem]">
+        Quick check
+      </h2>
+      <Headline {...props} />
+      {checkedAt && (
+        <p className="mt-1 text-[0.875rem] text-ink-2">
+          Checked {relativeTime(checkedAt)}.
+          {outdated && " You've changed your settings since."}
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button
           variant="secondary"
           size="sm"
@@ -142,9 +153,19 @@ export function PreviewLine(props: PreviewLineProps) {
         >
           {scanning ? "Checking" : preview ? "Check again" : "Check"}
         </Button>
+        {checkedAt && dropped.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowDropped((v) => !v)}
+            aria-expanded={showDropped}
+            className="inline-flex min-h-9 items-center text-[0.875rem] font-semibold underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal"
+          >
+            {showDropped ? "Hide why" : `Why ${left} were left out`}
+          </button>
+        )}
       </div>
       {checkedAt && showDropped && (
-        <ul className="mt-3 flex flex-col gap-1 text-[0.875rem] text-ink-2">
+        <ul className="rule-dots-top mt-4 flex flex-col gap-1.5 pt-3 text-[0.875rem] text-ink-2">
           {dropped.map(([reason, count]) => (
             <li key={reason}>
               {DROPPED[reason]?.(count) ?? `${count} left out (${reason})`}
@@ -152,6 +173,9 @@ export function PreviewLine(props: PreviewLineProps) {
           ))}
         </ul>
       )}
+      <p className="rule-dots-top mt-5 pt-3 text-[0.8125rem] text-ink-2">
+        Only a preview. Save and find jobs puts the jobs on your Jobs page.
+      </p>
     </section>
   );
 }

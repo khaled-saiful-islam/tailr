@@ -1,4 +1,4 @@
-import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
+import { Check, Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 import { useId, type KeyboardEvent, type MouseEvent } from "react";
 import { originOf, type Origin, type ThemeChoice } from "@/app/appearance";
 import { cn } from "@/lib/cn";
@@ -39,8 +39,71 @@ function arrowTo<T>(
 }
 
 /**
- * Light, dark or the device's setting: one control for the account menu and for
- * Settings. Changes apply at once and follow you to every device.
+ * The two stocks the zine prints on, fixed so each proof shows its own theme whichever
+ * one is on screen. These mirror the paper and inks in inks.css (`pink` is the second
+ * ink, fluoro pink: change it here too if the second ink changes).
+ */
+const STOCK = {
+  light: {
+    paper: "#f2f0ea",
+    ink: "#211e1f",
+    teal: "#00838a",
+    pink: "#ff48b0",
+    line: "#8c857d",
+  },
+  dark: {
+    paper: "#1a1918",
+    ink: "#eeeae2",
+    teal: "#3cc2c0",
+    pink: "#ff6fc2",
+    line: "#77726b",
+  },
+} as const;
+
+/** A small proof of a page on one stock: the teal rule, a headline, a pink swipe, lines. */
+function Proof({ stock, clip }: { stock: keyof typeof STOCK; clip?: string }) {
+  const c = STOCK[stock];
+  return (
+    <span
+      aria-hidden
+      className="absolute inset-0 flex flex-col gap-1.5 px-3 pt-2.5"
+      style={{ background: c.paper, color: c.ink, clipPath: clip }}
+    >
+      <span className="block h-[3px]" style={{ background: c.teal }} />
+      <span className="font-display text-[1.625rem] font-extrabold leading-none [font-stretch:75%]">
+        Aa
+      </span>
+      <span
+        className="block h-[5px] w-2/3 rounded-[1px]"
+        style={{ background: c.pink }}
+      />
+      <span
+        className="block h-[3px] w-5/6 rounded-[1px] opacity-60"
+        style={{ background: c.line }}
+      />
+      <span
+        className="block h-[3px] w-1/2 rounded-[1px] opacity-60"
+        style={{ background: c.line }}
+      />
+    </span>
+  );
+}
+
+/** Each choice's proof: light, dark, or both halves for "Match my device". */
+function ThemeProof({ value }: { value: ThemeChoice }) {
+  if (value === "system")
+    return (
+      <>
+        <Proof stock="light" />
+        <Proof stock="dark" clip="polygon(100% 0, 100% 100%, 0 100%)" />
+      </>
+    );
+  return <Proof stock={value} />;
+}
+
+/**
+ * Light, dark or the device's setting, as three printed proofs to pick from. Changes
+ * apply at once and follow you to every device.
  */
 export function AppearancePicker({ className }: { className?: string }) {
   const { choice, chooseTheme } = useAppearance();
@@ -60,7 +123,7 @@ export function AppearancePicker({ className }: { className?: string }) {
         <div
           role="radiogroup"
           aria-labelledby={themeLabel}
-          className="mt-2 grid grid-cols-3 gap-1 rounded-control bg-surface-2 p-1"
+          className="mt-2.5 grid grid-cols-3 gap-3"
         >
           {THEMES.map((theme, index) => {
             const on = theme.value === choice;
@@ -80,15 +143,45 @@ export function AppearancePicker({ className }: { className?: string }) {
                     chooseTheme,
                   )
                 }
-                className={cn(
-                  "press relative flex min-h-[3.75rem] flex-col items-center justify-center gap-1 rounded-[8px] px-1.5 py-2 text-center text-[0.8125rem] font-semibold leading-tight transition-colors",
-                  on
-                    ? "bg-surface text-ink shadow-[inset_0_0_0_1.5px_var(--ink)] dark:bg-surface-3"
-                    : "text-ink-2 hover:text-ink",
-                )}
+                className="press group flex flex-col gap-2 rounded-control text-left"
               >
-                <theme.icon className="size-[18px]" aria-hidden />
-                <span className="relative">{theme.label}</span>
+                <span
+                  className={cn(
+                    "relative block aspect-[4/3] overflow-hidden rounded-doc outline transition-[outline-color,outline-offset]",
+                    on
+                      ? "outline-2 outline-offset-[3px] outline-ink"
+                      : "outline-[1.5px] outline-offset-0 outline-line-strong group-hover:outline-ink-3",
+                  )}
+                >
+                  <ThemeProof value={theme.value} />
+                </span>
+                <span
+                  className={cn(
+                    "flex items-start gap-1.5 text-[0.875rem] font-semibold leading-snug",
+                    on ? "text-ink" : "text-ink-2 group-hover:text-ink",
+                  )}
+                >
+                  {on ? (
+                    <Check
+                      className="mt-0.5 size-3.5 shrink-0 text-pink-deep"
+                      strokeWidth={3}
+                      aria-hidden
+                    />
+                  ) : (
+                    <theme.icon
+                      className="mt-0.5 size-3.5 shrink-0"
+                      aria-hidden
+                    />
+                  )}
+                  <span
+                    className={cn(
+                      on &&
+                        "underline decoration-pink decoration-[3px] underline-offset-[0.3em]",
+                    )}
+                  >
+                    {theme.label}
+                  </span>
+                </span>
               </button>
             );
           })}

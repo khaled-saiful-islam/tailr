@@ -89,7 +89,7 @@ async def test_page_is_served_with_previews(signed_in: httpx.AsyncClient) -> Non
     assert off.status_code == 404
     assert _page_data(off.text) is None
 
-    await _publish(signed_in, template="broadsheet", settings={"contact_email": "hi@aina.dev"})
+    await _publish(signed_in, template="parallax", settings={"contact_email": "hi@aina.dev"})
     page = await signed_in.get("/p/nur-aina-rahman")
     assert page.status_code == 200
     csp = page.headers["content-security-policy"]
@@ -100,7 +100,7 @@ async def test_page_is_served_with_previews(signed_in: httpx.AsyncClient) -> Non
         in page.text
     )
     data = _page_data(page.text)
-    assert data["template"] == "broadsheet"
+    assert data["template"] == "parallax"
     assert data["has_contact"] is True
     assert "hi@aina.dev" not in page.text
 
@@ -179,7 +179,7 @@ async def test_settings_are_versioned(signed_in: httpx.AsyncClient) -> None:
         "/api/v1/public-profile", json={"version": current["version"], "template": "poster"}
     )
     stale = await signed_in.put(
-        "/api/v1/public-profile", json={"version": current["version"], "template": "salon"}
+        "/api/v1/public-profile", json={"version": current["version"], "template": "terminal"}
     )
     assert stale.status_code == 409
     assert stale.json()["error"]["code"] == "version_conflict"

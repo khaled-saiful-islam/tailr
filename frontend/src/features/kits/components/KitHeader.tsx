@@ -1,15 +1,16 @@
-import { ChevronRight, CircleAlert, ExternalLink } from "lucide-react";
+import { ArrowUpRight, ChevronRight, CircleAlert } from "lucide-react";
 import { Link } from "react-router";
 import { FitTape } from "@/components/ui/FitTape";
-import { sentStamp } from "@/features/tracker/dates";
-import { STAGE_LABEL } from "@/features/tracker/stages";
+import { RubberStamp } from "@/features/tracker/components/SentStamp";
+import { InkSticker } from "@/features/tracker/components/Sticker";
+import { inkOf, STAGE_LABEL } from "@/features/tracker/stages";
 import type { Kit } from "../api";
 import { siteName } from "../options";
 import { isApplied } from "../status";
 
 /**
- * Where the application stands, in the folder's marks: a stage tab while it's being
- * written or checked, the violet date stamp once it's sent, a stage tab after that.
+ * Where the application stands, printed: a teal chip while it's being written, a pink
+ * sticker once it's ready to send, the rubber stamp once it's sent, a stage chip after.
  */
 function StatusMark({ kit }: { kit: Kit }) {
   const application = kit.application;
@@ -27,24 +28,24 @@ function StatusMark({ kit }: { kit: Kit }) {
       </span>
     );
   if (application && isApplied(kit)) {
-    const stamp =
-      application.stage === "applied"
-        ? sentStamp(application.applied_at)
-        : null;
-    if (stamp) return <span className="date-stamp">{stamp}</span>;
-    const stage =
-      application.stage === "rejected" ? "closed" : application.stage;
+    if (application.stage === "applied" && application.applied_at)
+      return (
+        <RubberStamp
+          word="Applied"
+          iso={application.applied_at}
+          className="my-1"
+        />
+      );
     return (
-      <span data-stage={stage} className="index-tab type-tab">
+      <span
+        data-stage={inkOf(application.stage)}
+        className="index-tab type-tab"
+      >
         {STAGE_LABEL[application.stage]}
       </span>
     );
   }
-  return (
-    <span data-stage="preparing" className="index-tab type-tab">
-      Ready to check and send
-    </span>
-  );
+  return <InkSticker className="text-[0.875rem]">Ready to send</InkSticker>;
 }
 
 function Crumb({ to, children }: { to: string; children: string }) {
@@ -52,7 +53,7 @@ function Crumb({ to, children }: { to: string; children: string }) {
     <li className="flex min-w-0 items-center gap-1.5">
       <Link
         to={to}
-        className="font-semibold text-ink-2 [overflow-wrap:anywhere] underline-offset-4 hover:text-ink hover:underline"
+        className="font-semibold text-ink-2 decoration-pink decoration-2 underline-offset-[0.3em] [overflow-wrap:anywhere] hover:text-ink hover:underline"
       >
         {children}
       </Link>
@@ -78,31 +79,36 @@ export function KitHeader({ kit }: { kit: Kit }) {
         </ol>
       </nav>
 
-      <header className="mt-6 grid items-end gap-x-10 gap-y-5 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto]">
+      <header className="mt-6 grid items-end gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)]">
         <div className="min-w-0">
           <h1 className="type-title">
             <span className="sr-only">Your application for </span>
             {kit.job_title}
-            <span className="mt-1 block text-[0.55em] font-[650] text-ink-2 [font-stretch:85%]">
+            <span className="mt-1.5 block text-[0.55em] font-[700] text-ink-2">
               at {kit.company}
             </span>
           </h1>
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
             <StatusMark kit={kit} />
             {kit.job_url.startsWith("http") && (
               <a
                 href={kit.job_url}
                 target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-chalk underline-offset-4 hover:underline"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-10 items-center gap-1 text-[0.9375rem] font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal"
               >
                 View the ad on {site}
-                <ExternalLink className="size-3.5" aria-hidden />
+                <ArrowUpRight className="size-4" aria-hidden />
+                <span className="sr-only">(opens {site})</span>
               </a>
             )}
           </div>
         </div>
-        {kit.score !== null && <FitTape score={kit.score} showLabel />}
+        {kit.score !== null && (
+          <div className="pb-1">
+            <FitTape score={kit.score} size="lg" />
+          </div>
+        )}
       </header>
     </>
   );

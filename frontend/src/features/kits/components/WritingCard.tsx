@@ -45,7 +45,7 @@ export function WritingCard({ kit }: { kit: Kit }) {
       aria-labelledby="writing-heading"
       aria-busy={writing}
       className={cn(
-        "grid gap-x-10 gap-y-4 border-y border-line py-5",
+        "rule-dots grid gap-x-10 gap-y-4 pb-5",
         showChoices && "lg:grid-cols-[15rem_minmax(0,1fr)]",
       )}
     >
@@ -62,7 +62,7 @@ export function WritingCard({ kit }: { kit: Kit }) {
               aria-expanded={open}
               aria-controls="writing-choices"
               onClick={() => setOpen((value) => !value)}
-              className="font-semibold text-chalk underline-offset-4 hover:underline"
+              className="font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal"
             >
               {open ? "Done" : "Change how it's written"}
             </button>
@@ -93,7 +93,7 @@ export function WritingCard({ kit }: { kit: Kit }) {
           <ToneSample tone={tone} />
 
           {!writing && (changed || failed) && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-surface-2 px-4 py-3">
+            <div className="panel-pink flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
               <p className="min-w-[min(100%,16rem)] flex-1 text-[0.9375rem] text-ink-2">
                 {changed
                   ? "Tailr writes a fresh CV, cover letter and answers. Edits you made to this version are replaced."

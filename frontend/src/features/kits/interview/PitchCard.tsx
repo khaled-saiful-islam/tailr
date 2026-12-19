@@ -26,11 +26,8 @@ export function PitchCard({
   const pitch = plan.pitch;
   if (!pitch.text) return null;
   return (
-    <section
-      aria-labelledby="pitch-heading"
-      className="border-b border-line pb-6"
-    >
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
+    <section aria-labelledby="pitch-heading" className="rule-dots pb-6">
+      <div className="rule-top flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-[min(100%,16rem)] flex-1">
           <h3 id="pitch-heading" className="type-heading">
             "Tell me about yourself"
@@ -52,13 +49,13 @@ export function PitchCard({
         Learn the shape, not the words: who you are now, two proofs that matter
         for this job, and why this role is your next step.
       </p>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-line pt-4">
+      <div className="rule-dots-top mt-4 flex flex-wrap items-center justify-between gap-3 pt-4">
         <MarkButtons mark={mark} onMark={onMark} />
         {!practising && (
           <button
             type="button"
             onClick={() => setPractising(true)}
-            className="text-[0.9375rem] font-semibold text-chalk hover:underline"
+            className="inline-flex min-h-10 items-center text-[0.9375rem] font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal"
           >
             Practise it in your words
           </button>

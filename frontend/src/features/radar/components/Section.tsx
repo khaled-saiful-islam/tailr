@@ -8,8 +8,8 @@ export interface SectionProps {
 }
 
 /**
- * A settings group on a rule, not in a box. Main groups sit on the ink rule; groups under
- * "More options" are smaller, on a hairline.
+ * A settings group under a rule, not in a box. Main groups open under the 3px teal rule
+ * with a section heading; groups under "More options" sit on a dotted rule.
  */
 export function Section({
   id,
@@ -39,7 +39,7 @@ export function Section({
       <div
         className={cn(
           "flex flex-wrap items-center justify-between gap-x-4 gap-y-2",
-          sub ? "border-t border-line pt-5" : "border-b-2 border-ink pb-3",
+          sub ? "rule-dots-top pt-5" : "rule-top",
         )}
       >
         <Heading
@@ -54,7 +54,7 @@ export function Section({
         <p
           className={cn(
             "max-w-[40rem] text-[0.9375rem] text-ink-2",
-            sub ? "mt-1" : "mt-3",
+            sub ? "mt-1" : "mt-2",
           )}
         >
           {description}

@@ -1,157 +1,131 @@
 ---
 name: Tailr
-description: Every application is a folder you keep, tabbed by stage, stamped when sent, always in order.
+description: A two-ink zine printed for you each morning; teal carries the structure, fluoro pink marks what needs you.
 colors:
-  pressboard: "#22385c"
-  pressboard-raised: "#2c4670"
-  rail-ink: "#e8eef7"
-  rail-ink-muted: "#b7c3d6"
-  bond-canvas: "#f5f6f4"
-  surface: "#fbfbfa"
-  surface-2: "#ebede8"
-  surface-3: "#dfe2dc"
-  ink: "#1b2230"
-  ink-2: "#3f4757"
-  ink-3: "#596273"
-  line: "#dcdfd8"
-  line-strong: "#b9beb4"
-  primary: "#22385c"
-  primary-hover: "#2c4670"
-  primary-ink: "#ffffff"
-  tape: "#f2c230"
-  tape-deep: "#d9a90f"
-  tape-ink: "#1d1700"
-  tape-soft: "#fbefc4"
-  chalk: "#2f55a4"
-  chalk-soft: "#e3e9f5"
-  pin: "#c2322f"
-  pin-soft: "#f9e4e2"
-  hue-jobs: "#2f9e5b"
-  hue-jobs-ink: "#0b2615"
-  hue-jobs-text: "#1d7543"
-  hue-apps: "#5b3fa8"
-  hue-apps-ink: "#ffffff"
-  hue-apps-text: "#5b3fa8"
-  hue-profile: "#e8743b"
-  hue-profile-ink: "#2a1206"
-  hue-profile-text: "#a8461a"
-  hue-learn: "#1d9aa8"
-  hue-learn-ink: "#04262b"
-  hue-learn-text: "#0d6d78"
-  hue-home-text: "#7d5e00"
-  hue-saved: "#8a94a6"
-  hue-saved-ink: "#141a24"
-  fit-strong: "#1d7543"
-  fit-good: "#2f55a4"
-  fit-stretch: "#8a5804"
-  fit-low: "#596273"
+  paper: "#f2f0ea"
+  ink: "#211e1f"
+  ink-2: "#47423f"
+  ink-3: "#69625e"
+  teal: "#00838a"
+  teal-deep: "#006a70"
+  pink: "#ff48b0"
+  pink-deep: "#b0125f"
+  over: "#14285a"
+  teal-tint: "#d7e5e0"
+  pink-tint: "#fadde9"
+  on-deep: "#f6f4ee"
+  on-pink: "#211e1f"
+  surface: "#f8f7f3"
+  surface-2: "#e8e5dd"
+  surface-3: "#dcd8cf"
+  line: "#d6d1c8"
+  line-strong: "#8c857d"
+  tape-deep: "#ff70c2"
 typography:
   display:
-    fontFamily: "Archivo Variable, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(2.75rem, 1.9rem + 3.2vw, 4.75rem)"
+    fontFamily: "Bricolage Grotesque Variable, Arial Narrow, ui-sans-serif, sans-serif"
+    fontSize: "clamp(2.75rem, 1.5rem + 3.6vw, 4.5rem)"
     fontWeight: 800
     lineHeight: 0.95
-    letterSpacing: "-0.02em"
-    fontVariation: "'wdth' 72"
+    letterSpacing: "-0.012em"
+    fontVariation: "'wdth' 75"
   title:
-    fontFamily: "Archivo Variable, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(2rem, 1.55rem + 1.6vw, 3rem)"
-    fontWeight: 780
-    lineHeight: 1
-    letterSpacing: "-0.015em"
-    fontVariation: "'wdth' 76"
+    fontFamily: "Bricolage Grotesque Variable, Arial Narrow, ui-sans-serif, sans-serif"
+    fontSize: "clamp(2.5rem, 4.6vw, 4.125rem)"
+    fontWeight: 800
+    lineHeight: 0.95
+    letterSpacing: "-0.012em"
+    fontVariation: "'wdth' 75"
   headline:
-    fontFamily: "Archivo Variable, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.375rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "-0.01em"
+    fontFamily: "Bricolage Grotesque Variable, Arial Narrow, ui-sans-serif, sans-serif"
+    fontSize: "clamp(1.6875rem, 1.4rem + 0.6vw, 1.875rem)"
+    fontWeight: 750
+    lineHeight: 1
+    letterSpacing: "-0.005em"
+    fontVariation: "'wdth' 75"
   body:
-    fontFamily: "Archivo Variable, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.9375rem"
-    fontWeight: 400
+    fontFamily: "Work Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 420
     lineHeight: 1.55
     fontFeature: "'tnum'"
   label:
-    fontFamily: "Archivo Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Work Sans Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 600
     lineHeight: 1.3
   tab:
-    fontFamily: "Archivo Variable, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.75rem"
-    fontWeight: 750
-    lineHeight: 1
-    letterSpacing: "0.06em"
-    fontVariation: "'wdth' 75"
+    fontFamily: "Work Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 600
+    lineHeight: 1.2
   figure:
-    fontFamily: "Archivo Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Bricolage Grotesque Variable, Arial Narrow, ui-sans-serif, sans-serif"
     fontWeight: 800
-    letterSpacing: "-0.01em"
+    letterSpacing: "0em"
     fontFeature: "'tnum'"
-    fontVariation: "'wdth' 82"
+    fontVariation: "'wdth' 75"
 rounded:
   doc: "2px"
-  tab: "5px 5px 2px 2px"
-  control: "8px"
-  panel: "10px"
-  sheet: "14px"
+  control: "3px"
+  panel: "3px"
+  sheet: "4px"
+  stamp: "6px"
+  pill: "999px"
 spacing:
-  row-y: "14px"
-  row-y-job: "16px"
-  section-rule: "12px"
-  page-x-phone: "20px"
-  page-x-tablet: "32px"
-  page-x-desktop: "40px"
-  page-x-wide: "64px"
-  grid-gutter: "48px"
+  page-max: "85rem"
+  page-x-phone: "16px"
+  page-x: "40px"
+  bar-phone: "60px"
+  bar: "72px"
+  rule-gap: "16px"
+  foot-reserve: "96px"
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.primary-ink}"
+    backgroundColor: "{colors.teal-deep}"
+    textColor: "{colors.on-deep}"
     rounded: "{rounded.control}"
-    padding: "0 16px"
-    height: "40px"
+    padding: "8px 18px"
+    height: "44px"
   button-primary-hover:
-    backgroundColor: "{colors.primary-hover}"
-  button-primary-lg:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.primary-ink}"
-    rounded: "{rounded.control}"
-    padding: "0 24px"
-    height: "48px"
+    backgroundColor: "{colors.over}"
   button-secondary:
     backgroundColor: "transparent"
-    textColor: "{colors.primary}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.control}"
-    padding: "0 12px"
-    height: "32px"
+    padding: "8px 18px"
+    height: "44px"
   button-secondary-hover:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.primary-ink}"
+    backgroundColor: "{colors.pink-tint}"
   button-ghost:
     backgroundColor: "transparent"
     textColor: "{colors.ink-2}"
     rounded: "{rounded.control}"
-    padding: "0 16px"
-    height: "40px"
+    padding: "8px 18px"
+    height: "44px"
   button-ghost-hover:
-    backgroundColor: "{colors.surface-2}"
+    backgroundColor: "{colors.teal-tint}"
     textColor: "{colors.ink}"
   button-tape:
-    backgroundColor: "{colors.tape}"
-    textColor: "{colors.tape-ink}"
+    backgroundColor: "{colors.pink}"
+    textColor: "{colors.on-pink}"
     rounded: "{rounded.control}"
-    padding: "0 16px"
-    height: "40px"
+    padding: "8px 18px"
+    height: "44px"
   button-tape-hover:
     backgroundColor: "{colors.tape-deep}"
   button-danger:
-    backgroundColor: "{colors.pin}"
-    textColor: "#ffffff"
+    backgroundColor: "{colors.pink-deep}"
+    textColor: "{colors.on-deep}"
     rounded: "{rounded.control}"
-    padding: "0 16px"
-    height: "40px"
+    padding: "8px 18px"
+    height: "44px"
+  button-danger-hover:
+    backgroundColor: "{colors.over}"
+  button-link:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    padding: "0 2px"
   input-field:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -159,31 +133,42 @@ components:
     padding: "0 14px"
     height: "44px"
   choice-chip:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink-2}"
-    rounded: "5px"
-    padding: "4px 12px"
-    height: "36px"
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    padding: "6px 14px"
+    height: "40px"
   choice-chip-on:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.primary-ink}"
-  index-tab-applied:
-    backgroundColor: "{colors.hue-apps}"
-    textColor: "{colors.hue-apps-ink}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+  segmented-on:
+    backgroundColor: "{colors.teal-deep}"
+    textColor: "{colors.on-deep}"
+    rounded: "{rounded.control}"
+    padding: "0 14px"
+    height: "40px"
+  nav-item-active:
+    backgroundColor: "{colors.pink}"
+    textColor: "{colors.on-pink}"
+    rounded: "{rounded.control}"
+    padding: "10px 14px"
+    height: "44px"
+  stage-label-applied:
+    backgroundColor: "{colors.teal-deep}"
+    textColor: "{colors.on-deep}"
     typography: "{typography.tab}"
-    rounded: "{rounded.tab}"
-    padding: "5px 8px 4px"
+    rounded: "{rounded.doc}"
+    padding: "3px 9px 4px"
   date-stamp:
     backgroundColor: "transparent"
-    textColor: "{colors.hue-apps-text}"
+    textColor: "{colors.teal-deep}"
     rounded: "4px"
-    padding: "3px 10px 2px"
-  rail-item-active:
-    backgroundColor: "{colors.tape}"
-    textColor: "{colors.tape-ink}"
-    rounded: "10px 0 0 10px"
-    padding: "0 24px 0 16px"
-    height: "48px"
+    padding: "4px 10px 3px"
+  count-dot:
+    backgroundColor: "{colors.teal-deep}"
+    textColor: "{colors.on-deep}"
+    rounded: "{rounded.pill}"
+    height: "22px"
   dialog:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -196,173 +181,176 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Application Folder"**
+**Creative North Star: "The Morning Print Run"**
 
-Tailr is a filing system you keep on your desk. A pressboard-blue rail holds the app's five areas as index tabs; the page is cool bond-white paper; every job and application is a row on a hairline, not a card. Colour is never decoration: each index-tab hue belongs to one area of the app and one stage of an application, so yellow always means Home and Preparing, green Jobs and Offer, violet Applications and Sent, orange Profile and Interview, teal Learn. Hierarchy comes from type scale and ruled lines, not from boxes or shadows.
+Tailr is a two-ink risograph zine printed for the job seeker each morning. Crisp riso black type sits on uncoated off-white paper with a fine grain behind it. Teal ink carries the structure: section rules, the masthead's double rule, tape ticks, outlines. Fluoro pink marks what needs you: the page you are on, the measured part of the tape, a highlighter swipe under a headline's key words, counts that want attention. Where the two inks cross they overprint into deep navy, and that navy is also the hover on teal and the focus ring. Nothing else is coloured.
 
-The page is calm and plain so the few marks on it carry weight. A condensed Archivo headline states one fact ("4 new jobs today."); one primary button follows; lists sit on a 12-column grid underneath. The match is carried only by the length of the measuring tape (FitTape), the product's signature. Motion is capped at three moments: the date stamp landing when an application is marked sent, a stage tab changing colour when an application moves stage, and the hue band running across the page top on a change of area. Menus, popovers and dialogs fade in briefly as functional feedback, not as moments. Everything else appears at once.
+The page is a sheet, not an app chrome. A printed masthead (the misregistered Tailr wordmark, five areas, tools) sits over a double teal rule; under it each page states one fact in condensed Bricolage display type, offers one action, and lays its lists out on ruled lines. Print devices (grain, a speckled plate where ink didn't take, roughened stamp edges, the teal and pink plates slipping off register) make it feel printed, and every one of them stays off body text.
 
-The system is one identity in light and dark. Dark mode is a dimmed slate, not black: the page and surfaces step up in grey-blue, the rail stays a lighter pressboard, the hues lift to stay readable, and the primary action turns a light pressboard blue with dark navy text. Yellow stays the tape and Home in both modes. The CV print designs and public website designs are the user's documents and sit outside this system. Rejected: the grey sidebar, floating white cards with soft shadows, pills everywhere, greeting heroes, user-selectable colour palettes, glows, and sparkle icons on AI actions.
+There is one identity in light and dark. Dark prints the same inks on black stock: the paper goes near-black, the inks lighten, and a second ink screens over the first instead of multiplying. The CV print designs and public website designs are the user's documents and sit outside this system. Rejected: the grey sidebar, white cards with soft shadows, a greeting hero, user-selectable palettes, and sparkle icons on AI actions.
 
 **Key Characteristics:**
-- Pressboard rail (240px) of index tabs; the active area is a full-hue tab breaking into the page.
-- An 8px band of the area's hue across the top of every page.
-- Rows on hairlines; section headings sit on a 2px ink rule. No cards, no resting shadows.
-- One typeface, Archivo variable: condensed width for display, tabs and figures; normal width for everything else.
-- Tabular figures, right-aligned.
-- One mark grammar: tab = stage, stamp = sent.
-- One primary action per screen; advanced options fold under "More options" or a disclosure.
+- Two inks plus their overprint on paper; black for words.
+- A masthead over a double teal rule; sections open under a 3px speckled teal rule; rows divide on dotted rules or hairlines.
+- Condensed Bricolage (75% width, 750 to 800) for display, headings and figures; Work Sans (420) for everything you read.
+- Nearly square paper: 2px to 4px corners.
+- The active place prints on a hand-cut pink block.
+- One primary action per screen; advanced options fold under a disclosure.
+- Motion is the stamp landing and the theme spreading from its toggle; reduced motion makes everything instant.
 
 ## Colors
 
-A cool paper-and-pressboard neutral base with five full-strength index-tab hues, each owned by exactly one area and one stage.
+Two inks, their overprint and two pale tints on warm uncoated paper, with riso black for text.
 
 ### Primary
-- **Pressboard Blue** (pressboard / primary): the rail's ground and, in light mode, the primary button. Its raised step (pressboard-raised) is the rail hover and the primary hover. Inside the rail, text and surface tokens are remapped so shared controls read on blue without their own styles. In dark mode primary becomes a light pressboard blue with deep navy text, so the main action keeps the rail's family; it is never yellow, which stays the tape's.
+- **Riso Teal** (teal): structure only. Section rules, the masthead's double rule, tape rules and ticks, the phone tab bar's top edge, the scrollbar thumb. At 3.99:1 on paper it never carries small text.
+- **Deep Teal** (teal-deep): teal heavy enough for words and solid fills. The primary button's plate, the chosen segment, the Applied stage label, the date stamp, the unread count, quiet teal text actions and Tailr's notes.
 
 ### Secondary
-- **Tape Yellow** (tape): the measuring tape, the Home area and the Preparing stage, the "due today" square on a row, text selection, and the `tape` button for the one search action ("Find jobs now"). Tape Deep is its hover; Tape Ink is the only text that sits on it.
-- **Chalk Blue** (chalk): focus rings, the input focus border, caret, and quiet text links ("Change search settings"). Never a fill for buttons.
+The second ink is **fluoro pink** (riso orange was tried on 2026-12-19 and kept as the alternative). Its tokens keep the name `pink` (pink, pink-deep, pink-tint, on-pink), so "pink" below means the second ink, whichever it is. Both sets live in `frontend/src/styles/inks.css`; the rule at its end picks one (change `fluoro` to `orange` there, and the Settings proof colours in `AppearancePicker.tsx`, plus `public/favicon.svg`).
 
-### Tertiary (index-tab hues)
-- **Ledger Green** (hue-jobs): Jobs area, Offer stage; the "New" mark and a saved bookmark use its text variant.
-- **Stamp Violet** (hue-apps): Applications area, Applied/Sent stage, and the ink of the date stamp.
-- **Folder Orange** (hue-profile): Profile area, Interview stage.
-- **Manila Grey** (hue-saved): Saved stage and the Admin area.
-- **Acetate Teal** (hue-learn): the Learn area only; it has no stage. Dark mode lifts it to #45c2d1 with #032428 ink, and #7fd6e2 as text. Learn's five post labels are not area hues. Each has its own **mark tone** (`--mark` for the ink, `--mark-soft` for the tint, set by `data-mark`): Just released cobalt, Hot right now raspberry, Becoming standard olive, Cutting edge plum, Worth learning deep teal. A post's 2px top rule is in its mark ink and its label hangs from that rule as a **hang tab** (tint fill, mark ink, square top, rounded bottom), always with the label's icon, so colour is never the only cue. Every pair is at least 5:1 in light and dark. A **Big update** is an ink hang tab with canvas text.
-- Each hue has an `-ink` (text that sits on the swatch) and, where the swatch is too light to read as text on paper, a `-text` variant. Use the swatch only as a fill; use `-text` for coloured words.
+- **Fluoro Pink** (pink): attention. The active nav block, the measured part of the tape, the highlighter swipe, text selection, the caret, link underlines, the tape button, notification badges, the Interview stage, the "Why you" tag.
+- **Deep Pink** (pink-deep, #b0125f): the second ink heavy enough to read as text. Errors, destructive actions, the stretch-fit wording.
+
+### Tertiary
+- **Overprint Navy** (over): teal printed over pink. Hover on any teal fill, the focus ring, the Offer stage, the good-fit wording. In dark it becomes a pale pink (#ffe1f1) so the ring and hover still read on black stock.
+- **Teal Tint** and **Pink Tint** (teal-tint, pink-tint): pale ink panels with the grain showing through; teal-tint is the hover tone for icon buttons, menu items and inactive nav, pink-tint the hover for outlined buttons and chips.
 
 ### Neutral
-- **Bond Canvas** (bond-canvas): the page.
-- **Surface** (surface, surface-2, surface-3): inputs, dialogs and the phone tab bar; surface-2 is the row hover tone and ghost-button hover; surface-3 is the empty part of the tape and the disabled filled button.
-- **Ink** (ink, ink-2, ink-3): headings and titles; secondary lines (company, location, lede); meta and counts. All three meet 4.5:1 on canvas and every surface.
-- **Line** (line, line-strong): row hairlines; input borders and the stronger rule under hover.
-- **Pin Red** (pin, pin-soft): errors and destructive actions only.
-- **Fit scale** (fit-strong, fit-good, fit-stretch, fit-low): the wording next to a large tape ("Strong match"), never the tape itself.
+- **Paper** (paper): the page, always under the grain.
+- **Fresh Sheet** (surface, surface-2, surface-3): inputs, menus and dialogs; paper pressed a shade darker for quiet fills and row hover; the unprinted track and disabled fills.
+- **Riso Black** (ink, ink-2, ink-3): headings and body; secondary lines; meta and counts. All three meet 4.5:1 on paper and every surface in both themes.
+- **Rules** (line, line-strong): hairlines between rows; control edges at 3:1.
+- **On-ink text** (on-deep, on-pink): the only text colours that sit on deep fills and on pink. Text on pink is black in both themes.
 
 ### Named Rules
-**The One Hue, One Meaning Rule.** An index-tab hue may only mean its area or its stage. Never use green, violet, orange or yellow for emphasis, decoration or status that is not that area or stage.
+**The Two Inks Rule.** Teal is structure, pink is attention, navy is where they cross. No third hue, no colour for decoration, and areas of the app do not own colours.
 
-**The Semantic Token Rule.** Components use token names only, never hex. Every new colour pair is checked for 4.5:1 in both light and dark before it ships.
+**The Teal Is Not Text Rule.** Bright teal draws rules, ticks and outlines. Words in teal use teal-deep.
 
-**The One Identity Rule.** There is one palette, in light and dark. No user-selectable themes or accent colours.
+**The Semantic Token Rule.** Components use token names only, never hex. Every text pair is checked for 4.5:1 in light and dark before it ships.
+
+**The One Identity Rule.** One palette in light and dark. No user-selectable themes, palettes or accent colours.
 
 ## Typography
 
-**Display Font:** Archivo Variable, condensed (with ui-sans-serif, system-ui)
-**Body Font:** Archivo Variable, normal width (same stack)
-**Label/Mono Font:** none; tab labels and figures are Archivo at condensed widths.
+**Display Font:** Bricolage Grotesque Variable at 75% width (with Arial Narrow, ui-sans-serif)
+**Body Font:** Work Sans Variable (with ui-sans-serif, system-ui)
 
-**Character:** One family doing two jobs. Squeezed to 72% width at 800 it reads like a label-maker's headline; at normal width it is a plain, sturdy UI face. Figures are always tabular.
+**Character:** A squeezed, slightly quirky grotesque at heavy weight reads like a zine's headline type; Work Sans at 420 is a plain, warm reading face. Figures are tabular everywhere.
 
 ### Hierarchy
-- **Display** (800, 72% width, clamp 2.75rem to 4.75rem, line-height 0.95): the 404 and error pages only. (The sign-in cover pushes the same voice to poster scale; see Folder Cover.)
-- **Title** (780, 76% width, clamp 2rem to 3rem, line-height 1): every page title, including the five areas' fact headlines ("No new jobs today.", "12 things for you today.", "Applications") and the explainer and lab pages. All five areas open at the same size.
-- **Headline** (700, 1.375rem, line-height 1.2): section headings on a 2px ink rule ("Needs you now", "Best matches"), dialog titles.
-- **Body** (400, 0.9375rem, line-height 1.55): everything else. Row titles go to 600 at 1rem to 1.0625rem; secondary lines are 0.875rem to 0.9375rem in ink-2. Ledes are 1.1875rem.
-- **Label** (600, 0.8125rem): field labels, fit wording, small button text.
-- **Tab** (750, 75% width, 0.75rem, 0.06em tracking, uppercase): printed only on an index tab, the profile tabs, and the "New" mark on a job row.
-- **Figure** (800, 82% width, tabular): percentages, counts next to headings, the large tape figure (2.75rem). Always right-aligned in lists.
+- **Display** (800, 75% width, clamp 2.75rem to 4.5rem, line-height 0.95): the 404 and error pages. The sign-in poster pushes the same voice to 6rem.
+- **Title** (800, 75% width, clamp 2.5rem to 4.125rem, line-height 0.95): every page title, including the five areas' fact headlines. Key words may sit on the pink highlighter swipe.
+- **Headline** (750, 75% width, clamp 1.6875rem to 1.875rem, line-height 1): section headings under a teal rule, dialog titles.
+- **Body** (420, 1rem, line-height 1.55): everything you read. Row titles go to 600; secondary lines are 0.875rem to 0.9375rem in ink-2.
+- **Label** (600, 0.8125rem): field labels, fit wording, menu headings.
+- **Tab** (Work Sans 600, 0.8125rem, sentence case): the words on stage labels and chips.
+- **Figure** (800, 75% width, tabular): counts beside headings, percentages, the large tape figure (2.75rem), the stamp's date.
 
 ### Named Rules
-**The Condensed Is Reserved Rule.** Condensed width belongs to display, title, tab and figure roles only. Body copy, buttons and row titles stay at normal width.
+**The One Title Rule.** All five area pages open with the same title size (the title role). No page gets a bigger or smaller headline.
 
-**The Words Wrap Rule.** Text wraps and never truncates. Headings balance their lines, paragraphs avoid a lone last word, and long tokens break anywhere rather than overflow.
+**The Words Wrap Rule.** Text wraps and never truncates; no ellipses. Headings balance their lines, paragraphs avoid a lone last word, long tokens break anywhere.
+
+**The Sentence Case Rule.** Copy follows docs/ux-language.md: sentence case, plain words, no all-caps, and no middle dots as separators in new work.
+
+**The Misregistration Is Display Rule.** The off-register teal and pink plates belong to the wordmark and display numerals only, never to headings people read in sentences or to body text.
 
 ## Layout
 
-Desktop (1024px and up) is a two-column frame: a sticky 240px rail (15rem) and the page. Pages centre in a column up to 80rem with side padding of 20px (phone), 32px (sm), 40px (lg) and 64px (xl). Every page opens with the 8px hue band (a neutral hairline-grey band on pages with no area, such as Settings).
+Pages sit in one centred column up to 85rem with 16px side padding on phones and 40px from 768px. The masthead is 60px tall on phones and 72px from 1024px, followed by the 7px double teal rule.
 
-Content sits on a 12-column grid at xl with 48px gutters. Home splits 7/5: Needs you now on the left, Best matches on the right behind a single vertical hairline with 48px padding. Job pages and My CV use a main column plus a sticky side column (16.5rem on My CV) holding the tape and one button. Below xl everything stacks to one column.
+From 1024px the five areas sit in the masthead beside the wordmark, with the task tray, bell, theme toggle and account avatar on the right. Below 1024px the masthead keeps the wordmark and tools, and a tab bar of the five areas is fixed to the foot: paper with grain, a 3px teal top edge, icon over a label; the current tab sits on the pink block. Pages reserve 96px at the foot for it. Everything works at 360px.
 
-Phones (below 1024px): the rail becomes a sticky top bar (logo, task tray, bell, account) and a fixed bottom tab bar of the five areas. The active tab rises as a coloured index tab behind its icon; inactive ones keep a 4px hue peek under the icon. Pages reserve 96px at the foot for the bar. Everything works at 390px.
-
-Rhythm: rows are 14px to 16px tall in padding, section heading rules sit 12px under the heading, sections are 48px apart. Rows are grids, not flex soups: title and secondary line, then the next step, then the action, collapsing to two lines on phones with the action on the right.
+A section opens under a 3px speckled teal rule with 16px above its heading. Rows divide on dotted rules (ink-3 dots every 5px) or hairlines. The sign-in page sets a poster beside a 27rem sheet from 1024px; on phones the poster shortens and the sheet follows it.
 
 ### Named Rules
-**The One Next Thing Rule.** Each screen has one primary button. Secondary actions are text links or outlined buttons; advanced settings live under "More options" or a disclosure on a hairline.
+**The One Next Thing Rule.** Each screen has one primary button. Other actions are outlined buttons or links; advanced settings fold under "More options" or a disclosure.
 
 ## Elevation & Depth
 
-Flat. Paper does not float. Depth comes from the rail's colour, the 2px ink rules under section headings, hairlines between rows, and a tone shift (surface-2 at 60%) under a hovered row. Only things that float over the page cast a shadow: menus, popovers, dialogs and side sheets. Nothing lifts on hover.
+Flat, like printed paper. Depth comes from ink: rules, tints and the grain. Rows, sections and buttons never cast a shadow, and nothing lifts on hover; a hovered row presses a shade darker (surface-2 at 70%). Only things that float over the page cast the sheet shadow: menus, popovers, dialogs, side sheets and the sign-in sheet, each with a 1.5px ink edge. The overlay is ink at 45% (near-black at 62% in dark).
 
 ### Shadow Vocabulary
-- **Sheet** (`box-shadow: 0 1px 2px rgb(27 34 48 / 0.08), 0 16px 40px -12px rgb(27 34 48 / 0.32)`; dark: a 1px light outline plus `0 20px 48px -16px rgb(6 10 18 / 0.6)`): dialogs, side sheets, menus and popovers, over a 45% ink overlay (60% in dark).
+- **Sheet** (`box-shadow: 0 1px 2px rgb(33 30 31 / 0.1), 0 18px 40px -16px rgb(33 30 31 / 0.38)`; dark: a 1px light outline plus `0 20px 48px -16px rgb(0 0 0 / 0.65)`): floating sheets only.
 
 ### Named Rules
-**The Only Floating Things Cast Shadows Rule.** A shadow means "this is above the page". Rows, sections, panels and buttons never carry one. The sign-in sheet and the slips behind it count as floating: they are paper laid on the folder cover.
+**The Only Floating Things Cast Shadows Rule.** A shadow means "this is above the page". Nothing that sits on the page carries one.
+
+**The Grain Behind Rule.** The grain and mottle are the body's background, printed behind everything. Grain, speckle, roughened edges and misregistration are decoration and never sit on top of body text.
 
 ## Shapes
 
-Paper is square, tabs and controls are softly cut, sheets barely round. Documents and the tape use 2px; controls (buttons, inputs, icon buttons) 8px; choice chips 5px and segmented options 6px; dialogs 14px. The index tab is the system's silhouette: rounded on top (5px) and nearly square at the base (2px), sitting on a ruled line like a tab cut from a folder. The rail's active item is rounded on its left only (10px) and runs off the rail's right edge into the page. The date stamp is a 2.5px violet outline at 4px radius, rotated −7°, with an ink-roughened edge.
+Printed paper is nearly square. Blocks, chips, stage labels and panels use 2px; buttons, inputs and segmented options 3px; floating sheets 4px. The date stamp is a 2.25px outline at 4px, the rubber stamp a double-ruled box at 6px, both rotated a few degrees with an ink-roughened edge. Round shapes are reserved for things that are round in print: the unread count, notification badges, the sticker, 44px icon buttons, the account avatar and choice chips. The pink block behind the active item is hand-cut: inset unevenly, turned about −1.2deg, edge roughened.
 
 ## Components
 
 ### Buttons
-Solid and plain: bold label, no shadow, a quick 0.97 give when pressed.
-- **Shape:** gently cut corners (8px). Heights 32px (sm), 40px (md), 48px (lg).
-- **Primary:** pressboard fill with white text (dark: light pressboard blue with deep navy text). One per screen; lg on page headers.
-- **Secondary:** a 1.5px pressboard outline with pressboard text; fills on hover. The per-row "move to next stage" button. In dark it uses ink text on a line-strong outline.
-- **Tape:** tape-yellow fill for the search action only, in both modes.
-- **Ghost:** ink-2 text, surface-2 on hover. **Danger:** pin fill, destructive confirmations only.
-- **Disabled:** filled buttons go quiet (surface-3 with ink-3), never a murky translucent fill.
-- **Text action:** a quiet underlined link in primary (ink in dark) sits beside the primary button ("Search now").
+Printed plates: the label stays crisp while the fill underneath carries a speckled edge.
+- **Shape:** 3px corners. Heights 36px (sm), 44px (md), 48px (lg); label Work Sans 600.
+- **Primary:** a teal-deep plate with on-deep text; hover overprints it navy. One per screen.
+- **Secondary:** a 1.75px riso-black outline with ink text; hover fills pink-tint.
+- **Tape:** a pink plate with black text, for the one search action; hover deepens.
+- **Ghost:** ink-2 text, teal-tint on hover. **Danger:** a pink-deep plate, overprinting navy on hover; destructive confirmations only.
+- **Link:** ink text with a 2px pink underline that turns teal on hover.
+- **Pressed / Disabled:** a quick 0.97 give when pressed. Disabled filled buttons go quiet (surface-3 plate, ink-3 text), never murky.
 
 ### Chips
-- **Style:** choice chips are 5px-cut, 1.5px line-strong outline on surface, ink-2 text at 600.
-- **State:** selected fills with primary and shows a check; there are no decorative status pills anywhere else.
+- **Choice chips:** round, 1.5px ink-3 outline, ink text at 600; picked chips print solid black with paper text and a check, so state never rests on colour alone.
+- **Segmented:** 3px boxes with a 1.75px black outline; the pick prints solid teal-deep.
+- **Label chip:** a filled or outlined 2px chip (2px inset edge) whose inks come from the context; Learn's five labels each print as one of: pink fill (Just released), teal-deep fill (Cutting edge), teal-deep outline (Worth learning), pink edge with black text (Hot right now), black outline (Becoming standard). Each label always carries its icon.
 
-### Cards / Containers
-There are no cards. A **Panel** is a titled part of a page: headline on a 2px ink rule with optional description and actions on the right, then content on hairlines. A **Disclosure** is a fold on a hairline with a chevron, for "Why this match", "More options" and other secondary content.
+### Stage labels (signature)
+An application's stage is a small 2px chip printed with the stage's ink: Saved outlined in ink-3, Preparing teal-deep on teal-tint, Applied solid teal-deep, Interview solid pink, Offer solid overprint navy, Not successful outlined grey. Changing stage eases fill, text and edge over 180ms. Each stage also defines a halftone density (light teal screen at Saved, growing denser through Applied, switching to the pink plate at Interview, pink with a navy overprint screen at Offer) for stage swatches: the denser the print, the further along.
 
-### Inputs / Fields
-- **Style:** 44px tall, surface fill, 1.5px line-strong border, 8px radius; label above in the label role, hint below in ink-2.
-- **Focus:** the border turns chalk with a 3px chalk halo at 22%.
-- **Error / Disabled:** error turns the border pin and puts a pin message below; disabled goes surface-2 with ink-3 text.
-
-### Navigation
-- **Rail:** pressboard, 240px, logo plus task tray and bell at top, five area items as 48px index tabs (16px medium, bold when active). An inactive item shows a 6px sliver of its hue at the rail edge that widens to 10px on hover; the active item fills with its hue in full and its text takes the hue's ink. Search settings and the account menu sit at the foot.
-- **Phone tab bar:** surface, fixed to the bottom, five equal tabs with icon and 0.75rem label (they fit at 360px); active tab gets the full-hue index tab behind its icon.
-
-### Index Tab (signature)
-When an application moves stage, its tab's fill and text ease to the new stage's colours (180ms, ease-tailor): the stage-tab moment.
-
-A small coloured tab carrying a stage name in the tab role: Saved (grey), Preparing (yellow), Applied (violet), Interview (orange), Offer (green), Not successful (surface-3). On Applications each stage group is headed by its tab and a count on a 2px rule in the stage's hue. On Home's "Needs you now" each row leads with a tab in its stage's hue, worded as the next step ("Coming up", "Follow up", "Ready to send").
-
-### Date Stamp (signature)
-"SENT 8 DEC" pressed in violet onto a sent application's row: condensed 850 caps in a 2.5px outline, rotated −7°, 85% opacity (full opacity in dark), edge roughened by an SVG displacement filter. It lands only at the moment the application is marked sent (180ms, ease-tailor, from scale 1.15 at opacity 0 to rest); otherwise it is simply there.
+### Date stamp (signature)
+"Sent 8 Dec" pressed in teal-deep onto a sent application: condensed 800 display figures in a 2.25px outline, rotated −7deg, edge roughened. It lands only at the moment an application is marked sent: from scale 1.15 and transparent to rest over 180ms. Otherwise it is simply there. The rubber stamp (a double-ruled box, small line over a bold line, teal or on a pink pad) is its larger cousin, used sparingly.
 
 ### FitTape (signature)
-The match gauge is a strip of measuring tape: a surface-3 track with faint ticks, tape-yellow measured part with dark ticks clipped at the score, and an ink pin. In lists it is the `row` size, full width in its own column so every job's tape compares at a glance, with the percentage printed right-aligned beside it as a figure. On a job page it is the large size with the figure (2.75rem) and fit wording above. It does not animate.
+The match gauge is a strip between two teal rules, filled in fluoro pink up to the score with a speckled edge; teal ticks (long every 10, short every 5) print over the pink and overprint to navy. In lists it is the full-width row size with the percentage printed beside it as a figure; on a job page the large size carries the figure (2.75rem) and fit wording above. It does not animate.
 
-### Hue Band
-An 8px band of the current area's hue across the top of the page. On a change of area it runs in from the left (scaleX 0 to 1, 420ms, ease-tailor). With reduced motion it is simply there.
+### Cards / Containers
+There are no cards. A section is a heading under a teal rule, then rows on dotted rules or hairlines. **Panels** are pale ink tints (teal-tint or pink-tint, 2px) with the grain showing through, for a side note or ticket. **Tailr's note** (text Tailr wrote or changed) is a 2px slip of teal-tint at 75% inside a 1.25px dashed teal-deep edge; actions that ask Tailr to write use the pen icon.
+
+### Inputs / Fields
+- **Style:** 44px tall, fresh-sheet fill, 1.5px line-strong edge (ink-3 on hover), 3px corners; label above in the label role, hint below in ink-2.
+- **Focus:** the edge turns overprint navy and thickens with a 1.5px navy ring.
+- **Error / Disabled:** error prints the edge and message in pink-deep; disabled goes surface-2 with ink-3 text.
+- **Slider:** a track between two teal rules filling pink, with a 2px black-edged paper thumb.
+
+### Navigation
+- **Masthead:** misregistered wordmark (38px from 1024px, 32px below), five areas in Work Sans 600 at 1rem, ink-2 with a teal-tint block on hover; the current area on the hand-cut pink block. Learn shows its unread count as a teal-deep count dot. Tools are 44px round icon buttons with teal-tint hover; the avatar is a teal-tint circle.
+- **Phone tab bar:** five equal tabs, icon over a 0.6875rem to 0.75rem label; the current tab on a tighter, more turned pink block.
+- **Menus:** fresh sheets with a 1.5px ink edge and the sheet shadow; the header under a teal rule, groups on dotted rules, items highlight in teal-tint. They drop in from their trigger over 180ms.
 
 ### Dialog
-A 34rem sheet, 14px radius, line-strong border, surface fill, sheet shadow; title in the headline role on a 2px ink rule with a close icon button. Side sheets come in from the right edge, full height, with a left hairline. The overlay and sheet fade in over 160ms and menus drop in from their trigger over 180ms: functional feedback that something opened, not one of the three moments.
+A 34rem fresh sheet, 4px corners, 1.5px ink edge, sheet shadow, 28px padding; the title in the headline role under a teal rule with a round close button. Overlay and sheet fade in over 160ms; side sheets slide in from the right.
 
-### Tailr's Note (AI-written text)
-Text Tailr wrote or changed reads as a pencilled note: an 8% chalk tint inside a 1px dashed chalk edge (chalk at 55%), 8px radius, 10px by 14px padding. No icon and no side bar; actions that ask Tailr to write use the pen icon.
+### Wordmark
+"Tailr" in condensed Bricolage 800, printed in teal with a pink copy slipped 0.05em across and 0.035em down; where they overlap it prints navy (screen-blended in dark). The compact mark is the same treatment on a single T.
 
-### Folder Cover (auth surface)
-Sign-in and sign-up are the folder's cover. The whole page is pressboard; poster and sheet sit in one centred 76rem column, the poster vertically centred against the sheet. A poster headline ("Jobs that fit you.") is set at clamp(2.75rem, 1rem + 4.4vw, 6rem) (about 80px at 1440, sized to balance the form, never to outweigh it), 800 weight, 70% width, line-height 0.86, with "fit" underlined by a short length of tape; a condensed 700 subline follows in rail-ink-2. Below it, on medium screens and up, three steps sit on faint rules, each headed by an index tab in an area hue (Find in Jobs green, Measure in Home yellow, Write in Applications violet) with a tabular step number. The form is a bond sheet (surface, 14px, sheet shadow, 27rem wide) whose folder tabs on its top edge (Sign in / Create account, 10px top corners) switch routes: the open tab is part of the paper, the closed one is pressboard-raised. On wide screens two slips are tucked behind the sheet, rotated a few degrees: one tabbed Preparing, one tabbed Applied with its date stamp. A desk-scale tape (68px tall) runs across the foot, measured to 92 with tabular numbers every 10 and a rail-ink pin; past the pin the tape goes quiet under pressboard. Slips and the big tape are decoration only and hidden on phones, where the poster shortens and the sheet follows it.
+### Theme change
+Switching theme spreads the new stock from the toggle as a growing circle over 520ms; without view transitions, colours ease across over 320ms. Reduced motion switches instantly.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** put every list item on a hairline (1px line) and every section heading on a 2px ink rule.
-- **Do** give each screen one primary button and fold advanced options under "More options" or a disclosure.
-- **Do** carry a match only by the FitTape and a right-aligned tabular percentage.
-- **Do** mark a stage with its index tab and a sent application with its date stamp.
-- **Do** use the hue's `-text` variant for coloured words and the swatch only as a fill.
-- **Do** limit motion to the three moments: the date stamp landing when marked sent, a stage tab changing colour, and the hue band on a change of area. Brief open fades on menus and dialogs are feedback, not moments. Reduced motion makes everything instant.
+- **Do** use teal for structure, pink for what needs the user, and navy only where they cross, on teal hover and for focus.
+- **Do** set words in teal-deep or pink-deep, never in bright teal or pink.
+- **Do** open sections under the 3px teal rule and divide rows with dotted rules or hairlines.
+- **Do** give all five area pages the same title size, one primary button, and fold advanced options under a disclosure.
+- **Do** carry a match only by the FitTape and a tabular percentage, and mark a sent application with its date stamp.
+- **Do** use semantic tokens only and check every text pair for 4.5:1 in light and dark.
+- **Do** keep motion to the stamp landing, stage labels easing on change, the theme spreading from its toggle, and brief open fades on menus and dialogs. Reduced motion makes everything instant.
 - **Do** use the pen icon (PenLine) for actions where Tailr writes or rewrites.
 
 ### Don't:
+- **Don't** put grain, speckle, roughened edges or misregistration on body text.
+- **Don't** give areas of the app their own colours or add a third hue.
 - **Don't** use cards, floating white boxes, glows, or shadows on anything that sits on the page.
-- **Don't** use an area hue for anything except its area or stage.
-- **Don't** add user-selectable palettes or accent colours; there is one identity in light and dark.
+- **Don't** add user-selectable palettes or accent colours.
 - **Don't** use sparkle icons for AI actions.
-- **Don't** set body copy, buttons or row titles in the condensed width.
 - **Don't** truncate text with ellipses; let it wrap.
-- **Don't** animate entrances, lists, counters or the tape; content appears at once.
+- **Don't** write in all caps, tracked capitals, or with middle dots as separators.
+- **Don't** apply this system to CV print designs or public website designs; they are the user's documents.

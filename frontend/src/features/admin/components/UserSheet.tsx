@@ -12,8 +12,8 @@ import { Allowance, Badges } from "./UsersPanel";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-t border-line px-5 py-5 sm:px-6">
-      <h3 className="type-label mb-3 text-ink-2">{title}</h3>
+    <section className="px-5 py-5 sm:px-6">
+      <h3 className="rule-top type-heading mb-4 text-[1.375rem]">{title}</h3>
       {children}
     </section>
   );
@@ -41,7 +41,7 @@ function Body({ user, self }: { user: AdminUserDetail; self: boolean }) {
         <div className="flex items-start gap-3">
           <span
             aria-hidden
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-3 text-[0.875rem] font-bold"
+            className="grid size-12 shrink-0 place-items-center rounded-full bg-teal-tint text-[0.9375rem] font-bold"
           >
             {initials(user.name)}
           </span>
@@ -58,7 +58,7 @@ function Body({ user, self }: { user: AdminUserDetail; self: boolean }) {
             </div>
           </div>
         </div>
-        <p className="mt-3 text-[0.875rem] text-ink-3">
+        <p className="mt-3 text-[0.875rem] text-ink-2">
           Joined {joined(user.created_at)}.{" "}
           {user.last_login_at
             ? `Last signed in ${relativeTime(user.last_login_at)}.`
@@ -71,7 +71,7 @@ function Body({ user, self }: { user: AdminUserDetail; self: boolean }) {
       </Section>
 
       <Section title="AI use">
-        <p className="text-[0.875rem] text-ink-3">Last 24 hours</p>
+        <p className="text-[0.875rem] text-ink-2">Last 24 hours</p>
         <div className="mt-1">
           <Allowance used={user.tokens_24h} budget={budget} />
         </div>
@@ -95,8 +95,10 @@ function Body({ user, self }: { user: AdminUserDetail; self: boolean }) {
         <dl className="grid grid-cols-2 gap-4">
           {counts.map((count) => (
             <div key={count.label}>
-              <dt className="text-[0.8125rem] text-ink-3">{count.label}</dt>
-              <dd className="type-figure text-[1.375rem]">{count.value}</dd>
+              <dt className="text-[0.8125rem] text-ink-2">{count.label}</dt>
+              <dd className="type-figure text-[1.75rem] leading-tight">
+                {count.value}
+              </dd>
             </div>
           ))}
         </dl>
@@ -122,16 +124,18 @@ export function UserSheet({
       onOpenChange={(open) => !open && onClose()}
     >
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="fixed inset-0 z-50 bg-overlay backdrop-blur-[2px] data-[state=open]:animate-[tailr-fade_160ms_ease-out]" />
+        <RadixDialog.Overlay className="fixed inset-0 z-50 bg-overlay data-[state=open]:animate-[tailr-fade_160ms_ease-out]" />
         <RadixDialog.Content
           aria-describedby={undefined}
-          className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[34rem] flex-col border-l border-line bg-surface shadow-sheet data-[state=open]:animate-[tailr-sheet-in_240ms_cubic-bezier(0.22,1,0.36,1)]"
+          className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[34rem] flex-col border-l-[1.5px] border-ink bg-surface shadow-sheet data-[state=open]:animate-[tailr-sheet-in_240ms_cubic-bezier(0.22,1,0.36,1)]"
         >
-          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-4 sm:px-6">
-            <span className="text-[0.875rem] text-ink-3">Account</span>
+          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-3 sm:px-6">
+            <span className="text-[0.875rem] font-semibold text-ink-2">
+              Account
+            </span>
             <RadixDialog.Close
               aria-label="Close"
-              className="-mr-2 grid size-10 place-items-center rounded-[9px] text-ink-3 hover:bg-surface-2 hover:text-ink"
+              className="-mr-2 grid size-11 place-items-center rounded-full text-ink-2 hover:bg-teal-tint hover:text-ink"
             >
               <X className="size-5" aria-hidden />
             </RadixDialog.Close>

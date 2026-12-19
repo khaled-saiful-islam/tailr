@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/cn";
 import { useKitForMatch } from "@/features/kits/api";
 import { TailorAction } from "@/features/kits/components/TailorAction";
 import { useRemoveApplication, type ApplicationDetail } from "../../../api";
@@ -30,7 +31,7 @@ export function NotInterested({ app }: { app: ApplicationDetail }) {
     return (
       <button
         type="button"
-        className={`${textButton} text-ink-2`}
+        className={cn(textButton, "text-ink-2")}
         onClick={() => setSure(true)}
       >
         Not interested any more

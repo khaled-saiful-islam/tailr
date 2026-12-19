@@ -371,6 +371,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profile/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Project
+         * @description Add one project, from My website: it shows there and on new CVs.
+         */
+        post: operations["add_project_api_v1_profile_projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile/imports": {
         parameters: {
             query?: never;
@@ -1168,6 +1188,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learn/posts/{post_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Post
+         * @description They read it: opened its explainer or the original, or listened. Idempotent; 404
+         *     unless the post was shown to them.
+         */
+        post: operations["read_post_api_v1_learn_posts__post_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/learn/posts/{post_id}/pieces": {
         parameters: {
             query?: never;
@@ -1179,7 +1220,8 @@ export interface paths {
         put?: never;
         /**
          * Request Piece
-         * @description 200 with a ready shared copy, or 202 while it is written in the background.
+         * @description 200 with a ready shared copy, or 202 while it is written in the background. The
+         *     explainer is the only kind; `data` only checks a kind the client names.
          */
         post: operations["request_piece_api_v1_learn_posts__post_id__pieces_post"];
         delete?: never;
@@ -1637,6 +1679,26 @@ export interface paths {
          * @description Start the words again from your profile; the design stays.
          */
         post: operations["reset_cv_api_v1_cv_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cv/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Cv Project
+         * @description Add a project to your profile and to this CV, keeping the CV's other words.
+         */
+        post: operations["add_cv_project_api_v1_cv_projects_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2147,6 +2209,11 @@ export interface components {
             /** Id */
             id?: string;
         };
+        /** BulletDraft */
+        BulletDraft: {
+            /** Text */
+            text: string;
+        };
         /** BulletIssueOut */
         BulletIssueOut: {
             /** Bullet Id */
@@ -2285,7 +2352,7 @@ export interface components {
              * Template
              * @enum {string}
              */
-            template: "meridian" | "ledger" | "atelier" | "monogram" | "broadsheet";
+            template: "meridian" | "ledger" | "recital" | "broadsheet" | "awesome" | "pragmatic";
             /**
              * Accent
              * @enum {string}
@@ -2337,7 +2404,7 @@ export interface components {
             /** Version */
             version: number;
             /** Template */
-            template?: ("meridian" | "ledger" | "atelier" | "monogram" | "broadsheet") | null;
+            template?: ("meridian" | "ledger" | "recital" | "broadsheet" | "awesome" | "pragmatic") | null;
             /** Accent */
             accent?: ("ink" | "jade" | "cobalt" | "plum" | "crimson" | "ochre") | null;
             options?: components["schemas"]["CvOptions"] | null;
@@ -2465,12 +2532,19 @@ export interface components {
              */
             at: string;
         };
-        /** ExampleOut */
+        /**
+         * ExampleOut
+         * @description A worked example from the reader's field. An illustration, always shown as one.
+         */
         ExampleOut: {
             /** Field */
             field: string;
-            /** Text */
-            text: string;
+            /** Situation */
+            situation: string;
+            /** Before */
+            before: string;
+            /** After */
+            after: string;
         };
         /** Experience */
         Experience: {
@@ -2510,13 +2584,17 @@ export interface components {
         };
         /** ExplainerContent */
         ExplainerContent: {
-            /** What It Is */
-            what_it_is: string;
+            /** Gist */
+            gist: string;
+            /** How It Works */
+            how_it_works: string;
+            example: components["schemas"]["ExampleOut"];
             /** Why It Matters */
             why_it_matters: string;
-            example: components["schemas"]["ExampleOut"];
             /** Key Points */
             key_points: string[];
+            /** Terms */
+            terms: components["schemas"]["TermOut"][];
         };
         /** FactCheck */
         FactCheck: {
@@ -2999,19 +3077,6 @@ export interface components {
             resume?: components["schemas"]["TailoredResume"] | null;
             cover_letter?: components["schemas"]["CoverLetter"] | null;
         };
-        /** LabContent */
-        LabContent: {
-            /** Goal */
-            goal: string;
-            /** You Need */
-            you_need: components["schemas"]["ToolOut"][];
-            /** Steps */
-            steps: components["schemas"]["StepOut"][];
-            /** Check */
-            check: string[];
-            /** Interview */
-            interview: string;
-        };
         /** Language */
         Language: {
             /** Name */
@@ -3035,6 +3100,8 @@ export interface components {
             total: number;
             /** Unseen */
             unseen: number;
+            /** Unread */
+            unread: number;
             /** Posts */
             posts: components["schemas"]["PostOut"][];
         };
@@ -3245,6 +3312,27 @@ export interface components {
             goal: components["schemas"]["GoalOut"];
             streak: components["schemas"]["StreakOut"];
             funnel: components["schemas"]["FunnelOut"];
+        };
+        /**
+         * NewProject
+         * @description One project added on its own, from My CV or My website.
+         */
+        NewProject: {
+            /** Name */
+            name: string;
+            /** Role */
+            role?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Summary */
+            summary?: string | null;
+            /** Bullets */
+            bullets?: components["schemas"]["BulletDraft"][];
+            /**
+             * Ongoing
+             * @default false
+             */
+            ongoing: boolean;
         };
         /** NotForMeIn */
         NotForMeIn: {
@@ -3523,9 +3611,9 @@ export interface components {
             post_id: string;
             /**
              * Kind
-             * @enum {string}
+             * @constant
              */
-            kind: "explainer" | "lab";
+            kind: "explainer";
             /**
              * Status
              * @enum {string}
@@ -3537,8 +3625,7 @@ export interface components {
             title: string;
             /** Minutes */
             minutes: number;
-            /** Content */
-            content: components["schemas"]["ExplainerContent"] | components["schemas"]["LabContent"] | null;
+            content: components["schemas"]["ExplainerContent"] | null;
             /** Sources */
             sources: components["schemas"]["SourceLinkOut"][];
             /** Checked On */
@@ -3556,13 +3643,18 @@ export interface components {
              */
             language: "en" | "ms";
         };
-        /** PieceRequest */
+        /**
+         * PieceRequest
+         * @description The explainer is the only kind. The web app still names it, so `kind` stays, optional
+         *     and checked; the body itself may be left out.
+         */
         PieceRequest: {
             /**
              * Kind
-             * @enum {string}
+             * @default explainer
+             * @constant
              */
-            kind: "explainer" | "lab";
+            kind: "explainer";
         };
         /** Pitch */
         Pitch: {
@@ -3656,6 +3748,10 @@ export interface components {
             url: string;
             /** Source Name */
             source_name: string;
+            /** Source Kind */
+            source_kind: string;
+            /** Official */
+            official: boolean;
             /** Published At */
             published_at: string | null;
             /**
@@ -3678,6 +3774,8 @@ export interface components {
             saved: boolean;
             /** New */
             new: boolean;
+            /** Read */
+            read: boolean;
             /** Other Sources */
             other_sources: components["schemas"]["SourceLinkOut"][];
         };
@@ -3757,6 +3855,11 @@ export interface components {
             summary?: string | null;
             /** Bullets */
             bullets?: components["schemas"]["Bullet"][];
+            /**
+             * Ongoing
+             * @default false
+             */
+            ongoing: boolean;
             /** Id */
             id?: string;
         };
@@ -3770,7 +3873,7 @@ export interface components {
              * Template
              * @enum {string}
              */
-            template: "blueprint" | "broadsheet" | "salon" | "poster" | "stamp";
+            template: "blueprint" | "poster" | "stamp" | "bento" | "terminal" | "parallax";
             /**
              * Appearance
              * @enum {string}
@@ -3861,7 +3964,7 @@ export interface components {
              * Template
              * @enum {string}
              */
-            template: "blueprint" | "broadsheet" | "salon" | "poster" | "stamp";
+            template: "blueprint" | "poster" | "stamp" | "bento" | "terminal" | "parallax";
             /**
              * Appearance
              * @enum {string}
@@ -3885,7 +3988,7 @@ export interface components {
             /** Visibility */
             visibility?: ("off" | "link" | "public") | null;
             /** Template */
-            template?: ("blueprint" | "broadsheet" | "salon" | "poster" | "stamp") | null;
+            template?: ("blueprint" | "poster" | "stamp" | "bento" | "terminal" | "parallax") | null;
             /** Appearance */
             appearance?: ("auto" | "light" | "dark") | null;
             settings?: components["schemas"]["PageSettings"] | null;
@@ -4214,15 +4317,6 @@ export interface components {
             /** Fact Ids */
             fact_ids?: string[];
         };
-        /** StepOut */
-        StepOut: {
-            /** Title */
-            title: string;
-            /** Detail */
-            detail: string;
-            /** Code */
-            code: string | null;
-        };
         /** StreakOut */
         StreakOut: {
             /** Current */
@@ -4336,6 +4430,13 @@ export interface components {
          * @enum {string}
          */
         TaskStatus: "queued" | "running" | "done" | "failed";
+        /** TermOut */
+        TermOut: {
+            /** Term */
+            term: string;
+            /** Meaning */
+            meaning: string;
+        };
         /**
          * Testimonial
          * @description A real recommendation, entered by the owner. Tailr never writes these.
@@ -4369,18 +4470,6 @@ export interface components {
             radar_ready: boolean;
             /** Profile Ready */
             profile_ready: boolean;
-        };
-        /** ToolOut */
-        ToolOut: {
-            /** Tool */
-            tool: string;
-            /**
-             * Cost
-             * @enum {string}
-             */
-            cost: "free" | "free_tier" | "paid";
-            /** Note */
-            note: string | null;
         };
         /** TrackRequest */
         TrackRequest: {
@@ -5075,6 +5164,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ProfileUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_project_api_v1_profile_projects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewProject"];
             };
         };
         responses: {
@@ -6519,6 +6641,35 @@ export interface operations {
             };
         };
     };
+    read_post_api_v1_learn_posts__post_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     request_piece_api_v1_learn_posts__post_id__pieces_post: {
         parameters: {
             query?: never;
@@ -6528,9 +6679,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["PieceRequest"];
+                "application/json": components["schemas"]["PieceRequest"] | null;
             };
         };
         responses: {
@@ -7303,6 +7454,41 @@ export interface operations {
             };
         };
     };
+    add_cv_project_api_v1_cv_projects_post: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewProject"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CvOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     undo_cv_api_v1_cv_undo_post: {
         parameters: {
             query: {
@@ -7370,7 +7556,7 @@ export interface operations {
     preview_api_v1_cv_document_html_get: {
         parameters: {
             query?: {
-                template?: ("meridian" | "ledger" | "atelier" | "monogram" | "broadsheet") | null;
+                template?: ("meridian" | "ledger" | "recital" | "broadsheet" | "awesome" | "pragmatic") | null;
                 accent?: ("ink" | "jade" | "cobalt" | "plum" | "crimson" | "ochre") | null;
             };
             header?: never;

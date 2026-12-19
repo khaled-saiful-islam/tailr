@@ -53,7 +53,7 @@ the work you do or want, each with something to learn or try.
 | **My profile** | Profile Builder | Your experience, skills and facts, the source of everything |
 | **Profile completeness** | Profile Strength | How much a recruiter would learn from it |
 | **Improve this point** | Bullet Coach | AI help to make one line stronger |
-| **My CV** | CV Studio | Your CV in five designs, to download or share |
+| **My CV** | CV Studio | Your CV in six designs, to download or share |
 | **My website** | Portfolio, public page | Your personal website |
 | **Account settings** | Settings | Name, password, email, your data |
 | **Appearance** | theme settings | Light, dark or match my device |
@@ -65,13 +65,13 @@ the work you do or want, each with something to learn or try.
 | **Big update** | breaking, alert | A post added during the day because it matters for your work |
 | **Just released** / **Worth learning** / **Hot right now** / **Becoming standard** / **Cutting edge** | new, trending, hype, emerging, experimental | The five labels; every post has exactly one |
 | **Why you** | Recommended for you, relevance score | One line on why a post is here: "7 of the jobs you want ask for LLM APIs" |
-| **5-min explainer** | deep dive, article | A short read at your level: what it is, why it matters, an example, key points |
-| **30-min lab** | tutorial, sandbox, exercise | Steps to try it in your own tools, with what you need and how to check your result; Tailr never runs anything |
-| **Example** | case study, scenario | An illustration from your field, always labelled, never a fact |
+| **5-min explainer** | deep dive, article | A short read of one post at your level: the gist, how it works, an example, why it matters, key points, words to know |
+| **Example** | case study, scenario | An illustration from your field (the situation, then Before and After), always labelled, never a fact |
+| **Read** | seen, viewed, done | A post you've opened, read the original of, or listened to |
 | **Listen** / **Stop** | play audio, text-to-speech | Your browser reads the summary or explainer aloud |
 | **Save** / **Saved** | bookmark, favourite | Keep a post; saved posts stay until you remove them |
 | **Not for me** | dismiss, hide, downvote | Take a post out of today's edition; a reason is optional: Not my field, Too basic, Too advanced, Already know it |
-| **Change what you see** | Learn settings, preferences | How deep, topics, language and your fields, on the Learn page |
+| **Learn settings** | Change what you see, preferences | How deep, topics, language and your fields, on the Learn page |
 | **How deep**: New to AI / Using AI at work / Building with AI | level, skill tier | How much you already know about AI |
 | **Your fields** | profession groups, segments | The work you want first, your current work second (at most two) |
 | **Report a mistake** | flag, feedback | Tell Tailr an explainer or lab is wrong; it's hidden for you and checked |

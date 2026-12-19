@@ -27,10 +27,10 @@ export function UsagePanel() {
           {!data.ai_enabled && (
             <p
               role="status"
-              className="mb-5 flex items-start gap-2.5 rounded-control border border-pin/30 bg-pin-soft px-4 py-3 text-[0.9375rem]"
+              className="panel-pink mb-5 flex items-start gap-2.5 px-4 py-3 text-[0.9375rem]"
             >
               <CircleAlert
-                className="mt-0.5 size-[18px] shrink-0 text-pin"
+                className="mt-0.5 size-[18px] shrink-0 text-pink-deep"
                 aria-hidden
               />
               An administrator has turned AI off for your account. Everything
@@ -40,27 +40,27 @@ export function UsagePanel() {
           <Meter used={data.tokens_today} budget={data.daily_budget} />
           <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-3">
             <div>
-              <dt className="text-[0.8125rem] text-ink-3">
+              <dt className="text-[0.8125rem] text-ink-2">
                 Used in the last 24 hours
               </dt>
-              <dd className="type-figure text-[1.375rem]">
+              <dd className="type-figure text-[1.75rem] leading-tight">
                 {tokens(data.tokens_today)}
               </dd>
             </div>
             <div>
-              <dt className="text-[0.8125rem] text-ink-3">Daily allowance</dt>
-              <dd className="type-figure text-[1.375rem]">
+              <dt className="text-[0.8125rem] text-ink-2">Daily allowance</dt>
+              <dd className="type-figure text-[1.75rem] leading-tight">
                 {data.daily_budget > 0 ? tokens(data.daily_budget) : "No limit"}
               </dd>
             </div>
             <div>
-              <dt className="text-[0.8125rem] text-ink-3">AI requests today</dt>
-              <dd className="type-figure text-[1.375rem]">
+              <dt className="text-[0.8125rem] text-ink-2">AI requests today</dt>
+              <dd className="type-figure text-[1.75rem] leading-tight">
                 {data.calls_today}
               </dd>
             </div>
           </dl>
-          <p className="mt-4 text-[0.8125rem] text-ink-3">
+          <p className="mt-4 text-[0.8125rem] text-ink-2">
             Counted in tokens, the pieces of text AI reads and writes. The
             allowance refills as the day rolls on.
           </p>
@@ -70,6 +70,10 @@ export function UsagePanel() {
   );
 }
 
+/**
+ * Today's use printed as a strip between two teal rules: pink up to what's used (deep
+ * pink once it's nearly gone), the rest an unprinted halftone, with ticks every tenth.
+ */
 function Meter({ used, budget }: { used: number; budget: number }) {
   const percent = share(used, budget);
   const full = budget > 0 && percent >= 90;
@@ -86,15 +90,18 @@ function Meter({ used, budget }: { used: number; budget: number }) {
             ? `${percent}% of today's allowance`
             : "No daily limit on this account"
         }
-        className="relative h-7 overflow-hidden rounded-[6px] border border-line-strong bg-surface-2"
+        className="halftone relative h-6 border-y-2 border-teal [--ht-dot:var(--teal)] [--ht-p:5px] [--ht-r:0.7px]"
       >
         <div
-          className={cn("h-full", full ? "bg-pin" : "bg-tape")}
+          className={cn(
+            "ink-speckle h-full",
+            full ? "bg-pink-deep" : "bg-pink",
+          )}
           style={{ width: `${percent}%` }}
         />
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(90deg,var(--line-strong)_0_1px,transparent_1px_5%)] opacity-70 [mask-image:linear-gradient(to_bottom,black_40%,transparent_40%)]"
+          className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(90deg,var(--teal)_0_1.5px,transparent_1.5px_10%)] [mask-image:linear-gradient(to_bottom,black_45%,transparent_45%)]"
         />
       </div>
       <p className="mt-2 text-[0.875rem] text-ink-2">

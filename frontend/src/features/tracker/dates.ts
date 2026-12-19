@@ -33,14 +33,17 @@ export function dayLabel(iso: string): string {
   }).format(new Date(iso));
 }
 
-/** "SENT 9 DEC": the date stamp on a sent application. */
-export function sentStamp(iso: string | null | undefined): string | null {
-  if (!iso) return null;
-  const date = new Intl.DateTimeFormat("en-MY", {
+/** "9 Dec": the date printed on a stamp. */
+export function stampDay(iso: string): string {
+  return new Intl.DateTimeFormat("en-MY", {
     day: "numeric",
     month: "short",
   }).format(new Date(iso));
-  return `Sent ${date}`;
+}
+
+/** "Sent 9 Dec": the date stamp on a sent application. */
+export function sentStamp(iso: string | null | undefined): string | null {
+  return iso ? `Sent ${stampDay(iso)}` : null;
 }
 
 /** When it was sent: the stored date, or today if it was marked sent just now. */

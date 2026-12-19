@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "@/lib/cn";
+import { fieldFocus } from "./styles";
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -44,10 +45,12 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
             [hintId, errorId].filter(Boolean).join(" ") || undefined
           }
           className={cn(
-            "h-11 w-full rounded-control border-[1.5px] bg-surface px-3.5 text-[0.9375rem] text-ink",
+            "h-11 w-full rounded-[3px] border-[1.5px] bg-surface px-3.5 text-[0.9375rem] text-ink",
             "placeholder:text-ink-3 transition-[border-color,box-shadow] duration-150",
-            "focus:outline-none focus:border-chalk focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--chalk)_22%,transparent)]",
-            error ? "border-pin" : "border-line-strong hover:border-ink-3",
+            fieldFocus,
+            error
+              ? "border-pin shadow-[0_0_0_1px_var(--pin)]"
+              : "border-line-strong hover:border-ink-3",
             trailing ? "pr-11" : undefined,
           )}
           {...props}
@@ -59,11 +62,11 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
         ) : null}
       </div>
       {error ? (
-        <p id={errorId} className="text-[0.8125rem] font-medium text-pin">
+        <p id={errorId} className="text-[0.875rem] font-semibold text-pin">
           {error}
         </p>
       ) : hint ? (
-        <p id={hintId} className="text-[0.8125rem] text-ink-2">
+        <p id={hintId} className="text-[0.875rem] text-ink-2">
           {hint}
         </p>
       ) : null}
@@ -84,7 +87,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           <button
             type="button"
             onClick={() => setVisible((v) => !v)}
-            className="grid size-9 place-items-center rounded-[6px] text-ink-2 hover:bg-surface-2 hover:text-ink"
+            className="grid size-9 place-items-center rounded-full text-ink-2 hover:bg-teal-tint hover:text-ink"
             aria-label={visible ? "Hide password" : "Show password"}
             aria-pressed={visible}
           >

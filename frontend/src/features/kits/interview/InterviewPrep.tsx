@@ -4,7 +4,7 @@
  * five kinds, honest answers for missing skills, questions to ask and a checklist. Every
  * answer can be practised with feedback, and marked "confident" or "needs practice".
  */
-import { Play } from "lucide-react";
+import { Check, Play } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -42,10 +42,10 @@ function Readiness({ confident, total, share }: ReturnType<typeof readiness>) {
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={confident}
-        className="mt-2 h-2 overflow-hidden rounded-[2px] bg-surface-3"
+        className="mt-2 h-2.5 overflow-hidden rounded-[1px] bg-surface-3"
       >
         <div
-          className="h-full bg-fit-strong transition-[width] duration-300"
+          className="ink-speckle h-full bg-teal-deep transition-[width] duration-300"
           style={{ width: `${share}%` }}
         />
       </div>
@@ -90,12 +90,13 @@ function Filters({
             aria-pressed={on}
             onClick={() => onChange(option.key)}
             className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 rounded-[5px] border-[1.5px] px-3 text-[0.875rem] font-semibold transition-colors",
+              "inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[0.875rem] font-semibold transition-colors",
               on
-                ? "border-primary bg-primary text-primary-ink"
-                : "border-line-strong text-ink-2 hover:border-ink-3 hover:text-ink",
+                ? "bg-ink text-paper"
+                : "text-ink shadow-[inset_0_0_0_1.5px_var(--ink-3)] hover:bg-pink-tint",
             )}
           >
+            {on && <Check className="size-3.5" aria-hidden strokeWidth={3} />}
             {option.label}
             <span
               className={cn("tabular-nums", on ? "opacity-90" : "text-ink-2")}
@@ -148,19 +149,16 @@ export function InterviewPrep({
     >
       <header className="flex flex-col gap-4">
         <div>
-          <h2
-            id="interview-heading"
-            className="type-heading border-b-2 border-ink pb-3"
-          >
+          <h2 id="interview-heading" className="rule-top type-heading">
             Interview prep
           </h2>
-          <p className="mt-3 text-ink-2">
+          <p className="mt-2 text-ink-2">
             {plan
               ? `${cards.length} questions this interviewer is likely to ask, each with your best story from your profile. Mark each one when you're confident.`
               : `${cards.length === 1 ? "A question" : `${cards.length} questions`} they'll probably ask, and the story from your profile that answers ${cards.length === 1 ? "it" : "each"}.`}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-4 border-y border-line py-4">
+        <div className="rule-dots flex flex-wrap items-center gap-4 pb-5">
           <Readiness {...ready} />
           <Button
             variant="tape"
@@ -200,7 +198,7 @@ export function InterviewPrep({
         </div>
       )}
 
-      <ul className="border-t border-line">
+      <ul className="rule-dots-top">
         {shown.map((card) => (
           <QuestionCard
             key={card.id}
@@ -222,7 +220,7 @@ export function InterviewPrep({
 
       {plan && <AskThem kitId={kitId} plan={plan} />}
       {plan && (plan.stories_removed ?? 0) > 0 && (
-        <p className="text-[0.875rem] text-ink-3">
+        <p className="text-[0.875rem] text-ink-2">
           Tailr left out {plan.stories_removed}{" "}
           {plan.stories_removed === 1 ? "story" : "stories"} that claimed more
           than your profile says.

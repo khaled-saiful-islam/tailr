@@ -5,6 +5,7 @@ import {
   Moon,
   Settings,
   ShieldCheck,
+  SlidersHorizontal,
   Sun,
   type LucideIcon,
 } from "lucide-react";
@@ -16,9 +17,10 @@ import { useMe, useSignOut } from "@/features/auth/api";
 import { useAppearance } from "@/features/settings/useAppearance";
 import { cn } from "@/lib/cn";
 import { initials } from "@/lib/format";
+import { shellSheet } from "./shellStyles";
 
 const item =
-  "flex cursor-pointer items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-[0.875rem] outline-none data-[highlighted]:bg-surface-2";
+  "flex min-h-10 cursor-pointer items-center gap-2.5 rounded-[2px] px-2.5 py-2 text-[0.9375rem] font-medium no-underline outline-none data-[highlighted]:bg-teal-tint focus-visible:shadow-[inset_0_0_0_2px_var(--focus)]";
 
 const THEMES: { value: ThemeChoice; label: string; icon: LucideIcon }[] = [
   { value: "light", label: "Light", icon: Sun },
@@ -30,7 +32,8 @@ function isThemeChoice(value: string): value is ThemeChoice {
   return THEMES.some((theme) => theme.value === value);
 }
 
-export function AccountMenu({ compact = false }: { compact?: boolean }) {
+/** The avatar in the top bar: account, appearance, search settings, admin, sign out. */
+export function AccountMenu() {
   const { data: user } = useMe();
   const signOut = useSignOut();
   const navigate = useNavigate();
@@ -46,40 +49,26 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        className={cn(
-          "flex items-center gap-3 rounded-control text-left text-ink transition-colors hover:bg-surface-2 data-[state=open]:bg-surface-2",
-          compact ? "p-1" : "w-full p-2",
-        )}
-        aria-label="Account and settings"
+        className="grid size-11 shrink-0 place-items-center rounded-full bg-teal-tint text-[0.875rem] font-bold text-ink transition-[box-shadow] hover:shadow-[inset_0_0_0_1.75px_var(--ink)] data-[state=open]:shadow-[inset_0_0_0_1.75px_var(--ink)]"
+        aria-label={`Account and settings, ${user.name}`}
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-[0.8125rem] font-bold text-primary-ink [font-stretch:112%]">
-          {initials(user.name)}
-        </span>
-        {!compact && (
-          <span className="min-w-0 flex-1">
-            <span className="block text-[0.875rem] font-semibold leading-tight">
-              {user.name}
-            </span>
-            <span className="block text-[0.8125rem] leading-tight text-ink-3 [overflow-wrap:anywhere]">
-              {user.username ?? user.email}
-            </span>
-          </span>
-        )}
+        {initials(user.name)}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
-          side={compact ? "bottom" : "top"}
-          align={compact ? "end" : "start"}
+          side="bottom"
+          align="end"
           sideOffset={8}
-          className="z-50 w-64 animate-pop rounded-panel border border-line bg-surface p-1.5 text-ink shadow-sheet"
+          collisionPadding={16}
+          className={cn(shellSheet, "w-64 p-1.5")}
         >
-          <div className="px-2.5 pb-2 pt-1.5">
-            <p className="text-[0.875rem] font-semibold">{user.name}</p>
+          <div className="rule-top mx-1 mt-1 px-1.5 pb-2 pt-3">
+            <p className="text-[0.9375rem] font-semibold">{user.name}</p>
             <p className="text-[0.8125rem] text-ink-3 [overflow-wrap:anywhere]">
               {user.email}
             </p>
           </div>
-          <DropdownMenu.Separator className="my-1 h-px bg-line" />
+          <DropdownMenu.Separator className="rule-dots my-1 h-1" />
           <DropdownMenu.Label className="px-2.5 pb-1 pt-1.5 text-[0.8125rem] font-semibold text-ink-3">
             Appearance
           </DropdownMenu.Label>
@@ -103,7 +92,13 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
               </DropdownMenu.RadioItem>
             ))}
           </DropdownMenu.RadioGroup>
-          <DropdownMenu.Separator className="my-1 h-px bg-line" />
+          <DropdownMenu.Separator className="rule-dots my-1 h-1" />
+          <DropdownMenu.Item asChild className={item}>
+            <Link to="/preferences">
+              <SlidersHorizontal className="size-4 text-ink-2" aria-hidden />
+              Search settings
+            </Link>
+          </DropdownMenu.Item>
           <DropdownMenu.Item asChild className={item}>
             <Link to="/settings">
               <Settings className="size-4 text-ink-2" aria-hidden />
@@ -118,7 +113,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
               </Link>
             </DropdownMenu.Item>
           )}
-          <DropdownMenu.Separator className="my-1 h-px bg-line" />
+          <DropdownMenu.Separator className="rule-dots my-1 h-1" />
           <DropdownMenu.Item onSelect={onSignOut} className={item}>
             <LogOut className="size-4 text-ink-2" aria-hidden />
             Sign out

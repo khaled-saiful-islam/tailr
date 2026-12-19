@@ -7,18 +7,27 @@ import { AddJobDialog } from "@/features/kits/components/AddJobDialog";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useBoard, type Application } from "./api";
 import { Folder } from "./components/Folder";
+import { StageSwatch } from "./components/StageSwatch";
 import { folderLede, progressSentence } from "./next";
-import { isSending, type Stage } from "./stages";
+import { isSending, PATH, type Stage } from "./stages";
 import { useMove } from "./useMove";
 
+/** Nothing on the board yet: the five stages printed blank, and the way in. */
 function Empty() {
   return (
-    <section className="mt-12 border-t-2 border-ink pt-6">
-      <h2 className="type-heading">No applications yet</h2>
-      <p className="mt-2 max-w-[36rem] text-ink-2">
+    <section aria-labelledby="empty-heading" className="rule-top mt-14">
+      <h2 id="empty-heading" className="type-heading">
+        No applications yet
+      </h2>
+      <p className="mt-2 max-w-[38rem] text-ink-2">
         A job lands here when you save it or prepare an application for it. Each
         one then shows what to do next, from preparing it to following up.
       </p>
+      <div aria-hidden className="mt-6 flex flex-wrap gap-1.5">
+        {PATH.map((stage) => (
+          <StageSwatch key={stage} stage={stage} count={0} />
+        ))}
+      </div>
       <Button asChild className="mt-6">
         <Link to="/jobs">See your jobs</Link>
       </Button>
@@ -26,7 +35,29 @@ function Empty() {
   );
 }
 
-/** Every job you're going for: what needs you now, then the folder, stage by stage. */
+/** A job found somewhere else: the board's one way in, on a pale teal ticket. */
+function AddTicket({ primary }: { primary: boolean }) {
+  return (
+    <aside
+      aria-labelledby="add-heading"
+      className="panel-teal flex flex-col items-start gap-3 p-5 sm:p-6"
+    >
+      <h2
+        id="add-heading"
+        className="type-heading text-[1.5rem] leading-[1.05] lg:text-[1.6875rem]"
+      >
+        Found a job somewhere else?
+      </h2>
+      <p className="text-[0.9375rem] text-ink-2">
+        Paste its link. Tailr shows how well you match and can prepare your
+        application, the same as for the jobs it finds.
+      </p>
+      <AddJobDialog variant={primary ? "primary" : "secondary"} />
+    </aside>
+  );
+}
+
+/** Every job you're going for, stage by stage: the further along, the denser the print. */
 export function TrackerPage() {
   const board = useBoard();
   const momentum = useMomentum();
@@ -45,19 +76,21 @@ export function TrackerPage() {
     if (isSending(app.stage, stage)) setLanded(app.id);
     move(app, stage, position);
   };
+  const empty = board.isSuccess && items.length === 0;
 
   return (
-    <div className="mx-auto w-full max-w-[80rem] px-5 pb-16 pt-8 sm:px-8 lg:px-10 xl:px-16 lg:pt-12">
-      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-        <div className="min-w-0">
+    <div className="page-wrap pb-16 pt-8 lg:pt-12">
+      <header className="grid items-start gap-x-14 gap-y-7 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,25rem)]">
+        <div className="min-w-0 lg:pt-2">
           <h1 className="type-title">Applications</h1>
           {items.length > 0 && (
-            <p className="mt-2 text-[1.0625rem] text-ink-2">
-              {folderLede(items, momentum.data?.goal)}
+            <p className="mt-4 max-w-[38rem] text-[1.0625rem] text-ink-2 sm:text-[1.125rem]">
+              {folderLede(items, momentum.data?.goal.done)}
             </p>
           )}
         </div>
-        <AddJobDialog variant="primary" />
+        {/* With nothing on the board, finding a job comes first and this goes quiet. */}
+        <AddTicket primary={!empty} />
       </header>
 
       {board.isPending ? (
@@ -72,26 +105,31 @@ export function TrackerPage() {
         <Empty />
       ) : (
         <>
-          <section aria-labelledby="folder-heading" className="mt-12">
-            <h2
-              id="folder-heading"
-              className="type-heading flex items-baseline gap-2.5"
-            >
-              All applications
-              <span className="type-figure text-base text-ink-3">
-                {items.length}
-              </span>
-            </h2>
+          <section aria-labelledby="folder-heading" className="mt-14 lg:mt-16">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <h2
+                id="folder-heading"
+                className="type-heading flex items-baseline gap-2.5"
+              >
+                All applications
+                <span className="type-figure text-[1.25rem] text-ink-3">
+                  {items.length}
+                </span>
+              </h2>
+              <p className="text-[0.875rem] text-ink-2">
+                The denser the print, the further along it is.
+              </p>
+            </div>
             <Folder
               items={items}
               onMove={onMove}
               landed={landed}
               draggable={wide}
-              className="mt-6"
+              className="mt-7"
             />
           </section>
           {momentum.data && (
-            <p className="mt-14 border-t border-line pt-4 text-[0.9375rem] text-ink-2">
+            <p className="rule-dots-top mt-16 max-w-[48rem] pt-4 text-[0.9375rem] text-ink-2">
               {progressSentence(momentum.data.funnel)}
             </p>
           )}

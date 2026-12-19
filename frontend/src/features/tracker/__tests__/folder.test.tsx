@@ -44,13 +44,11 @@ describe("folderLede", () => {
     app("c", { stage: "rejected" }),
   ];
 
-  it("leads with the week's goal, then what's in progress", () => {
-    expect(folderLede(items, { done: 1, target: 5 })).toBe(
-      "1 of 5 sent this week, 2 in progress.",
-    );
+  it("leads with what was sent this week, with no goal, then what's in progress", () => {
+    expect(folderLede(items, 1)).toBe("1 sent this week, 2 in progress.");
   });
 
-  it("says what's in progress when there's no goal", () => {
+  it("says what's in progress when the week's count isn't known", () => {
     expect(folderLede(items, null)).toBe("2 in progress.");
   });
 

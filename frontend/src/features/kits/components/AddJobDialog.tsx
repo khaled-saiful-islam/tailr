@@ -156,7 +156,7 @@ export function AddJobDialog({
           {problem && (
             <p
               role="alert"
-              className="rounded-control bg-pin-soft px-3.5 py-2.5 text-[0.875rem] text-ink"
+              className="panel-pink px-3.5 py-2.5 text-[0.875rem] text-ink"
             >
               {problem}
             </p>

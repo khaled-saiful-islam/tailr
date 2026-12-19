@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/** A section on a hairline that opens on demand, so secondary things stay out of the way. */
+/** A section on a dotted rule that opens on demand, so secondary things stay out of the way. */
 export function Disclosure({
   title,
   summary,
@@ -17,17 +17,17 @@ export function Disclosure({
   const [open, setOpen] = useState(defaultOpen);
   const body = useId();
   return (
-    <section className="border-b border-line">
+    <section className="rule-dots">
       <h2>
         <button
           type="button"
           aria-expanded={open}
           aria-controls={body}
           onClick={() => setOpen((value) => !value)}
-          className="group flex w-full items-center justify-between gap-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk"
+          className="group flex w-full items-center justify-between gap-4 rounded-[2px] py-4 text-left"
         >
           <span className="min-w-0">
-            <span className="block text-[1.0625rem] font-semibold group-hover:underline">
+            <span className="block text-[1.125rem] font-semibold decoration-pink decoration-2 underline-offset-[0.25em] group-hover:underline">
               {title}
             </span>
             {summary && (
@@ -37,7 +37,10 @@ export function Disclosure({
             )}
           </span>
           <ChevronDown
-            className={cn("size-5 shrink-0 text-ink-3", open && "rotate-180")}
+            className={cn(
+              "size-5 shrink-0 text-ink-2 transition-transform",
+              open && "rotate-180",
+            )}
             aria-hidden
           />
         </button>

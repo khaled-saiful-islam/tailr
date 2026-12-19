@@ -9,7 +9,13 @@ import { AppearancePicker } from "./AppearancePicker";
 import { ZonePicker } from "./ZonePicker";
 
 /** Your name, as Tailr greets you. */
-export function YouPanel({ user }: { user: User }) {
+export function YouPanel({
+  user,
+  className,
+}: {
+  user: User;
+  className?: string;
+}) {
   const [name, setName] = useState(user.name);
   const update = useUpdateMe();
   const trimmed = name.trim();
@@ -30,6 +36,7 @@ export function YouPanel({ user }: { user: User }) {
   return (
     <Section
       id="you"
+      className={className}
       title="You"
       description="How Tailr greets you. Your CV and website use the name in your profile."
     >
@@ -51,7 +58,7 @@ export function YouPanel({ user }: { user: User }) {
           Save
         </Button>
       </form>
-      <p className="mt-4 text-[0.875rem] text-ink-3">
+      <p className="mt-4 text-[0.875rem] text-ink-2">
         You sign in with {user.username ? `${user.username} or ` : ""}
         {user.email}.
       </p>
@@ -60,7 +67,13 @@ export function YouPanel({ user }: { user: User }) {
 }
 
 /** Time zone, appearance and email: saved the moment you change them. */
-export function PreferencesPanel({ user }: { user: User }) {
+export function PreferencesPanel({
+  user,
+  className,
+}: {
+  user: User;
+  className?: string;
+}) {
   const update = useUpdateMe();
 
   const save = (body: Parameters<typeof update.mutate>[0], done: string) =>
@@ -72,6 +85,7 @@ export function PreferencesPanel({ user }: { user: User }) {
   return (
     <Section
       id="preferences"
+      className={className}
       title="Preferences"
       description="Saved as soon as you change them."
     >
@@ -85,16 +99,16 @@ export function PreferencesPanel({ user }: { user: User }) {
           hint="Your daily job update runs at your local time, and your days in a row are counted in it."
         />
 
-        <div>
+        <div className="rule-dots-top pt-5">
           <p className="type-label">Appearance</p>
-          <AppearancePicker className="mt-3 max-w-[26rem]" />
-          <p className="mt-3 text-[0.8125rem] text-ink-3">
+          <AppearancePicker className="mt-3 max-w-[28rem]" />
+          <p className="mt-4 text-[0.8125rem] text-ink-2">
             Saved to your account, so it follows you to every device. You can
             also change it from your account menu.
           </p>
         </div>
 
-        <div>
+        <div className="rule-dots-top pt-5">
           <Switch
             label="Email me my daily job update"
             checked={user.email_digest}
@@ -107,7 +121,7 @@ export function PreferencesPanel({ user }: { user: User }) {
               )
             }
           />
-          <p className="mt-1.5 pl-[3.25rem] text-[0.8125rem] text-ink-3">
+          <p className="mt-1.5 pl-[3.125rem] text-[0.8125rem] text-ink-2">
             The best new jobs and how well they match you, on the days Tailr
             searches. You can also turn this off in Search settings.
           </p>

@@ -1,5 +1,6 @@
 import { lazy } from "react";
 import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
+import { withPageTransitions } from "./page-transition";
 import { RedirectIfSignedIn, RequireAuth } from "./guards";
 import { AppShell } from "./layouts/AppShell";
 import { NotFound } from "./NotFound";
@@ -250,6 +251,8 @@ const routes: RouteObject[] = [
 ];
 
 // Any page that fails to open shows a plain message (and a fresh build reloads itself).
-export const router = createBrowserRouter(
-  routes.map((route) => ({ ...route, errorElement: <RouteError /> })),
+export const router = withPageTransitions(
+  createBrowserRouter(
+    routes.map((route) => ({ ...route, errorElement: <RouteError /> })),
+  ),
 );
