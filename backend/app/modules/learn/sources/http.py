@@ -51,7 +51,8 @@ async def get_bytes(
     try:
         async with client().stream("GET", url, params=params, headers=headers) as response:
             if response.status_code >= 400:
-                raise LearnSourceError(f"answered {response.status_code}")
+                code = response.status_code
+                raise LearnSourceError(f"answered {code}", transient=code == 429 or code >= 500)
             body = bytearray()
             async for chunk in response.aiter_bytes():
                 body.extend(chunk)
@@ -59,7 +60,7 @@ async def get_bytes(
                     raise LearnSourceError("answer too large")
             return bytes(body)
     except httpx.HTTPError as error:
-        raise LearnSourceError(f"network error: {type(error).__name__}") from error
+        raise LearnSourceError(f"network error: {type(error).__name__}", transient=True) from error
 
 
 async def get_json(

@@ -262,7 +262,9 @@ class LearnService:
     async def piece_audio(self, user: User, piece_id: uuid.UUID) -> bytes:
         """A ready explainer read aloud. Unfinished pieces have nothing to read."""
         piece = await self._visible_piece(user, piece_id)
-        if piece.status != PieceStatus.READY or not piece.content:
+        mark = await self.repo.user_post(user.id, piece.post_id)
+        dismissed = mark is None or mark.dismissed_at is not None  # "Not for me": as for posts
+        if dismissed or piece.status != PieceStatus.READY or not piece.content:
             raise NotFoundError("There's nothing to read aloud for this one yet.")
         text = audio.explainer_text(piece.title, ExplainerContent.model_validate(piece.content))
         key = audio.piece_key(piece.id)

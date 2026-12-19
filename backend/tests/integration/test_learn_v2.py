@@ -651,6 +651,18 @@ async def test_piece_audio_is_not_found_for_an_unfinished_or_reported_piece(
     assert ai.calls_for("learn.audio") == []
 
 
+async def test_piece_audio_is_not_found_once_its_post_is_not_for_me(
+    signed_in: httpx.AsyncClient, sources: list[FakeLearnSource], web: FakeWeb, ai: FakeAIClient
+) -> None:
+    post_id = await _lora_post(signed_in)
+    explainer = (
+        await signed_in.post(f"{API}/posts/{post_id}/pieces", json={"kind": "explainer"})
+    ).json()
+    await signed_in.post(f"{API}/posts/{post_id}/not-for-me", json={"reason": None})
+    assert (await signed_in.get(f"{API}/pieces/{explainer['id']}/audio")).status_code == 404
+    assert ai.calls_for("learn.audio") == []
+
+
 async def test_audio_goes_with_its_post(
     signed_in: httpx.AsyncClient, sources: list[FakeLearnSource], web: FakeWeb, ai: FakeAIClient
 ) -> None:

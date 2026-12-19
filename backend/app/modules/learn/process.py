@@ -366,11 +366,20 @@ async def process_one(post_id: uuid.UUID, now: datetime) -> PostStatus:
         await _save(post)
         raise
     except AppError as error:
-        post.attempts += 1
-        post.status = PostStatus.FAILED if post.attempts >= MAX_ATTEMPTS else PostStatus.NEW
-        log.info("learn_process_failed", post=str(post.id), error=error.message[:200])
+        _count_failure(post, error.message)
+    except Exception as error:
+        # Anything else (a bug, an address no parser expected) is a failed try as well, so one
+        # bad post can't stop the batch or come back forever without counting its attempts.
+        log.exception("learn_process_crashed", post=str(post.id))
+        _count_failure(post, type(error).__name__)
     await _save(post)
     return post.status
+
+
+def _count_failure(post: LearnPost, reason: str) -> None:
+    post.attempts += 1
+    post.status = PostStatus.FAILED if post.attempts >= MAX_ATTEMPTS else PostStatus.NEW
+    log.info("learn_process_failed", post=str(post.id), error=reason[:200])
 
 
 def _as_raw(post: LearnPost) -> RawPost:

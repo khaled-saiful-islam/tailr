@@ -233,6 +233,29 @@ async def test_a_run_that_fails_before_searching_leaves_the_daily_searches_due(
     assert len(searching) == per_day
 
 
+@respx.mock
+async def test_a_daily_search_that_failed_for_now_runs_again_but_a_refused_one_waits(
+    searching: list[dict[str, str]],
+) -> None:
+    flaky, refused = websearch.CORE_DEEP[0], websearch.CORE_DEEP[1]
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        params = dict(request.url.params)
+        searching.append(params)
+        if _query(params) == flaky:
+            return httpx.Response(503)
+        if _query(params) == refused:
+            return httpx.Response(200, json={"error": "Unsupported search."})
+        return httpx.Response(200, json={"news_results": []})
+
+    respx.get(websearch.API).mock(side_effect=reply)
+    source = websearch.WebSearchSource()
+    await source.fetch(NOW)
+    searching.clear()
+    await source.fetch(NOW + timedelta(hours=1))
+    assert {_query(p) for p in searching} == {*websearch.CORE_LIGHT, flaky}
+
+
 def test_a_long_site_name_never_shares_a_source_key() -> None:
     long = "a-very-long-subdomain-for-news.example-publisher"
     rows = [

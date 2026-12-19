@@ -16,8 +16,10 @@ Budget. The SerpAPI plan is 30,000 searches a month, shared with two other apps:
 stop. When it bites, the order above is the order of priority.
 
 Each run reserves its searches against the cap up front and gives back what it didn't run.
-A daily search is marked done for the day only once it has run (answered or not), so a run
-that fails before searching, or that the cap cuts short, leaves the rest for the next hour.
+A daily search is marked done for the day once it has run, answered or refused, so a query
+the service refuses isn't asked again every hour. One that failed only for now (no answer, a
+5xx, too many requests), a run that fails before searching, and searches the cap cuts short
+are left for the next hour.
 
 Privacy: every query comes from the fixed lists here and in `professions.py`. Nothing from
 anyone's CV, settings or topics is ever sent to the search service.
@@ -188,9 +190,10 @@ async def _reserve(now: datetime, wanted: int) -> int:
     return max(0, min(wanted, get_settings().learn_search_daily_cap - used_before))
 
 
-async def _settle(now: datetime, reserved: int, ran: list[Search]) -> None:
-    """Give back the searches reserved but not run, and mark the daily ones that ran done."""
-    done = [search.key for search in ran if search.daily]
+async def _settle(now: datetime, reserved: int, ran: list[Search], again: set[str]) -> None:
+    """Give back the searches reserved but not run, and mark the daily ones that ran done,
+    except those to ask `again` (they failed only for now)."""
+    done = [search.key for search in ran if search.daily and search.key not in again]
     async with get_redis().pipeline(transaction=True) as pipe:
         if reserved > len(ran):
             pipe.decrby(_calls_key(now), reserved - len(ran))
@@ -236,13 +239,17 @@ class WebSearchSource:
         searches = plan(await _daily_done(now))
         allowed = await _reserve(now, len(searches))
         ran: list[Search] = []
+        again: set[str] = set()
         try:
-            return await self._run(searches[:allowed], ran)
+            return await self._run(searches[:allowed], ran, again)
         finally:
-            await _settle(now, len(searches), ran)
+            await _settle(now, len(searches), ran, again)
 
-    async def _run(self, searches: list[Search], ran: list[Search]) -> list[RawPost]:
-        """Every search, a few at a time; each one that starts is added to `ran`."""
+    async def _run(
+        self, searches: list[Search], ran: list[Search], again: set[str]
+    ) -> list[RawPost]:
+        """Every search, a few at a time; each one that starts is added to `ran`, and each
+        that failed only for now to `again`."""
         gate = asyncio.Semaphore(CONCURRENCY)
 
         async def one(search: Search) -> list[RawPost]:
@@ -253,6 +260,8 @@ class WebSearchSource:
                     return parse_results(data, search.hint, limit=search.limit)
                 except LearnSourceError as error:
                     log.info("learn_search_failed", query=search.query, error=str(error))
+                    if error.transient:
+                        again.add(search.key)
                     return []
 
         # All of them finish before an unexpected error is raised, so `ran` is complete.

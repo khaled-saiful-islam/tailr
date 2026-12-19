@@ -49,6 +49,8 @@ test("learn: what you see can be changed on the page", async ({ page }) => {
 });
 
 test("learn: an explainer opens on its own page, and its post is read after", async ({ page }) => {
+  // Writing the first explainer can take most of the 90s wait below, past the 60s default.
+  test.setTimeout(180_000);
   await page.goto("/learn");
   // Checking runs the real collection; here it only has to be there.
   await expect(page.getByRole("button", { name: /Check for new posts|Checking the sources/ })).toBeVisible({

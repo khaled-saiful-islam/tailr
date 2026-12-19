@@ -21,6 +21,7 @@ from app.core.config import get_settings
 from app.core.db import session_scope
 from app.modules.auth.models import User
 from app.modules.learn import edition, tasks
+from app.modules.learn import process as learn_process
 from app.modules.learn.ai_schemas import (
     Assessment,
     ExampleDraft,
@@ -460,6 +461,31 @@ async def test_ai_failures_retry_then_give_up(
             p.title: (p.status, p.attempts) for p in (await db.execute(select(LearnPost))).scalars()
         }
     assert statuses["Fine-tuning small models with LoRA"] == (PostStatus.FAILED, 3)
+
+
+async def test_an_unexpected_error_counts_as_a_try_and_never_stops_the_batch(
+    sources: list[FakeLearnSource],
+    web: FakeWeb,
+    ai: FakeAIClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    await collect()
+    real_read = learn_process._read
+
+    async def read(post: LearnPost) -> None:
+        if post.title == "Fine-tuning small models with LoRA":
+            raise ValueError("a feed gave us an address we can't parse")
+        await real_read(post)
+
+    monkeypatch.setattr(learn_process, "_read", read)
+    stats = await process_pending()
+    async with session_scope() as db:
+        statuses = {
+            p.title: (p.status, p.attempts) for p in (await db.execute(select(LearnPost))).scalars()
+        }
+    assert statuses["Fine-tuning small models with LoRA"] == (PostStatus.NEW, 1)
+    assert stats.ready >= 1  # the rest of the batch went on
+    assert PostStatus.PROCESSING not in {status for status, _ in statuses.values()}
 
 
 # ── today's edition ──────────────────────────────────────────────────────────

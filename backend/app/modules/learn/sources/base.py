@@ -40,6 +40,11 @@ class SourceResult:
 class LearnSourceError(Exception):
     """A source couldn't answer (down, changed its format, refused us)."""
 
+    def __init__(self, message: str, *, transient: bool = False) -> None:
+        super().__init__(message)
+        # Only for now (no answer, a 5xx, too many requests): worth asking again soon.
+        self.transient = transient
+
 
 class LearnSource(Protocol):
     key: str
