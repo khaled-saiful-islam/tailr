@@ -137,26 +137,13 @@ describe("the hero", () => {
     expect(document.querySelector(".plx-arch")?.textContent).toBe("NA");
   });
 
-  it("frames the photo as a portrait and fills the tall arch with a soft copy", () => {
+  it("shows the photo itself once in the arch and once in the contact circle", () => {
     show({ ...fullPage, photo_url: "/photo.jpg" });
-    const [photo, copy, ...rest] = document.querySelectorAll(".plx-arch img");
-    expect(rest).toHaveLength(0);
-    expect(photo).toHaveClass("plx-photo");
-    expect(photo).toHaveAttribute("alt", fullPage.name);
-    expect(copy).toHaveAttribute("src", "/photo.jpg");
-    expect(copy).toHaveAttribute("alt", "");
-    expect(copy?.closest(".plx-photo-fill")).toHaveAttribute(
-      "aria-hidden",
-      "true",
-    );
     const arch = document.querySelector<HTMLElement>(".plx-arch")!;
-    expect(
-      within(arch).getAllByRole("img", { name: fullPage.name }),
-    ).toHaveLength(1);
-  });
-
-  it("keeps the round contact photo to a single image", () => {
-    show({ ...fullPage, photo_url: "/photo.jpg" });
+    expect(arch.querySelectorAll("img")).toHaveLength(1);
+    expect(within(arch).getByRole("img", { name: fullPage.name })).toHaveClass(
+      "plx-photo",
+    );
     expect(document.querySelectorAll(".plx-me img")).toHaveLength(1);
   });
 });

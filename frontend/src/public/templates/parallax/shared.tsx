@@ -3,47 +3,25 @@ import type { CSSProperties, ReactNode } from "react";
 import { initials } from "../../format";
 import type { PublicPage } from "../../types";
 
-/**
- * The person's photo, or their initials set large in serif italic.
- *
- * `fill` adds a decorative copy of the photo for frames taller than a portrait (the hero's
- * arch): the photo itself keeps a portrait's shape, so a photo of any size or shape is cropped
- * gently, and the copy's bottom rows are stretched down the rest of the frame, so it carries
- * on in the photo's own colours.
- */
+/** The person's photo, or their initials set large in serif italic. */
 export function Portrait({
   page,
   className = "",
   eager = false,
-  fill = false,
 }: {
   page: PublicPage;
   className?: string;
   eager?: boolean;
-  fill?: boolean;
 }) {
   if (page.photo_url) {
-    const loading = eager ? "eager" : "lazy";
     return (
-      <>
-        <img
-          src={page.photo_url}
-          alt={page.name}
-          className={`plx-photo ${className}`}
-          loading={loading}
-          decoding="async"
-        />
-        {fill && (
-          <span className="plx-photo-fill" aria-hidden="true">
-            <img
-              src={page.photo_url}
-              alt=""
-              loading={loading}
-              decoding="async"
-            />
-          </span>
-        )}
-      </>
+      <img
+        src={page.photo_url}
+        alt={page.name}
+        className={`plx-photo ${className}`}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+      />
     );
   }
   return (

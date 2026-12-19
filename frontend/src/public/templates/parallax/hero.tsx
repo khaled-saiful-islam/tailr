@@ -107,7 +107,7 @@ export function Hero({ page }: KitProps) {
         <Based page={page} />
         <div className="plx-hero-portrait">
           <div className="plx-arch">
-            <Portrait page={page} eager fill />
+            <Portrait page={page} eager />
           </div>
           {ring && <Badge text={ring} />}
         </div>
