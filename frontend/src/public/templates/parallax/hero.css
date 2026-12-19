@@ -41,21 +41,22 @@
   position: relative;
   order: 1;
   width: var(--pw);
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1;
   z-index: 2;
 }
 .plx-arch {
   position: absolute;
   inset: 0;
-  border-radius: calc(var(--pw) / 2) calc(var(--pw) / 2) 22px 22px;
+  border-radius: 50%;
   overflow: clip;
   background: var(--plx-mono-bg);
   animation: plx-arch 1.3s var(--e-out) both;
   animation-delay: var(--intro, 0ms);
 }
-/* The arch is a portrait (3:4) on every screen, so a photo of any size or shape is cropped
-   gently. Exactly the arch's size, so a tight headshot keeps the top of the head; as the page
-   scrolls the photo zooms in a little rather than sliding, so no edge ever shows. */
+/* The portrait is a circle on every screen: a square crop suits a photo of any size or shape
+   (a tight headshot, a wide shot, a tall one). The photo fills it exactly, held a little
+   above centre for the face; as the page scrolls it zooms in a little rather than sliding,
+   so no edge ever shows. */
 .plx-arch .plx-photo {
   position: absolute;
   inset: 0;
@@ -81,9 +82,8 @@
 .plx-arch .plx-mono {
   position: absolute;
   inset: 0;
-  font-size: calc(var(--pw) * 0.56);
+  font-size: calc(var(--pw) * 0.46);
   letter-spacing: -0.04em;
-  padding-top: 8%;
 }
 .plx-badge {
   position: absolute;
@@ -204,24 +204,19 @@
       transparent 1px calc((100% - 1px) / 6)
     );
   }
-  /* Still a portrait here (it used to be a column almost as tall as the screen, which
-     zoomed an ordinary photo about three times). Sized to the screen's width and height, and
-     set low so the running name crosses its lower part, as on phones. */
+  /* The medallion: centred, sized to the screen's width and height so it always clears the
+     running name below it. */
   .plx-hero-portrait {
-    --pw: min(clamp(280px, 28cqi, 470px), calc(var(--vh) * 54));
+    --pw: min(31cqi, calc(var(--vh) * 52));
     position: absolute;
     left: calc(50% - var(--pw) / 2);
-    bottom: calc(var(--vh) * 14);
+    top: calc(var(--vh) * 20);
     transform: translate3d(0, calc(var(--p) * var(--vh) * -18), 0);
   }
-  .plx-arch {
-    border-radius: calc(var(--pw) / 2) calc(var(--pw) / 2) 26px 26px;
-  }
-  /* Top left: the portrait sits low here, so on the right the badge would cover the role. */
+  /* The availability ring sits on the circle's edge, top right. */
   .plx-badge {
-    right: auto;
-    left: -66px;
-    top: -26px;
+    right: -20px;
+    top: 2%;
     width: 132px;
     height: 132px;
     transform: translate3d(0, calc(var(--p) * var(--vh) * -30), 0)
@@ -253,10 +248,7 @@
     display: block;
     position: absolute;
     z-index: 4;
-    left: calc(
-      50% - min(clamp(280px, 28cqi, 470px), calc(var(--vh) * 54)) / 2 -
-        var(--cw) + 56px
-    );
+    left: calc(50% - min(31cqi, calc(var(--vh) * 52)) / 2 - var(--cw) + 56px);
     top: calc(var(--vh) * 42);
     width: var(--cw);
     padding: 20px 22px 22px;
@@ -300,13 +292,16 @@
     position: absolute;
     right: var(--g);
     top: calc(var(--vh) * 26);
-    width: min(30cqi, 440px);
+    width: min(25cqi, 380px);
     margin: 0;
     opacity: calc(1 - var(--p) * 1.8);
     transform: translate3d(0, calc(var(--p) * var(--vh) * -14), 0);
   }
+  /* One sentence beside the medallion: sized to sit in a narrow column. */
   .plx-hero-intro .plx-lead {
     margin-top: 14px;
+    font-size: clamp(20px, 1.7cqi, 26px);
+    line-height: 1.25;
   }
   .plx-hero-name {
     position: absolute;

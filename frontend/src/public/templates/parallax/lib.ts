@@ -32,6 +32,25 @@ export function ringText(page: PublicPage): string | null {
   return joined.length <= 46 ? joined : status!;
 }
 
+/** The most a hero line holds before it is cut at a word. */
+const HERO_LINE_MAX = 160;
+
+/**
+ * The hero's one line: the person's own hero line, else the first sentence of their summary
+ * (the whole summary is in About). A first sentence too long for the hero is cut at a word.
+ */
+export function heroLine(page: PublicPage): string | null {
+  const own = page.hero_line?.trim();
+  if (own) return own;
+  const summary = page.summary?.trim();
+  if (!summary) return null;
+  const first = summary.match(/^.*?[.!?](?=\s|$)/s)?.[0] ?? summary;
+  if (first.length <= HERO_LINE_MAX) return first;
+  const cut = first.slice(0, HERO_LINE_MAX);
+  const atWord = cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.—-]+$/, "");
+  return `${atWord || cut}…`;
+}
+
 /** "Senior AI Engineer — Selat Pay", without repeating the company. */
 export function roleLine(page: PublicPage): string | null {
   const company = currentRole(page)?.company;

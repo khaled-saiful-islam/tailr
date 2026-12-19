@@ -1,6 +1,7 @@
 /**
- * The opening scene: the portrait in an arch, the name running across it in a
- * colour that inverts over the photo, and the stage sinking away as you scroll.
+ * The opening scene: a round portrait with the availability ring on its edge, the
+ * name running below it in a colour that inverts over the photo, and the stage
+ * sinking away as you scroll.
  * On a phone the same pieces stack in a column, so nothing sits on top of the face
  * but the last line of the name.
  */
@@ -10,7 +11,7 @@ import type { KitProps } from "../../portfolio/PortfolioSite";
 import type { PublicPage } from "../../types";
 import { place } from "../bento/place";
 import { useLocalTime } from "../bento/useLocalTime";
-import { repeats, ringText, roleLine } from "./lib";
+import { heroLine, repeats, ringText, roleLine } from "./lib";
 import { Portrait } from "./shared";
 
 const RING_RADIUS = 54;
@@ -88,7 +89,7 @@ function NowCard({ page }: { page: PublicPage }) {
 export function Hero({ page }: KitProps) {
   const ring = ringText(page);
   const role = roleLine(page);
-  const line = page.hero_line ?? page.summary;
+  const line = heroLine(page);
   const name = page.name.trim();
   const copies = Array.from({ length: repeats(name) * 2 }, (_, index) => index);
   return (

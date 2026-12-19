@@ -6,6 +6,7 @@ import { greetings, introWords } from "../templates/parallax/greeting";
 import {
   coverWords,
   hasContent,
+  heroLine,
   repeats,
   ringText,
   roleLine,
@@ -117,6 +118,38 @@ describe("the hero", () => {
       roleLine({ ...fullPage, headline: "Senior AI Engineer at Company 1" }),
     ).toBe("Senior AI Engineer at Company 1");
     expect(roleLine({ ...sparsePage, headline: null })).toBeNull();
+  });
+
+  it("opens with the hero line, or only the summary's first sentence", () => {
+    expect(
+      heroLine({ ...fullPage, hero_line: "  I build AI people use.  " }),
+    ).toBe("I build AI people use.");
+    const summary =
+      "AI engineer at Selat Pay, building search for bank staff. Before that, six years of e-commerce. Outside work I run two products.";
+    expect(heroLine({ ...fullPage, hero_line: null, summary })).toBe(
+      "AI engineer at Selat Pay, building search for bank staff.",
+    );
+    expect(
+      heroLine({ ...fullPage, hero_line: null, summary: "No full stop here" }),
+    ).toBe("No full stop here");
+    expect(heroLine({ ...fullPage, hero_line: "", summary: null })).toBeNull();
+  });
+
+  it("cuts a first sentence too long for the hero at a word", () => {
+    const long = `${"word ".repeat(60).trim()}.`;
+    const line = heroLine({ ...fullPage, hero_line: null, summary: long })!;
+    expect(line.length).toBeLessThanOrEqual(161);
+    expect(line.endsWith("…")).toBe(true);
+    expect(line).not.toMatch(/\s…$/);
+  });
+
+  it("never puts the whole summary in the hero", () => {
+    const summary =
+      "First sentence about the work. Second sentence that belongs in About. Third one too.";
+    show({ ...fullPage, hero_line: null, summary });
+    const intro = document.querySelector(".plx-hero-intro")!;
+    expect(intro.textContent).toContain("First sentence about the");
+    expect(intro.textContent).not.toContain("Second sentence");
   });
 
   it("repeats a short name so the running line has no gap", () => {
