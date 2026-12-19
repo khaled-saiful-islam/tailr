@@ -55,6 +55,7 @@
 }
 .plx-arch .plx-photo {
   position: absolute;
+  z-index: 1;
   inset: -9% 0 auto;
   width: 100%;
   height: 118%;
@@ -63,6 +64,10 @@
   object-position: 50% 24%;
   transform: translate3d(0, calc(var(--p) * 10%), 0)
     scale(calc(1 + var(--p) * 0.08));
+}
+/* Only needed where the arch is taller than a portrait (wide screens, below). */
+.plx-photo-fill {
+  display: none;
 }
 .plx-mono {
   display: grid;
@@ -213,6 +218,38 @@
   .plx-arch {
     border-radius: calc(var(--pw) / 2) calc(var(--pw) / 2) 26px 26px;
   }
+  /* The arch here is a column almost as tall as the screen. Stretching the photo down it
+     zoomed any ordinary photo about three times; instead the photo keeps a portrait's shape
+     at the top, and below it the column carries on in the photo's own bottom rows. */
+  .plx-arch .plx-photo,
+  .plx-photo-fill img {
+    inset: -6% 0 auto;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    transform: translate3d(0, calc(var(--p) * 6%), 0);
+  }
+  .plx-arch .plx-photo {
+    mask-image: linear-gradient(to bottom, #000 84%, transparent);
+  }
+  /* A copy laid exactly under the photo, cut to a band near its bottom and stretched down
+     the column (wider than the arch, so the blur's soft sides fall outside it). The band
+     starts under the photo's opaque part, so the join never shows. */
+  .plx-photo-fill {
+    display: block;
+    position: absolute;
+    inset: 0;
+    filter: blur(10px) saturate(1.05);
+  }
+  .plx-photo-fill img {
+    position: absolute;
+    width: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 50% 24%;
+    clip-path: inset(80% 0 3%);
+    transform-origin: 50% 80%;
+    transform: translate3d(0, calc(var(--p) * 6%), 0) scale(1.25, 40);
+  }
   .plx-badge {
     right: -66px;
     top: -26px;
@@ -349,6 +386,9 @@
 .plx.is-still .plx-hero-name,
 .plx.is-still .plx-arch .plx-photo {
   transform: none;
+}
+.plx.is-still .plx-photo-fill img {
+  transform: scale(1.25, 40);
 }
 .plx.is-still .plx-hero-dim {
   opacity: 0;
