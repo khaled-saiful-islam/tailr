@@ -4,7 +4,7 @@
 
 > **Users see:** *My CV* (`/profile/cv`).
 
-A CV made from the profile, in one of five print-quality designs. Edit it by hand or
+A CV made from the profile, in one of six print-quality designs. Edit it by hand or
 with AI (every line checked against the profile), download it as a PDF, or share a
 link. **My profile**, **My CV** and **My website** sit together under **Profile** as tabs.
 
@@ -15,7 +15,7 @@ and sharing open in dialogs.
 
 - **Download PDF** at the top, always; it waits while edits are saving. Beside it, **Share a
   link** (**Shared by link** once it's on).
-- **Design**: a row of the five designs above the CV, shown as thumbnails of the user's own
+- **Design**: a row of the six designs above the CV, shown as thumbnails of the user's own
   CV (it scrolls sideways on phones). The chosen one carries a tab with a check; under the
   row, its one-line note and "Your words stay the same when you switch."
 
@@ -23,9 +23,10 @@ and sharing open in dialogs.
   |---|---|---|
   | Meridian | Two columns, tinted side panel on every page, serif headings | Most roles |
   | Ledger | Swiss grid, one column, mono labels | Online application systems (ATS) |
-  | Atelier | Colour band, bold display name, side column | Modern, creative roles |
-  | Monogram | Centred, spacious, fine rules | Senior roles |
+  | Recital | Concert programme: Didone name, italic section titles, dotted leaders to the dates | Senior and client-facing roles |
   | Broadsheet | Newspaper masthead, drop cap, two columns | Business, communications |
+  | Awesome | The Awesome-CV classic: centred name, accent-led section rules, organisation first, a footer with the month it was made | Engineering and technical roles |
+  | Pragmatic | Plain modern sans: contact chips, the stack first, each role on one line, figures in bold | Software and product roles (ATS-friendly) |
 
 - The CV, large: a live preview of the exact document the PDF prints, with faint lines
   where pages end and a page count. Updates swap in without flashing.
@@ -73,6 +74,25 @@ first page beside the person's name (rendered by the renderer, 1200x630 JPEG, ab
   document and the PDF (printed by the renderer with the chosen paper size).
 - Meridian's side panel reaches the paper's edge on every page: page margins are drawn
   by table header and footer spacers, which repeat on each printed page.
+- Recital's leaders are a 3pt dotted border scaled by half, because Chromium prints only
+  dotted borders of 3pt or more as round dots (tiled gradients turn into blurry images in
+  the PDF). They draw no text: parsers read only the words.
+- Bullet markers are inline boxes with a negative margin, never positioned: a positioned
+  element is painted after the page's other text, so its words would come last in the
+  PDF's text order. A test prints every design and reads the order back.
+- Awesome's footer (month made, name, page number) is a fixed element printed after the
+  page's text, in a strip the body keeps free on every page; only the page number is a
+  page margin box. Pragmatic bolds figures (38%, RM 1.2 million, 40,000, 3x) in results,
+  escaping everything else; small counts and years stay plain.
+- Fonts are static instances (one file per weight) wherever the design allows, so the PDF
+  embeds real fonts that parsers read with their spaces: Awesome (Source Sans 3),
+  Pragmatic (Inter), Ledger (Archivo, Martian Mono) and the sans in Meridian and
+  Broadsheet (Schibsted Grotesk). Newsreader and Bodoni Moda stay variable: they change
+  their letterforms with the type size (optical size), which a static file can't.
+- Every design keeps an entry's heading with its first line, its last two lines
+  together, and a section title with what follows it.
+- Retired designs were moved by migrations: Atelier to Transit and Monogram to Recital,
+  then Transit to Pragmatic. The API refuses their names.
 - AI edits (`app/modules/cv/ai.py`) use the same truth lock as Your application: fact-cited lines,
   numbers must match their facts, the AI judge, skills from the profile only, every
   role kept, restored lines translated faithfully. The headline and summary may only

@@ -99,7 +99,7 @@ describe("applyDraft", () => {
       {
         ...draft,
         slug: "aina-builds",
-        template: "salon",
+        template: "bento",
         appearance: "dark",
         settings: {
           ...draft.settings,
@@ -126,7 +126,7 @@ describe("applyDraft", () => {
         ],
       ]),
     );
-    expect(next.template).toBe("salon");
+    expect(next.template).toBe("bento");
     expect(next.appearance).toBe("dark");
     expect(next.url).toBe("https://tailr.app/p/aina-builds");
     expect(next.photo_url).toBe("/api/v1/images/img-1.webp");

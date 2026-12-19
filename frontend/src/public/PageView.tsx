@@ -8,6 +8,7 @@ import {
   type ComponentType,
 } from "react";
 import { PortfolioSite, type PortfolioKit } from "./portfolio/PortfolioSite";
+import { TEMPLATE_KEYS, TEMPLATE_KITS } from "./templates/registry";
 import type { Mode, PublicPage, TemplateKey, TemplateProps } from "./types";
 
 function site(load: () => Promise<PortfolioKit>): ComponentType<TemplateProps> {
@@ -18,17 +19,9 @@ function site(load: () => Promise<PortfolioKit>): ComponentType<TemplateProps> {
   );
 }
 
-const TEMPLATES: Record<TemplateKey, ComponentType<TemplateProps>> = {
-  blueprint: site(() =>
-    import("./templates/blueprint").then((m) => m.blueprint),
-  ),
-  broadsheet: site(() =>
-    import("./templates/broadsheet").then((m) => m.broadsheet),
-  ),
-  salon: site(() => import("./templates/salon").then((m) => m.salon)),
-  poster: site(() => import("./templates/poster").then((m) => m.poster)),
-  stamp: site(() => import("./templates/stamp").then((m) => m.stamp)),
-};
+const TEMPLATES = Object.fromEntries(
+  TEMPLATE_KEYS.map((key) => [key, site(TEMPLATE_KITS[key])]),
+) as Record<TemplateKey, ComponentType<TemplateProps>>;
 
 const darkQuery = "(prefers-color-scheme: dark)";
 function subscribe(onChange: () => void): () => void {

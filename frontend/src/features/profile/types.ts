@@ -64,6 +64,8 @@ export interface Project {
   url: string | null;
   summary: string | null;
   bullets: Bullet[];
+  /** Still being worked on, rather than finished. */
+  ongoing: boolean;
 }
 export interface Skill {
   id: string;
@@ -159,6 +161,7 @@ export function normalize(doc: ApiProfileDoc | undefined): ProfileDoc {
       url: p.url ?? null,
       summary: p.summary ?? null,
       bullets: bullets(p.bullets),
+      ongoing: p.ongoing ?? false,
     })),
     skills: (doc?.skills ?? []).map((s) => ({
       id: s.id ?? newId(),
@@ -267,6 +270,7 @@ export const emptyProject = (): Project => ({
   url: null,
   summary: null,
   bullets: [],
+  ongoing: false,
 });
 
 export const emptyCertification = (): Certification => ({

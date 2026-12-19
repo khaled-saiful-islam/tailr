@@ -6,7 +6,8 @@ import {
   emptyExperience,
   emptyProject,
   employmentTypeLabel,
-  formatRange,
+  type Bullet,
+  type BulletIssue,
   type EmploymentType,
   type Experience,
   type Project,
@@ -14,12 +15,38 @@ import {
 import { BulletList } from "../editor/BulletList";
 import {
   AddButton,
+  CountTag,
   EmptyHint,
   ItemCard,
   MonthField,
+  NeedsTag,
   TextField,
 } from "../editor/primitives";
+import { yearsOf } from "../editor/when";
 import type { SectionProps } from "./types";
+
+/** How many achievements there are, and how many Tailr thinks could be stronger. */
+function BulletTags({
+  bullets,
+  issues,
+}: {
+  bullets: Bullet[];
+  issues: Map<string, BulletIssue[]>;
+}) {
+  const weak = bullets.filter(
+    (b) => (issues.get(b.id) ?? []).length > 0,
+  ).length;
+  return (
+    <>
+      <CountTag count={bullets.length} one="achievement" many="achievements" />
+      {weak > 0 && (
+        <NeedsTag>
+          {weak === 1 ? "1 point to improve" : `${weak} points to improve`}
+        </NeedsTag>
+      )}
+    </>
+  );
+}
 
 export function ExperienceSection({ doc, update, issues }: SectionProps) {
   const [opened, setOpened] = useState<string | null>(null);
@@ -45,13 +72,12 @@ export function ExperienceSection({ doc, update, issues }: SectionProps) {
           <ItemCard
             key={item.id}
             title={item.title}
-            subtitle={item.company}
-            meta={[
-              formatRange(item.start, item.end, item.current),
-              `${item.bullets.length} achievements`,
-            ]
-              .filter(Boolean)
-              .join(", ")}
+            subtitle={
+              [item.company, item.location].filter(Boolean).join(", ") ||
+              undefined
+            }
+            when={yearsOf(item.start, item.end, item.current)}
+            tags={<BulletTags bullets={item.bullets} issues={issues} />}
             defaultOpen={
               opened === item.id || (index === 0 && items.length === 1)
             }
@@ -175,7 +201,7 @@ export function ProjectsSection({ doc, update, issues }: SectionProps) {
             key={item.id}
             title={item.name}
             subtitle={item.role ?? undefined}
-            meta={`${item.bullets.length} achievements`}
+            tags={<BulletTags bullets={item.bullets} issues={issues} />}
             defaultOpen={opened === item.id}
             onMoveUp={
               index > 0 ? () => set(moveById(items, item.id, -1)) : undefined
@@ -214,6 +240,13 @@ export function ProjectsSection({ doc, update, issues }: SectionProps) {
                   id={`summary-${item.id}`}
                   value={item.summary ?? ""}
                   onChange={(e) => patch(item.id, { summary: e.target.value })}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <Switch
+                  label="I'm still working on it"
+                  checked={item.ongoing}
+                  onCheckedChange={(ongoing) => patch(item.id, { ongoing })}
                 />
               </div>
             </div>

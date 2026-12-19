@@ -97,6 +97,7 @@ class ProjectDraft(_Model):
     url: str | None = None
     summary: str | None = None
     bullets: list[BulletDraft] = Field(default_factory=list)
+    ongoing: bool = False  # still being worked on, rather than finished
 
 
 class SkillDraft(_Model):
@@ -191,6 +192,12 @@ class Certification(CertificationDraft):
 class Language(LanguageDraft):
     id: str = Field(default_factory=new_id, min_length=1, max_length=40)
     name: str = Field(min_length=1, max_length=60)
+
+
+def role_line(role: str | None, ongoing: bool, ongoing_word: str) -> str | None:
+    """ "Tech lead · Ongoing": the role, and whether the work is still going on."""
+    parts = [part for part in (role, ongoing_word if ongoing else None) if part]
+    return " · ".join(parts) or None
 
 
 class ProfileDocument(_Model):

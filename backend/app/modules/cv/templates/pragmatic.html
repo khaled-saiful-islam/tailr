@@ -1,0 +1,148 @@
+{% extends "_base.html" %}
+{% from "_parts.html" import contact_icon %}
+{#
+  Pragmatic: the modern engineering CV. A plain name, the headline and the place on one
+  line, contact details as small outlined chips. The stack comes first, as a short table,
+  then each role on one line (title, company; place, dates) with its results beneath and
+  the figures in them in bold. Hairlines above section titles in the accent.
+  One column of reading order. Inter, static instances (real fonts in the PDF).
+#}
+{% set links = contact | rejectattr("kind", "equalto", "location") | list %}
+{% set places = contact | selectattr("kind", "equalto", "location") | map(attribute="text") | list %}
+{% set has_skills = show.skills and skill_groups %}
+{% set has_languages = show.languages and languages %}
+{% macro results(lines) -%}
+{%- if lines | length == 1 -%}<p class="desc">{{ lines[0] | figures }}</p>
+{%- elif lines -%}<ul class="bullets">{% for line in lines %}<li>{{ line | figures }}</li>{% endfor %}</ul>
+{%- endif -%}
+{%- endmacro %}
+
+{% block page %}margin: 14mm 16mm 13mm;{% endblock %}
+{% block screen %}padding: 14mm 16mm 13mm;{% endblock %}
+{% block style %}
+:root { --ink: #11151c; --ink-2: #394150; --ink-3: #6b7383; --line: #dde1e8; }
+body { font-family: "Inter", Arial, sans-serif; font-size: calc(var(--fs) * 0.95); line-height: 1.45; font-feature-settings: "calt"; }
+b { font-weight: 600; color: var(--ink); }
+
+/* Header */
+header.with-photo { display: flex; justify-content: space-between; align-items: flex-start; gap: 8mm; }
+header.with-photo > div { flex: 1; min-width: 0; }
+.photo { display: block; width: 22mm; height: 22mm; border-radius: 3mm; object-fit: cover; }
+h1 { font-size: 25pt; font-weight: 600; line-height: 1.05; letter-spacing: -0.024em; }
+.tagline { margin-top: 1.6mm; font-size: 11pt; font-weight: 500; color: var(--ink-2); letter-spacing: -0.005em; }
+.tagline .loc { font-weight: 400; color: var(--ink-3); }
+.sep { color: #a9b0bb; margin: 0 0.4mm; font-weight: 400; }
+.chips { margin-top: 3.4mm; display: flex; flex-wrap: wrap; gap: 1.5mm 1.1mm; }
+.chip { display: inline-flex; align-items: center; gap: 1.1mm; padding: 0.7mm 1.95mm 0.75mm 1.5mm; border: 0.6pt solid #cfd5de; border-radius: 99px; font-size: 7.8pt; font-weight: 500; line-height: 1.25; color: var(--ink-2); white-space: nowrap; }
+.chip .icon { width: 2.8mm; height: 2.8mm; flex: none; vertical-align: 0; color: var(--accent); }
+.summary { margin-top: calc(4.2mm * var(--g)); max-width: 168mm; font-size: 1.03em; color: var(--ink-2); line-height: 1.52; text-wrap: pretty; }
+
+/* Section title: a hairline above, the title in the accent beneath it. */
+h2 { margin: calc(5.1mm * var(--g)) 0 calc(2.3mm * var(--g)); padding-top: calc(2.2mm * var(--g)); border-top: 0.6pt solid var(--line); font-size: 10pt; font-weight: 600; letter-spacing: -0.005em; color: var(--accent); line-height: 1.2; }
+h2 + * { break-before: avoid; }
+
+/* The stack */
+.stack div { display: grid; grid-template-columns: 25mm minmax(0, 1fr); column-gap: 3mm; }
+.stack div + div { margin-top: calc(0.9mm * var(--g)); }
+.stack dt { font-size: 8.6pt; font-weight: 500; color: var(--ink-3); padding-top: 0.2mm; }
+.stack dd { text-wrap: pretty; }
+
+/* Entries: one line of head, then results. */
+.entry + .entry { margin-top: calc(3.4mm * var(--g)); }
+.entry.short + .entry.short { margin-top: calc(2.2mm * var(--g)); }
+.head { break-inside: avoid; break-after: avoid; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 5mm; }
+.row > :last-child { flex: none; white-space: nowrap; }
+.title { font-size: 10.2pt; font-weight: 600; letter-spacing: -0.006em; }
+.title .co { font-weight: 500; }
+.meta { font-size: 8.8pt; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.meta .date { color: var(--ink-2); font-weight: 500; }
+.desc { margin-top: 0.4mm; color: var(--ink-2); text-wrap: pretty; }
+.bullets { margin-top: calc(1.2mm * var(--g)); }
+/* Markers are empty inline boxes, not positioned ones: a positioned element is painted after the
+   page's other text, which would put every bullet at the end of the PDF's text order. */
+.bullets li { padding-left: 4.4mm; margin-top: calc(0.6mm * var(--g)); color: var(--ink-2); line-height: 1.46; text-wrap: pretty; break-inside: avoid; }
+.bullets li::before { content: ""; display: inline-block; width: 1.7mm; height: 0.85pt; margin: 0 2.3mm 0 -4mm; vertical-align: 0.3em; border-radius: 1pt; background: var(--accent); }
+/* A heading keeps its first two lines; a last line never starts a page alone. */
+.head + .bullets li:first-child, .bullets li:nth-child(2), .bullets li:last-child { break-before: avoid; }
+.project .row { align-items: center; }
+.project .chip { padding-top: 0.55mm; padding-bottom: 0.6mm; }
+{% endblock %}
+
+{% block body %}
+<header{% if photo %} class="with-photo"{% endif %}>
+  <div>
+    <h1>{{ name }}</h1>
+    {% if headline or places %}
+    <p class="tagline">{% if headline %}{{ headline }}{% endif %}{% if headline and places %}<span class="sep"> / </span>{% endif %}{% if places %}<span class="loc">{{ places | join(", ") }}</span>{% endif %}</p>
+    {% endif %}
+    {% if links %}
+    <ul class="chips">
+      {% for item in links %}<li>{% if item.href %}<a class="chip" href="{{ item.href }}">{% else %}<span class="chip">{% endif %}{{ contact_icon(item) }}{{ item.text }}{% if item.href %}</a>{% else %}</span>{% endif %}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% if photo %}<img class="photo" src="{{ photo }}" alt="" />{% endif %}
+</header>
+
+{% if show.summary and summary %}
+<p class="summary">{{ summary }}</p>
+{% endif %}
+
+{% if has_skills or has_languages %}
+<section class="keep">
+  <h2>{{ labels.skills if has_skills else labels.languages }}</h2>
+  <dl class="stack">
+    {% if has_skills %}{% for group in skill_groups %}<div><dt>{{ group.label }}</dt><dd>{{ group.names | join(", ") }}</dd></div>{% endfor %}{% endif %}
+    {% if has_languages %}<div><dt>{{ labels.languages }}</dt><dd>{% for language in languages %}{{ language.name }}{% if language.level %} ({{ language.level | lower }}){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>{% endif %}
+  </dl>
+</section>
+{% endif %}
+
+{% if show.experience and roles %}
+<section>
+  <h2>{{ labels.experience }}</h2>
+  {% for role in roles %}
+  <div class="entry">
+    <div class="head row"><h3 class="title">{{ role.title }}<span class="sep"> · </span><span class="co">{{ role.company }}</span></h3><p class="meta">{% if role.location %}{{ role.location }}<span class="sep"> · </span>{% endif %}<span class="date">{{ role.dates }}</span></p></div>
+    {{ results(role.bullets) }}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if show.projects and projects %}
+<section>
+  <h2>{{ labels.projects }}</h2>
+  {% for project in projects %}
+  <div class="entry project">
+    <div class="head row"><h3 class="title">{{ project.name }}{% if project.role %}<span class="sep"> · </span><span class="co">{{ project.role }}</span>{% endif %}</h3>{% if project.url %}{% if project.href %}<a class="chip" href="{{ project.href }}">{% else %}<span class="chip">{% endif %}{{ contact_icon({"kind": "link", "text": project.url}) }}{{ project.url }}{% if project.href %}</a>{% else %}</span>{% endif %}{% else %}<span></span>{% endif %}</div>
+    {{ results(project.bullets) }}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if show.education and education %}
+<section class="keep">
+  <h2>{{ labels.education }}</h2>
+  {% for item in education %}
+  <div class="entry short">
+    <div class="head row"><h3 class="title">{{ item.title }}{% if item.institution %}<span class="sep"> · </span><span class="co">{{ item.institution }}</span>{% endif %}</h3><p class="meta"><span class="date">{{ item.dates }}</span></p></div>
+    {% if item.grade %}<p class="desc">{{ item.grade }}</p>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if show.certifications and certifications %}
+<section class="keep">
+  <h2>{{ labels.certifications }}</h2>
+  {% for cert in certifications %}
+  <div class="entry short">
+    <div class="head row"><h3 class="title">{{ cert.name }}{% if cert.issuer %}<span class="sep"> · </span><span class="co">{{ cert.issuer }}</span>{% endif %}</h3><p class="meta"><span class="date">{{ cert.date }}</span></p></div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

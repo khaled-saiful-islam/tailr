@@ -13,6 +13,7 @@ from app.modules.profile.schemas import (
     ApplyImportRequest,
     CoachBulletRequest,
     ImportOut,
+    NewProject,
     ProfileOut,
     ProfileUpdate,
     TextImportRequest,
@@ -30,6 +31,14 @@ async def get_profile(user: CurrentUser, db: DbSession) -> ProfileOut:
 @router.put("", response_model=ProfileOut)
 async def save_profile(data: ProfileUpdate, user: CurrentUser, db: DbSession) -> ProfileOut:
     return await ProfileService(db).save(user, data)
+
+
+@router.post("/projects", response_model=ProfileOut)
+async def add_project(data: NewProject, user: CurrentUser, db: DbSession) -> ProfileOut:
+    """Add one project, from My website: it shows there and on new CVs."""
+    service = ProfileService(db)
+    await service.add_project(user, data)
+    return await service.get(user)
 
 
 @router.post("/imports", response_model=ImportOut, status_code=status.HTTP_202_ACCEPTED)

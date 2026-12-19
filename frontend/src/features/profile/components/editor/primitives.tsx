@@ -4,6 +4,7 @@ import { Field } from "@/components/ui/Field";
 import { IconButton, Select } from "@/components/ui/controls";
 import { cn } from "@/lib/cn";
 import { monthNames, type YearMonth } from "../../types";
+import type { ItemWhen } from "./when";
 
 /** A text input bound to a nullable string. */
 export function TextField({
@@ -112,13 +113,15 @@ export function MonthField({
 }
 
 /**
- * One item in a list (a role, a degree, a project): a row on a hairline you can click
- * to open, with move and delete actions. Opening it shows the fields underneath.
+ * One fact in a list (a role, a degree, a project): a row on a dotted rule, its years in
+ * the margin, that you click to open. Move and delete sit at the end. Opening it shows
+ * the fields underneath.
  */
 export function ItemCard({
   title,
   subtitle,
-  meta,
+  when,
+  tags,
   defaultOpen = false,
   onMoveUp,
   onMoveDown,
@@ -128,7 +131,9 @@ export function ItemCard({
 }: {
   title: string;
   subtitle?: string;
-  meta?: string;
+  when?: ItemWhen | null;
+  /** Small printed tags under the title: counts, and what needs a look. */
+  tags?: ReactNode;
   defaultOpen?: boolean;
   onMoveUp?: () => void;
   onMoveDown?: () => void;
@@ -139,49 +144,80 @@ export function ItemCard({
   const [open, setOpen] = useState(defaultOpen);
   const bodyId = useId();
   return (
-    <div className="border-b border-line">
-      <div className="flex items-start gap-2 py-2">
+    <div className="rule-dots">
+      <div className="flex items-start gap-1 py-3 sm:gap-2">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls={bodyId}
-          className="group flex min-w-0 flex-1 items-start gap-3 rounded-[6px] py-2 text-left"
+          className="group flex min-w-0 flex-1 items-start gap-3 rounded-control py-1 text-left sm:gap-5"
         >
-          <ChevronDown
-            className={cn(
-              "mt-1 size-4 shrink-0 text-ink-3 transition-transform duration-200 motion-reduce:transition-none",
-              open && "rotate-180",
-            )}
-            aria-hidden
-          />
+          {when !== undefined && (
+            <span className="w-[3.75rem] shrink-0 pt-0.5 sm:w-[5rem]">
+              {when ? (
+                <>
+                  <span className="type-figure block text-[1.375rem] leading-none text-teal-deep sm:text-[1.625rem]">
+                    {when.from}
+                  </span>
+                  {when.to && (
+                    <span className="mt-1 block text-[0.8125rem] font-semibold text-ink-2">
+                      to {when.to}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="block pt-1 text-[0.8125rem] text-ink-3">
+                  No dates
+                </span>
+              )}
+            </span>
+          )}
           <span className="min-w-0 flex-1">
             <span
               className={cn(
-                "block text-[1.0625rem] font-semibold leading-snug group-hover:underline",
+                "block text-[1.0625rem] font-semibold leading-snug decoration-pink decoration-2 underline-offset-[0.25em] group-hover:underline",
                 !title && "text-ink-3",
               )}
             >
               {title || "Untitled"}
             </span>
-            {(subtitle || meta) && (
-              <span className="mt-0.5 flex flex-wrap gap-x-3 text-[0.9375rem] text-ink-2">
-                {subtitle && <span>{subtitle}</span>}
-                {meta && <span className="text-ink-3">{meta}</span>}
+            {subtitle && (
+              <span className="mt-0.5 block text-[0.9375rem] text-ink-2">
+                {subtitle}
+              </span>
+            )}
+            {tags && (
+              <span className="mt-2 flex flex-wrap items-center gap-1.5">
+                {tags}
               </span>
             )}
           </span>
+          <span className="mt-0.5 hidden shrink-0 items-center gap-1 text-[0.875rem] font-semibold text-teal-deep sm:inline-flex">
+            {open ? "Close" : "Edit"}
+            <ChevronDown
+              className={cn(
+                "size-4 transition-transform duration-200 motion-reduce:transition-none",
+                open && "rotate-180",
+              )}
+              aria-hidden
+            />
+          </span>
         </button>
         <div className="flex shrink-0 items-center">
-          {onMoveUp && (
+          {onMoveUp ? (
             <IconButton label="Move up" onClick={onMoveUp}>
               <ArrowUp className="size-4" />
             </IconButton>
+          ) : (
+            onMoveDown && <span aria-hidden className="size-9" />
           )}
-          {onMoveDown && (
+          {onMoveDown ? (
             <IconButton label="Move down" onClick={onMoveDown}>
               <ArrowDown className="size-4" />
             </IconButton>
+          ) : (
+            onMoveUp && <span aria-hidden className="size-9" />
           )}
           <IconButton label={removeLabel} tone="danger" onClick={onRemove}>
             <Trash2 className="size-4" />
@@ -189,11 +225,40 @@ export function ItemCard({
         </div>
       </div>
       {open && (
-        <div id={bodyId} className="pb-7 pt-2 sm:pl-7">
+        <div
+          id={bodyId}
+          className={cn("pb-8 pt-1", when !== undefined && "sm:pl-[6.25rem]")}
+        >
           {children}
         </div>
       )}
     </div>
+  );
+}
+
+/** A count printed as a small outlined tag: "5 achievements". */
+export function CountTag({
+  count,
+  one,
+  many,
+}: {
+  count: number;
+  one: string;
+  many: string;
+}) {
+  return (
+    <span className="tag-outline">
+      {count} {count === 1 ? one : many}
+    </span>
+  );
+}
+
+/** What needs a look, on a pink-edged tag: "2 points to improve". */
+export function NeedsTag({ children }: { children: ReactNode }) {
+  return (
+    <span className="label-chip text-[0.78125rem] [--label-edge:var(--pink)]">
+      {children}
+    </span>
   );
 }
 
@@ -209,7 +274,7 @@ export function AddButton({
     <button
       type="button"
       onClick={onClick}
-      className="-ml-2 mt-2 inline-flex h-10 w-fit items-center gap-2 rounded-control px-2 text-[0.9375rem] font-semibold text-chalk transition-colors hover:bg-chalk-soft"
+      className="-ml-2 mt-3 inline-flex min-h-11 w-fit items-center gap-2 rounded-control px-2 text-[0.9375rem] font-semibold text-teal-deep transition-colors hover:bg-teal-tint"
     >
       <Plus className="size-4" aria-hidden />
       {children}

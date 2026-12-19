@@ -1,0 +1,378 @@
+/*
+ * Hero. Phones (the default here): a column — role, the arch, the name crossing
+ * only the arch's foot, the line. From 48rem: the full stage, pieces placed
+ * around the arch and moving at different speeds as the hero scrolls away.
+ */
+.plx-hero {
+  --p: 0;
+  position: relative;
+  z-index: 0;
+  overflow: clip;
+  background: var(--pg);
+  color: var(--pg-ink);
+}
+.plx-hero-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 92px var(--g) 40px;
+  /* The stage carries the colour, so the name's inversion has something to invert. */
+  background: var(--pg);
+  transform: translate3d(0, calc(var(--p) * var(--vh) * 22), 0);
+}
+.plx-hero-back {
+  position: absolute;
+  inset: 0 var(--g);
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--pg-line) 0 1px,
+    transparent 1px calc((100% - 1px) / 4)
+  );
+  opacity: 0.5;
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+.plx-hero-meta {
+  display: none;
+}
+.plx-hero-portrait {
+  --pw: min(64cqi, 330px);
+  position: relative;
+  order: 1;
+  width: var(--pw);
+  aspect-ratio: 3 / 4;
+  z-index: 2;
+}
+.plx-arch {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--pw) / 2) calc(var(--pw) / 2) 22px 22px;
+  overflow: clip;
+  background: var(--plx-mono-bg);
+  animation: plx-arch 1.3s var(--e-out) both;
+  animation-delay: var(--intro, 0ms);
+}
+.plx-arch .plx-photo {
+  position: absolute;
+  inset: -9% 0 auto;
+  width: 100%;
+  height: 118%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 24%;
+  transform: translate3d(0, calc(var(--p) * 10%), 0)
+    scale(calc(1 + var(--p) * 0.08));
+}
+.plx-mono {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--plx-mono-bg);
+  color: var(--plx-mono-ink);
+  font-family: var(--plx-serif);
+  font-style: italic;
+  line-height: 1;
+}
+.plx-arch .plx-mono {
+  position: absolute;
+  inset: 0;
+  font-size: calc(var(--pw) * 0.56);
+  letter-spacing: -0.04em;
+  padding-top: 8%;
+}
+.plx-badge {
+  position: absolute;
+  z-index: 3;
+  right: -38px;
+  top: -18px;
+  width: 104px;
+  height: 104px;
+  transform: rotate(calc(var(--p) * 200deg));
+}
+.plx-badge-ring {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: plx-spin 24s linear infinite;
+}
+.plx-badge text {
+  font-family: var(--pg-mono);
+  font-size: 9.2px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--pg-ink);
+}
+.plx-badge-core {
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  background: var(--plx-chili);
+  display: grid;
+  place-items: center;
+}
+.plx-badge-core::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--plx-on-chili);
+}
+.plx-hero-card {
+  display: none;
+}
+.plx-hero-intro {
+  order: 3;
+  align-self: stretch;
+  margin-top: 22px;
+  position: relative;
+  z-index: 4;
+}
+.plx-hero-intro .plx-lead {
+  margin-top: 10px;
+}
+.plx-hero-role {
+  color: var(--pg-ink-2);
+}
+.plx-lead {
+  font-size: clamp(22px, 2.35cqi, 38px);
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+  text-wrap: balance;
+}
+.plx-lead em {
+  font-family: var(--plx-serif);
+  font-style: italic;
+  color: var(--pg-accent);
+  letter-spacing: -0.01em;
+}
+.plx-hero-name {
+  order: 2;
+  position: relative;
+  z-index: 3;
+  align-self: stretch;
+  margin: -0.42em calc(var(--g) * -1) 0;
+  color: #f1eee6;
+  mix-blend-mode: difference;
+  font-family: var(--pg-display);
+  font-size: 23cqi;
+  font-weight: 500;
+  line-height: 0.86;
+  letter-spacing: -0.058em;
+  white-space: nowrap;
+  overflow: clip;
+  padding: 0.04em 0 0.12em;
+  pointer-events: none;
+}
+.plx-name-track {
+  display: flex;
+  width: max-content;
+  animation:
+    plx-rise 1.2s var(--e-out) both,
+    plx-marquee 34s linear infinite;
+  animation-delay: calc(var(--intro, 0ms) + 150ms), 0ms;
+}
+.plx-hero-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #000;
+  opacity: calc(var(--p) * 0.6);
+  pointer-events: none;
+}
+
+@container (min-width: 48rem) {
+  .plx-hero {
+    height: max(620px, calc(var(--vh) * 100));
+  }
+  .plx-hero-stage {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+    transform: translate3d(0, calc(var(--p) * var(--vh) * 40), 0);
+  }
+  .plx-hero-back {
+    background: repeating-linear-gradient(
+      90deg,
+      var(--pg-line) 0 1px,
+      transparent 1px calc((100% - 1px) / 6)
+    );
+  }
+  .plx-hero-portrait {
+    --pw: clamp(250px, 25.5cqi, 430px);
+    position: absolute;
+    left: calc(50% - var(--pw) / 2);
+    top: calc(var(--vh) * 12);
+    height: calc(var(--vh) * 96);
+    aspect-ratio: auto;
+    transform: translate3d(0, calc(var(--p) * var(--vh) * -18), 0);
+  }
+  .plx-arch {
+    border-radius: calc(var(--pw) / 2) calc(var(--pw) / 2) 26px 26px;
+  }
+  .plx-badge {
+    right: -66px;
+    top: -26px;
+    width: 132px;
+    height: 132px;
+    transform: translate3d(0, calc(var(--p) * var(--vh) * -30), 0)
+      rotate(calc(var(--p) * 200deg));
+  }
+  .plx-hero-meta {
+    display: block;
+    position: absolute;
+    z-index: 4;
+    left: var(--g);
+    top: calc(var(--vh) * 24);
+    max-width: calc(50% - var(--pw, 300px) / 2 - var(--g) * 2);
+    opacity: calc(1 - var(--p) * 1.8);
+    transform: translate3d(0, calc(var(--p) * var(--vh) * -12), 0);
+  }
+  .plx-hero-place {
+    margin-top: 10px;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .plx-hero-time {
+    margin-top: 4px;
+    font-family: var(--pg-mono);
+    font-size: 12px;
+    color: var(--pg-ink-3);
+  }
+  .plx-hero-card {
+    --cw: clamp(230px, 19cqi, 310px);
+    display: block;
+    position: absolute;
+    z-index: 4;
+    left: calc(50% - clamp(250px, 25.5cqi, 430px) / 2 - var(--cw) + 56px);
+    top: calc(var(--vh) * 42);
+    width: var(--cw);
+    padding: 20px 22px 22px;
+    border-radius: 22px;
+    background: var(--plx-paper);
+    color: #0e0e0c;
+    box-shadow:
+      0 40px 80px -24px rgb(0 0 0 / 0.55),
+      0 12px 28px -14px rgb(0 0 0 / 0.4);
+    transform: translate3d(0, calc(var(--p) * var(--vh) * -40), 0)
+      rotate(calc(-2.5deg + var(--p) * -3deg));
+    animation: plx-card 1.2s var(--e-out) both;
+    animation-delay: calc(var(--intro, 0ms) + 500ms);
+  }
+  .plx-hero-card .plx-label {
+    color: #5b5851;
+  }
+  .plx-card-now {
+    margin-top: 10px;
+    font-size: 19px;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+  }
+  .plx-card-fig {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgb(14 14 12 / 0.14);
+    font-size: 13px;
+    line-height: 1.35;
+    color: #3a3833;
+  }
+  .plx-card-fig strong {
+    display: block;
+    font-size: 34px;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: #b32d0a;
+  }
+  .plx-hero-intro {
+    position: absolute;
+    right: var(--g);
+    top: calc(var(--vh) * 26);
+    width: min(30cqi, 440px);
+    margin: 0;
+    opacity: calc(1 - var(--p) * 1.8);
+    transform: translate3d(0, calc(var(--p) * var(--vh) * -14), 0);
+  }
+  .plx-hero-intro .plx-lead {
+    margin-top: 14px;
+  }
+  .plx-hero-name {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--vh) * 4.5);
+    margin: 0;
+    font-size: 15.6cqi;
+    line-height: 0.84;
+    transform: translate3d(0, calc(var(--p) * var(--vh) * 16), 0);
+  }
+}
+
+@keyframes plx-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes plx-rise {
+  from {
+    translate: 0 105%;
+  }
+}
+@keyframes plx-arch {
+  from {
+    clip-path: inset(100% 0 0 0 round 200px 200px 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+@keyframes plx-card {
+  from {
+    opacity: 0;
+    translate: 0 60px;
+  }
+}
+@keyframes plx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Still: everything in its resting place, the whole name on one or more lines. */
+.plx.is-still .plx-hero-stage,
+.plx.is-still .plx-hero-portrait,
+.plx.is-still .plx-badge,
+.plx.is-still .plx-hero-card,
+.plx.is-still .plx-hero-name,
+.plx.is-still .plx-arch .plx-photo {
+  transform: none;
+}
+.plx.is-still .plx-hero-dim {
+  opacity: 0;
+}
+.plx.is-still .plx-name-track,
+.plx.is-still .plx-arch,
+.plx.is-still .plx-hero-card,
+.plx.is-still .plx-badge-ring {
+  animation: none;
+}
+.plx.is-still .plx-name-track {
+  width: auto;
+  white-space: normal;
+}
+.plx.is-still .plx-name-copy,
+.plx.is-still .plx-name-dash {
+  display: none;
+}
+.plx.is-still .plx-hero-name {
+  font-size: min(23cqi, calc(165cqi / var(--len)));
+  padding-inline: var(--g);
+}
+@container (min-width: 48rem) {
+  .plx.is-still .plx-hero-name {
+    font-size: min(15.6cqi, calc(150cqi / var(--len)));
+  }
+}

@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.core.schemas import Schema
 from app.modules.kits.schemas import FactCheck, FactRef, SectionRef, TailoredResume
 
-CvTemplate = Literal["meridian", "ledger", "atelier", "monogram", "broadsheet"]
+CvTemplate = Literal["meridian", "ledger", "recital", "broadsheet", "awesome", "pragmatic"]
 Accent = Literal["ink", "jade", "cobalt", "plum", "crimson", "ochre"]
 CvSection = Literal[
     "summary", "experience", "projects", "education", "skills", "certifications", "languages"
@@ -17,7 +17,14 @@ CvSection = Literal[
 CvAction = Literal["polish", "one_page", "summary", "translate", "custom"]
 Visibility = Literal["off", "link", "public"]
 
-TEMPLATES: tuple[CvTemplate, ...] = ("meridian", "ledger", "atelier", "monogram", "broadsheet")
+TEMPLATES: tuple[CvTemplate, ...] = (
+    "meridian",
+    "ledger",
+    "recital",
+    "broadsheet",
+    "awesome",
+    "pragmatic",
+)
 ACCENTS: dict[str, str] = {
     "ink": "#1f2a44",
     "jade": "#0f6e64",

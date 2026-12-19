@@ -16,8 +16,10 @@ from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.modules.auth.models import OnboardingStep, User
 from app.modules.profile import prompts
 from app.modules.profile.document import (
+    MAX_ITEMS,
     Experience,
     ProfileDocument,
+    Project,
 )
 from app.modules.profile.extraction import detect_kind
 from app.modules.profile.models import CvImport, ImportStatus, Profile
@@ -29,6 +31,7 @@ from app.modules.profile.schemas import (
     CoachBulletRequest,
     ImportOut,
     ImportStats,
+    NewProject,
     ProfileOut,
     ProfileUpdate,
     StrengthCheckOut,
@@ -125,6 +128,27 @@ class ProfileService:
             )
         await self._store(user, profile, update.document, source=source)
         return await self.get(user)
+
+    async def add_project(self, user: User, data: NewProject) -> tuple[Project, int, int]:
+        """One more project at the end of the profile: it, and the versions before and after."""
+        profile = await self.profiles.for_user(user.id, lock=True)
+        before = profile.version if profile else 0
+        document = (
+            ProfileDocument.model_validate(profile.document) if profile else ProfileDocument()
+        )
+        if len(document.projects) >= MAX_ITEMS:
+            raise UnprocessableError(
+                f"Your profile holds up to {MAX_ITEMS} projects. Remove one to add another.",
+                code="too_many_projects",
+            )
+        project = Project.model_validate(data.model_dump())
+        stored = await self._store(
+            user,
+            profile,
+            document.model_copy(update={"projects": [*document.projects, project]}),
+            source="manual",
+        )
+        return project, before, stored.version
 
     async def _store(
         self, user: User, profile: Profile | None, document: ProfileDocument, *, source: str

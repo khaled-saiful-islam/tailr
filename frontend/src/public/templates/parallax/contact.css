@@ -1,0 +1,257 @@
+/* Contact: the page curves into the dark, a big chili button, the ways to reach them. */
+.plx-contact {
+  --p: 1;
+  position: relative;
+  z-index: 5;
+  padding: clamp(110px, calc(var(--vh) * 18), 210px) 0
+    clamp(72px, calc(var(--vh) * 10), 120px);
+  background: var(--plx-deep);
+  color: var(--plx-deep-ink);
+}
+.plx-curve {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: calc(clamp(60px, 9cqi, 140px) * (1 - var(--p)));
+  background: var(--pg);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  pointer-events: none;
+}
+.plx-contact .plx-label {
+  color: var(--plx-deep-ink-2);
+}
+.plx-contact-head {
+  display: grid;
+  gap: 24px;
+}
+.plx-me {
+  display: block;
+  width: clamp(72px, 7cqi, 112px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: clip;
+  background: var(--plx-deep-2);
+}
+.plx-me .plx-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 24%;
+}
+.plx-me .plx-mono {
+  font-size: clamp(30px, 3cqi, 48px);
+  background: var(--plx-chili);
+  color: var(--plx-on-chili);
+}
+.plx-contact-title {
+  font-size: clamp(56px, 11.2cqi, 190px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+}
+.plx-contact-title em {
+  font-family: var(--plx-serif);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  color: var(--plx-chili);
+}
+.plx-contact-rule {
+  position: relative;
+  min-height: 1px;
+  margin: clamp(56px, calc(var(--vh) * 9), 110px) 0
+    clamp(64px, calc(var(--vh) * 11), 130px);
+  background: var(--plx-deep-line);
+}
+.plx-magnet {
+  --mx: 0px;
+  --my: 0px;
+  position: absolute;
+  right: clamp(8px, 8cqi, 140px);
+  top: 50%;
+  translate: var(--mx) calc(-50% + var(--my));
+  transition: translate 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.plx-big-btn {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  width: clamp(150px, 14cqi, 210px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--plx-chili);
+  color: var(--plx-on-chili);
+  font-size: 17px;
+  font-weight: 500;
+  text-align: center;
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  transition: color 0.4s;
+}
+.plx-big-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--plx-deep-ink);
+  transform: translateY(101%);
+  transition: transform 0.55s var(--e-out);
+}
+.plx-big-btn:hover::before {
+  transform: none;
+}
+.plx-big-btn[href^="mailto:"] {
+  width: auto;
+  aspect-ratio: auto;
+  min-height: 64px;
+  padding: 0 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 16px;
+}
+.plx-big-btn[href^="mailto:"]::before {
+  border-radius: 999px;
+}
+.plx-magnet .text-pg-ink-2 {
+  color: var(--plx-deep-ink-2);
+}
+.plx-contact-row {
+  display: grid;
+  gap: 24px;
+}
+.plx-avail {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  max-width: 44ch;
+  font-size: 17px;
+}
+.plx-live-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #3ed27a;
+  box-shadow: 0 0 0 4px rgb(62 210 122 / 0.18);
+}
+.plx-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.plx-contact .plx-pill {
+  border-color: var(--plx-deep-line);
+}
+.plx-contact .plx-pill:hover {
+  background: var(--plx-deep-ink);
+  border-color: var(--plx-deep-ink);
+  color: var(--plx-deep);
+}
+@container (min-width: 48rem) {
+  .plx-contact-head {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+  }
+  .plx-me {
+    margin-top: 0.4em;
+  }
+  .plx-contact-row {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+/* The message form, on the dark. */
+.plx-form {
+  display: grid;
+  gap: 18px;
+  max-width: 760px;
+  margin-top: clamp(64px, calc(var(--vh) * 10), 120px);
+  padding-top: 28px;
+  border-top: 1px solid var(--plx-deep-line);
+}
+.plx-form-in {
+  display: grid;
+  gap: 18px;
+}
+.plx-form-label {
+  font-family: var(--pg-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--plx-deep-ink-2);
+}
+.plx-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--plx-deep-line);
+  background: transparent;
+  color: var(--plx-deep-ink);
+  font-size: 18px;
+  transition: border-color 0.3s;
+}
+.plx-input:focus {
+  outline: none;
+  border-bottom-color: var(--plx-chili);
+}
+.plx-input:focus-visible {
+  outline: 2px solid var(--plx-chili);
+  outline-offset: 2px;
+}
+.plx-textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+.plx-chip {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--plx-deep-line);
+  border-radius: 999px;
+  font-size: 14px;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.plx-chip:hover {
+  border-color: var(--plx-deep-ink);
+}
+.plx-chip.is-on {
+  background: var(--plx-deep-ink);
+  border-color: var(--plx-deep-ink);
+  color: var(--plx-deep);
+}
+.plx-submit {
+  justify-self: start;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--plx-chili);
+  color: var(--plx-on-chili);
+  font-weight: 500;
+  font-size: 16px;
+  transition: background 0.3s;
+}
+.plx-submit:hover {
+  background: var(--plx-deep-ink);
+}
+.plx-form-note {
+  font-size: 14px;
+  color: var(--plx-deep-ink-2);
+}
+.plx-form-done {
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--plx-deep-2);
+}
+
+.plx.is-still .plx-curve {
+  height: 0;
+}
+.plx.is-still .plx-magnet {
+  translate: 0 -50%;
+}

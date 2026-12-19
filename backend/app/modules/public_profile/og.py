@@ -24,7 +24,7 @@ from app.core.config import get_settings
 from app.core.errors import UpstreamError
 from app.modules.public_profile.schemas import PublicPage
 
-OG_VERSION = "1"  # bump when the design changes, so every image is redrawn
+OG_VERSION = "2"  # bump when the design changes, so every image is redrawn
 WIDTH, HEIGHT = 1200, 630
 
 _env = Environment(
@@ -37,6 +37,7 @@ _GRID = (
     " linear-gradient(90deg, {c} 1px, transparent 1px); background-size: 40px 40px;"
 )
 
+
 PALETTES: dict[str, dict[str, Any]] = {
     "blueprint": {
         "bg": "#0B1E3A", "ink": "#E8EEF7", "ink2": "#B9C7DD", "ink3": "#7F95B8",
@@ -45,27 +46,6 @@ PALETTES: dict[str, dict[str, Any]] = {
         "display_font": "'Archivo', 'Arial Narrow', sans-serif", "display_weight": 800,
         "body_font": "'Archivo', Arial, sans-serif", "tracking": "-0.02em",
         "texture": _GRID.format(c="rgba(127,178,255,0.10)"), "fonts": ["archivo"],
-    },
-    "broadsheet": {
-        "bg": "#F7F7F5", "ink": "#16181D", "ink2": "#3A3F48", "ink3": "#5B6270",
-        "accent": "#00756A", "badge_bg": "#E5F2EF", "badge_ink": "#00594F",
-        "photo_ring": "#FFFFFF", "photo_radius": "2px", "badge_radius": "2px",
-        "display_font": "'Newsreader', Georgia, serif", "display_weight": 600,
-        "body_font": "'Schibsted Grotesk', Arial, sans-serif", "tracking": "-0.015em",
-        "texture": "border-top: 14px solid #16181D; box-shadow: inset 0 -2px 0 #D9DCE1;",
-        "fonts": ["newsreader", "schibsted"],
-    },
-    "salon": {
-        "bg": "#0F0F11", "ink": "#EDEDF0", "ink2": "#C4C4CC", "ink3": "#9A9AA3",
-        "accent": "#8B6CFF", "badge_bg": "rgba(139,108,255,0.16)", "badge_ink": "#C9BCFF",
-        "photo_ring": "#26262B", "photo_radius": "0", "badge_radius": "999px",
-        "display_font": "'Syne', Arial, sans-serif", "display_weight": 700,
-        "body_font": "'Instrument Sans', Arial, sans-serif", "tracking": "-0.01em",
-        "texture": (
-            "background: radial-gradient(60% 80% at 85% 20%, rgba(91,46,255,0.35),"
-            " transparent 70%);"
-        ),
-        "fonts": ["syne", "instrument"],
     },
     "poster": {
         "bg": "#FAFAFA", "ink": "#111827", "ink2": "#374151", "ink3": "#6B7280",
@@ -92,6 +72,50 @@ PALETTES: dict[str, dict[str, Any]] = {
             " background-size: 36px 36px; border-left: 26px solid #D61F16;"
         ),
         "fonts": ["bricolage", "spacegrotesk"],
+    },
+    # Bento, Terminal and Parallax: starting styles while each design is built. Each
+    # entry stands alone, so a design can change its own without touching the others.
+    "bento": {
+        "bg": "#EFEEEA", "ink": "#17160F", "ink2": "#55534C", "ink3": "#6C6961",
+        "accent": "#127044", "badge_bg": "#E2F1E8", "badge_ink": "#127044",
+        "photo_ring": "#FFFFFF", "photo_radius": "28px", "badge_radius": "999px",
+        "display_font": "'Instrument Sans', Arial, sans-serif", "display_weight": 600,
+        "body_font": "'Instrument Sans', Arial, sans-serif", "tracking": "-0.042em",
+        "texture": (
+            "background-image: radial-gradient(rgba(24,22,16,0.16) 1.5px, transparent 1.5px);"
+            " background-size: 22px 22px;"
+            " -webkit-mask: radial-gradient(70% 90% at 100% 0%, #000, transparent 70%);"
+            " mask: radial-gradient(70% 90% at 100% 0%, #000, transparent 70%);"
+        ),
+        "fonts": ["instrument"],
+    },
+    "terminal": {
+        "bg": "#100F0D", "ink": "#EDE8DF", "ink2": "#BFB7A8", "ink3": "#9A9283",
+        "accent": "#F4B860", "badge_bg": "rgba(143,214,148,0.12)", "badge_ink": "#8FD694",
+        "photo_ring": "#3A372F", "photo_radius": "16px", "badge_radius": "999px",
+        "display_font": "'Instrument Sans', Arial, sans-serif", "display_weight": 600,
+        "body_font": "'Martian Mono', ui-monospace, monospace", "tracking": "-0.045em",
+        "texture": (
+            "bottom: auto; height: 44px; border-bottom: 1px solid #2A2823; background:"
+            " radial-gradient(circle at 28px 22px, #3A372F 0 6px, transparent 7px),"
+            " radial-gradient(circle at 50px 22px, #3A372F 0 6px, transparent 7px),"
+            " radial-gradient(circle at 72px 22px, #3A372F 0 6px, transparent 7px), #1C1B17;"
+        ),
+        "fonts": ["instrument", "martian"],
+    },
+    "parallax": {
+        "bg": "#0E0E0C", "ink": "#F3F0E8", "ink2": "#C9C5BB", "ink3": "#A3A095",
+        "accent": "#FF4A1C", "badge_bg": "rgba(255,74,28,0.14)", "badge_ink": "#FF6A3D",
+        "photo_ring": "#1B1B18", "photo_radius": "130px 130px 18px 18px",
+        "badge_radius": "999px",
+        "display_font": "'Host Grotesk', Arial, sans-serif", "display_weight": 500,
+        "body_font": "'Host Grotesk', Arial, sans-serif", "tracking": "-0.055em",
+        "texture": (
+            "background: repeating-linear-gradient(90deg,"
+            " rgba(243,240,232,0.06) 0 1px, transparent 1px 200px);"
+            " border-bottom: 10px solid #FF4A1C;"
+        ),
+        "fonts": ["hostgrotesk"],
     },
 }  # fmt: skip
 

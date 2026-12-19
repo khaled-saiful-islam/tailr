@@ -1,5 +1,8 @@
 import { Star, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { IconButton, Switch } from "@/components/ui/controls";
+import { useAddProject } from "@/features/profile/api";
+import { AddProjectButton } from "@/features/profile/components/AddProjectButton";
 import { Section } from "@/features/profile/components/Section";
 import { cn } from "@/lib/cn";
 import type { PageProject, Section as PageSection } from "@/public/types";
@@ -31,6 +34,7 @@ export function ProjectsPanel({
   onImage: (image: ImageOut) => void;
   slot: Slot<PortfolioDraft>;
 }) {
+  const addProject = useAddProject();
   const settings = draft.settings;
   const images = settings.project_images ?? {};
   const setImage = (projectId: string, imageId: string | null) =>
@@ -70,15 +74,23 @@ export function ProjectsPanel({
     (project) => cases[project.id] === undefined && suggested[project.id],
   );
 
+  const addButton = (
+    <AddProjectButton
+      onAdd={async (project) => {
+        await addProject.mutateAsync(project);
+        toast.success(`${project.name} is on your website and profile.`);
+      }}
+    />
+  );
+
   if (!projects.length) {
     return (
       <Section
         title="Projects"
-        description="Add projects to your profile to show them here with pictures."
+        description="Finished work and side projects, each with its own page and a picture."
+        actions={addButton}
       >
-        <p className="text-[0.9375rem] text-ink-2">
-          No projects in your profile yet.
-        </p>
+        <p className="text-[0.9375rem] text-ink-2">No projects yet.</p>
       </Section>
     );
   }
@@ -87,11 +99,14 @@ export function ProjectsPanel({
       title="Projects"
       description="Each project gets its own page. Add a cover picture, choose one to lead, and tell the story as a case study."
       actions={
-        <DraftButton
-          label="Draft case studies with AI"
-          running={slot.running}
-          onClick={slot.start}
-        />
+        <div className="flex flex-wrap gap-2">
+          {addButton}
+          <DraftButton
+            label="Draft case studies with AI"
+            running={slot.running}
+            onClick={slot.start}
+          />
+        </div>
       }
     >
       {slot.running && (
@@ -120,10 +135,10 @@ export function ProjectsPanel({
                 <img
                   src={imageUrl(imageId) ?? undefined}
                   alt=""
-                  className="h-14 w-[5.5rem] rounded-[6px] border border-line object-cover"
+                  className="h-14 w-[5.5rem] rounded-doc border border-line object-cover"
                 />
               ) : (
-                <span className="grid h-14 w-[5.5rem] place-items-center rounded-[6px] bg-surface-2 text-[0.75rem] text-ink-3">
+                <span className="grid h-14 w-[5.5rem] place-items-center rounded-doc bg-surface-2 text-[0.75rem] text-ink-3">
                   No picture
                 </span>
               )}
@@ -143,7 +158,7 @@ export function ProjectsPanel({
                   }
                   className={cn(
                     "mt-1 inline-flex items-center gap-1 text-[0.8125rem] font-semibold",
-                    featured ? "text-fit-stretch" : "text-ink-3 hover:text-ink",
+                    featured ? "text-pink-deep" : "text-ink-3 hover:text-ink",
                   )}
                 >
                   <Star

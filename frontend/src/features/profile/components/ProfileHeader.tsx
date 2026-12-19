@@ -1,32 +1,39 @@
 import type { ReactNode } from "react";
+import { PageHero } from "./PageHero";
 import { ProfileTabs } from "./ProfileTabs";
 
-/** The divider tabs, then the page's title, one line saying what it's for, and its actions. */
+/**
+ * The tabs, then the page's front: an optional figure, the title, one line saying what
+ * it's for, its actions, and an optional ticket at the side.
+ */
 export function ProfileHeader({
   title,
   lede,
   actions,
+  figure,
+  aside,
+  children,
 }: {
   title: string;
   lede: ReactNode;
   actions?: ReactNode;
+  figure?: ReactNode;
+  aside?: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <>
       <ProfileTabs />
-      <header className="mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-        <div className="min-w-[min(100%,20rem)] flex-1">
-          <h1 className="type-title">{title}</h1>
-          <p className="mt-3 max-w-[40rem] text-[1.0625rem] leading-relaxed text-ink-2">
-            {lede}
-          </p>
-        </div>
-        {actions ? (
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            {actions}
-          </div>
-        ) : null}
-      </header>
+      <PageHero
+        className="mt-7 lg:mt-9"
+        figure={figure}
+        title={title}
+        lede={lede}
+        actions={actions}
+        aside={aside}
+      >
+        {children}
+      </PageHero>
     </>
   );
 }

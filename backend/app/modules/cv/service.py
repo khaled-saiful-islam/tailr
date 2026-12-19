@@ -17,7 +17,7 @@ from app.core.clock import utcnow
 from app.core.config import get_settings
 from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.modules.auth.models import User
-from app.modules.cv.content import content_from_profile
+from app.modules.cv.content import content_from_profile, tailored_project
 from app.modules.cv.models import Cv
 from app.modules.cv.render import cv_html
 from app.modules.cv.schemas import (
@@ -34,6 +34,8 @@ from app.modules.kits.service import sections_of
 from app.modules.media.models import StoredImage
 from app.modules.profile.document import ProfileDocument
 from app.modules.profile.models import Profile
+from app.modules.profile.schemas import NewProject
+from app.modules.profile.service import ProfileService
 from app.modules.public_profile.models import PublicProfile
 from app.modules.public_profile.service import PublicProfileService
 from app.storage.files import get_storage
@@ -175,6 +177,25 @@ class CvService:
         cv.content = content_from_profile(document).model_dump(mode="json")
         cv.profile_version = profile_version
         cv.last_action, cv.last_check = "Started again from your profile", None
+        cv.version += 1
+        await self.db.flush()
+        await self.db.refresh(cv)
+        return await self._out(user, cv)
+
+    async def add_project(self, user: User, version: int, data: NewProject) -> CvOut:
+        """A project added while working on the CV: into the profile, and onto this CV,
+        keeping every other word of the CV as it is."""
+        cv = await self._row(user)
+        self._check_version(cv, version)
+        project, before, after = await ProfileService(self.db).add_project(user, data)
+        content = TailoredResume.model_validate(cv.content)
+        cv.previous_content = cv.content
+        cv.content = content.model_copy(
+            update={"projects": [*content.projects, tailored_project(project)]}
+        ).model_dump(mode="json")
+        if cv.profile_version == before:
+            cv.profile_version = after  # it was up to date with the profile, and still is
+        cv.last_action, cv.last_check = f"Added {project.name}", None
         cv.version += 1
         await self.db.flush()
         await self.db.refresh(cv)

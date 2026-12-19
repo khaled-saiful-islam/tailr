@@ -9,7 +9,6 @@ import {
   emptyCertification,
   emptyEducation,
   emptyLanguage,
-  formatYearMonth,
   languageLevelLabel,
   type Certification,
   type Education,
@@ -23,9 +22,19 @@ import {
   MonthField,
   TextField,
 } from "../editor/primitives";
+import type { ItemWhen } from "../editor/when";
 import type { SectionProps } from "./types";
 
 const yearValue = (value: number | null) => (value ? String(value) : "");
+/** A qualification's years in the margin: "2015" to "2019". */
+function studyYears(item: Education): ItemWhen | null {
+  const from = item.start_year ?? item.end_year;
+  if (!from) return null;
+  return item.end_year && item.end_year !== from
+    ? { from: String(from), to: String(item.end_year) }
+    : { from: String(from) };
+}
+
 const toYear = (value: string) => {
   const year = Number.parseInt(value, 10);
   return Number.isFinite(year) && year > 1900 && year < 2200 ? year : null;
@@ -58,7 +67,14 @@ export function EducationSection({ doc, update }: SectionProps) {
             subtitle={
               item.qualification || item.field ? item.institution : undefined
             }
-            meta={[item.start_year, item.end_year].filter(Boolean).join(" – ")}
+            when={studyYears(item)}
+            tags={
+              item.grade ? (
+                <span className="tag-outline whitespace-normal">
+                  {item.grade}
+                </span>
+              ) : undefined
+            }
             defaultOpen={opened === item.id}
             onMoveUp={
               index > 0 ? () => set(moveById(items, item.id, -1)) : undefined
@@ -151,7 +167,7 @@ export function CertificationsSection({ doc, update }: SectionProps) {
             key={item.id}
             title={item.name}
             subtitle={item.issuer ?? undefined}
-            meta={formatYearMonth(item.issued)}
+            when={item.issued ? { from: String(item.issued.year) } : null}
             defaultOpen={opened === item.id}
             onRemove={() => set(removeById(items, item.id))}
             removeLabel="Remove certification"
@@ -209,12 +225,12 @@ export function LanguagesSection({ doc, update }: SectionProps) {
       {items.length === 0 && (
         <EmptyHint>Add the languages you speak.</EmptyHint>
       )}
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col">
         {items.map((item, index) => (
           <li
             key={item.id}
             className={cn(
-              "grid grid-cols-[minmax(0,1fr)_minmax(0,11rem)_auto] items-end gap-2",
+              "rule-dots grid grid-cols-[minmax(0,1fr)_minmax(0,11rem)_auto] items-end gap-2 pb-3 pt-2",
               // Column labels once, on the first row.
               index > 0 && "[&_label]:sr-only",
             )}

@@ -60,7 +60,7 @@ export function PublishPanel({ draft, saved, update }: Props) {
           Before publishing, add {saved.missing.join(" and ")} to{" "}
           <Link
             to="/profile"
-            className="font-semibold text-chalk hover:underline"
+            className="font-semibold text-teal-deep hover:underline"
           >
             your profile
           </Link>
@@ -209,13 +209,13 @@ export function AddressField({
         id="page-address-hint"
         className={cn(
           "mt-1.5 text-[0.8125rem]",
-          check.state === "bad" ? "font-medium text-pin" : "text-ink-3",
+          check.state === "bad" ? "font-medium text-pink-deep" : "text-ink-3",
         )}
       >
         {check.state === "bad" ? (
           check.reason
         ) : check.state === "ok" ? (
-          <span className="inline-flex items-center gap-1 text-fit-strong">
+          <span className="inline-flex items-center gap-1 text-teal-deep">
             <Check className="size-3.5" aria-hidden /> Free to use
           </span>
         ) : (

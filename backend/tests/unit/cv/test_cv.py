@@ -84,9 +84,10 @@ def test_user_text_is_escaped(document: ProfileDocument) -> None:
     content = content_from_profile(document).model_copy(
         update={"summary": "<script>alert(1)</script> & more"}
     )
-    html = cv_html(document, content, CvOptions(), template="atelier", accent="ink")
-    assert "<script>alert(1)" not in html
-    assert "&lt;script&gt;" in html
+    for template in TEMPLATES:
+        html = cv_html(document, content, CvOptions(), template=template, accent="ink")
+        assert "<script>alert(1)" not in html
+        assert "&lt;script&gt;" in html
 
 
 async def test_ai_edits_are_truth_checked(fake_ai: FakeAIClient, document: ProfileDocument) -> None:

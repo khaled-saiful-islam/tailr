@@ -3,53 +3,15 @@ import { Segmented } from "@/components/ui/choice";
 import { Section } from "@/features/profile/components/Section";
 import { cn } from "@/lib/cn";
 import type { PageDraft } from "../draft";
-
-const TEMPLATES: {
-  key: PageDraft["template"];
-  name: string;
-  idea: string;
-  suits: string;
-}[] = [
-  {
-    key: "blueprint",
-    name: "Blueprint",
-    idea: "A technical spec sheet. Your career as a commit graph.",
-    suits: "Engineers, data, IT",
-  },
-  {
-    key: "broadsheet",
-    name: "Broadsheet",
-    idea: "The front page of a quality paper, with you as the story.",
-    suits: "Business, consulting, managers",
-  },
-  {
-    key: "salon",
-    name: "Salon",
-    idea: "A gallery wall. Your work leads; words are the labels.",
-    suits: "Designers, creatives, architects",
-  },
-  {
-    key: "poster",
-    name: "Poster",
-    idea: "Bold and graphic. Leads with what you've achieved.",
-    suits: "Graduates, interns, career switchers",
-  },
-  {
-    key: "stamp",
-    name: "Stamp",
-    idea: "Loud print: thick ink, hard shadows, a red stamp.",
-    suits: "Developers, makers, creators",
-  },
-];
+import { TEMPLATE_CHOICES } from "../templates";
 
 interface Props {
   draft: PageDraft;
   update: (recipe: (draft: PageDraft) => PageDraft) => void;
-  projectImages: number;
 }
 
 /** Template and colours. Each card is drawn in its template's own type and palette. */
-export function LookPanel({ draft, update, projectImages }: Props) {
+export function LookPanel({ draft, update }: Props) {
   return (
     <Section
       title="Design"
@@ -60,7 +22,7 @@ export function LookPanel({ draft, update, projectImages }: Props) {
         aria-label="Template"
         className="grid gap-3 sm:grid-cols-2"
       >
-        {TEMPLATES.map((template) => {
+        {TEMPLATE_CHOICES.map((template) => {
           const on = draft.template === template.key;
           return (
             <button
@@ -101,11 +63,6 @@ export function LookPanel({ draft, update, projectImages }: Props) {
                 <p className="mt-1 text-[0.8125rem] text-ink-3">
                   {template.suits}
                 </p>
-                {template.key === "salon" && projectImages < 2 && (
-                  <p className="mt-1.5 text-[0.8125rem] font-medium text-fit-stretch">
-                    Looks best with pictures for 2 or more projects.
-                  </p>
-                )}
               </div>
             </button>
           );

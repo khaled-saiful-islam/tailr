@@ -18,6 +18,7 @@ from app.core.errors import NotFoundError
 from app.modules.cv.og import og_hash, render_og
 from app.modules.cv.schemas import Accent, CvAiRequest, CvOut, CvTemplate, CvUpdate
 from app.modules.cv.service import CvService
+from app.modules.profile.schemas import NewProject
 from app.modules.public_profile.router import page_headers
 from app.modules.public_profile.shell import (
     load_shell,
@@ -75,6 +76,14 @@ async def save_cv(data: CvUpdate, user: CurrentUser, db: DbSession) -> CvOut:
 async def reset_cv(user: CurrentUser, db: DbSession, version: VersionQuery) -> CvOut:
     """Start the words again from your profile; the design stays."""
     return await CvService(db).reset(user, version)
+
+
+@owner_router.post("/projects", response_model=CvOut)
+async def add_cv_project(
+    data: NewProject, user: CurrentUser, db: DbSession, version: VersionQuery
+) -> CvOut:
+    """Add a project to your profile and to this CV, keeping the CV's other words."""
+    return await CvService(db).add_project(user, version, data)
 
 
 @owner_router.post("/undo", response_model=CvOut)

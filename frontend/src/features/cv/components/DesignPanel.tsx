@@ -74,7 +74,7 @@ function Thumbnail({
 }
 
 /**
- * The five designs in a row, each showing your own CV. The one in use carries the
+ * The six designs in a row, each showing your own CV. The one in use carries the
  * Profile tab; its one-line description sits under the row.
  */
 export function DesignRow({
@@ -95,7 +95,7 @@ export function DesignRow({
       <div
         role="radiogroup"
         aria-label="Design"
-        className="-mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 pt-0.5 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0"
+        className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1.5 pt-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0"
       >
         {TEMPLATES.map((item) => {
           const on = template === item.key;
@@ -111,18 +111,22 @@ export function DesignRow({
             >
               <span
                 className={cn(
-                  "block rounded-doc transition-shadow",
+                  "block rounded-doc outline transition-[outline-color,outline-offset]",
                   on
-                    ? "ring-2 ring-ink"
-                    : "ring-1 ring-line-strong group-hover:ring-ink-3",
+                    ? "outline-2 outline-offset-[3px] outline-ink"
+                    : "outline-1 outline-offset-0 outline-line-strong group-hover:outline-ink-3",
                 )}
               >
                 <Thumbnail template={item.key} accent={accent} stamp={stamp} />
               </span>
-              <span className="mt-2 flex h-6 items-center">
+              <span className="mt-2.5 flex h-6 items-center">
                 {on ? (
-                  <span className="index-tab type-tab bg-hue-profile text-hue-profile-ink">
-                    <Check className="size-3" aria-hidden />
+                  <span className="pink-block inline-flex items-center gap-1.5 px-1 text-[0.9375rem] font-semibold [--block-inset:0_-3px_-1px_-2px]">
+                    <Check
+                      className="size-3.5"
+                      strokeWidth={2.75}
+                      aria-hidden
+                    />
                     {item.name}
                   </span>
                 ) : (
@@ -207,7 +211,7 @@ export function LayoutOptions({
               className="size-14 rounded-full border border-line object-cover"
             />
           ) : (
-            <span className="grid size-14 place-items-center rounded-full bg-surface-2 text-[0.75rem] text-ink-3">
+            <span className="grid size-14 place-items-center rounded-full bg-teal-tint text-[0.75rem] text-ink-2">
               No photo
             </span>
           )}
@@ -228,7 +232,7 @@ export function LayoutOptions({
             )}
           </div>
         </div>
-        <p className="mt-2 text-[0.8125rem] text-ink-3">
+        <p className="mt-2 text-[0.8125rem] text-ink-2">
           Common on Malaysian CVs; some employers prefer none. Without a photo,
           designs show your initials.
         </p>
@@ -278,7 +282,7 @@ export function LayoutOptions({
               onChange={(language) => setOptions({ language })}
             />
           </div>
-          <p className="mt-1.5 text-[0.8125rem] text-ink-3">
+          <p className="mt-1.5 text-[0.8125rem] text-ink-2">
             To translate your words too, use Improve with AI.
           </p>
         </div>
@@ -296,7 +300,7 @@ export function LayoutOptions({
             checked={options.show_phone !== false}
             onCheckedChange={(show_phone) => setOptions({ show_phone })}
           />
-          <p className="pl-[3.25rem] text-[0.8125rem] text-ink-3">
+          <p className="pl-[3.25rem] text-[0.8125rem] text-ink-2">
             A shared CV never shows your phone number.
           </p>
         </div>
@@ -334,7 +338,7 @@ function OptionGroup({
   children: ReactNode;
 }) {
   return (
-    <section className="border-t border-line py-5 first:border-t-0 first:pt-0">
+    <section className="rule-dots-top py-5 first:bg-none first:pt-0">
       <h3 className="text-[1.0625rem] font-semibold">{title}</h3>
       {hint && <p className="mt-0.5 text-[0.875rem] text-ink-2">{hint}</p>}
       <div className="mt-3">{children}</div>

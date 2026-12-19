@@ -7,6 +7,7 @@ import {
   rememberOwner,
   useResumableTask,
 } from "@/features/tasks/useResumableTask";
+import type { NewProject } from "./components/AddProjectButton";
 import type { ApiProfileDoc, ImportOut, ProfileOut } from "./types";
 
 export const profileKey = ["profile"] as const;
@@ -30,6 +31,19 @@ export function useSaveProfile() {
       client.setQueryData(profileKey, profile);
       // The first real save moves onboarding forward.
       void client.invalidateQueries({ queryKey: meKey });
+    },
+  });
+}
+
+/** A project added from My website: into the profile, which the website shows. */
+export function useAddProject() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (project: NewProject) =>
+      unwrap(api.POST("/api/v1/profile/projects", { body: project })),
+    onSuccess: (profile) => {
+      client.setQueryData(profileKey, profile);
+      void client.invalidateQueries({ queryKey: ["public-page"] });
     },
   });
 }

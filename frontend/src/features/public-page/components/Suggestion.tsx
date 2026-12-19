@@ -43,7 +43,10 @@ export function WorkingNote({
 }) {
   return (
     <div className="mb-5 flex items-start gap-2.5 rounded-control bg-surface-2 px-3.5 py-2.5 text-[0.875rem]">
-      <Spinner className="mt-0.5 size-4 shrink-0 text-chalk" label="Working" />
+      <Spinner
+        className="mt-0.5 size-4 shrink-0 text-teal-deep"
+        label="Working"
+      />
       <p>
         <span className="font-semibold">{stage ?? "Starting"}.</span>{" "}
         <span className="text-ink-2">
@@ -69,8 +72,8 @@ export function Suggestion({
   onDismiss: () => void;
 }) {
   return (
-    <div className="mb-5 border-l border-chalk py-1 pl-4">
-      <p className="flex items-center gap-1.5 text-[0.875rem] font-semibold text-chalk">
+    <div className="mb-5 border-l-2 border-teal-deep py-1 pl-4">
+      <p className="flex items-center gap-1.5 text-[0.875rem] font-semibold text-teal-deep">
         <PenLine className="size-3.5 shrink-0" aria-hidden /> {title}
       </p>
       <div className="mt-2 text-[0.9375rem]">{children}</div>
@@ -127,8 +130,10 @@ export function CaseDraft({
   onSkip: () => void;
 }) {
   return (
-    <div className="w-full rounded-control border border-chalk/40 bg-chalk-soft p-3 text-[0.875rem]">
-      <p className="font-semibold text-chalk">A drafted case study is ready.</p>
+    <div className="w-full rounded-control border border-teal-deep/40 bg-teal-tint p-3 text-[0.875rem]">
+      <p className="font-semibold text-teal-deep">
+        A drafted case study is ready.
+      </p>
       <p className="mt-1 text-ink-2">{study.overview ?? study.problem}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <Button size="sm" onClick={onUse}>

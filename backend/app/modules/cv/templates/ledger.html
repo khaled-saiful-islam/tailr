@@ -18,7 +18,9 @@ h1 { font-size: 31pt; font-weight: 800; font-stretch: 118%; line-height: 0.96; l
 .rule { height: 2.6pt; background: var(--ink); margin-top: 4.5mm; }
 .sec { display: grid; grid-template-columns: 31mm 1fr; column-gap: 6mm; border-top: 0.6pt solid var(--line); padding-top: calc(3.4mm * var(--g)); margin-top: calc(3.4mm * var(--g)); }
 .sec:first-of-type { border-top: 0; }
-.label { font-family: "Martian Mono", ui-monospace, monospace; font-size: 7.6pt; font-weight: 600; color: var(--accent); padding-top: 0.6mm; }
+/* The label sits beside its content, not above it: "avoid a break after" would pass to the
+   section and chain every section together, pushing them all past the header to page two. */
+.label { break-after: auto; font-family: "Martian Mono", ui-monospace, monospace; font-size: 7.6pt; font-weight: 600; color: var(--accent); padding-top: 0.6mm; }
 .summary { font-size: 10.4pt; line-height: 1.5; }
 .entry { margin-bottom: calc(4mm * var(--g)); }
 .entry:last-child { margin-bottom: 0; }
@@ -27,8 +29,10 @@ h1 { font-size: 31pt; font-weight: 800; font-stretch: 118%; line-height: 0.96; l
 .when { font-family: "Martian Mono", ui-monospace, monospace; font-size: 7.4pt; color: var(--ink-3); white-space: nowrap; }
 .org { color: var(--ink-2); margin-top: 0.4mm; }
 .bullets { margin-top: 1.6mm; }
-.bullets li { position: relative; padding-left: 4.6mm; margin-bottom: calc(1.1mm * var(--g)); line-height: 1.45; break-inside: avoid; }
-.bullets li::before { content: "\2013"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+/* Markers are inline boxes, not positioned ones: a positioned element prints after the page's
+   other text, which would put every bullet at the end of the PDF's text order. */
+.bullets li { padding-left: 4.6mm; margin-bottom: calc(1.1mm * var(--g)); line-height: 1.45; break-inside: avoid; }
+.bullets li::before { content: "\2013"; display: inline-block; width: 4.6mm; margin-left: -4.6mm; color: var(--accent); font-weight: 700; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm 8mm; }
 .item b { font-weight: 700; }
 .item p { color: var(--ink-2); }

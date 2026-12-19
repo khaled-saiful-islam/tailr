@@ -1,7 +1,8 @@
 """Fonts for documents and images drawn by the headless renderer.
 
 The renderer has no network, so fonts are inlined as data URLs. Each `<name>-<n>.woff2`
-has a `<name>-<n>.json` beside it: {"family": "...", "weight": "100 900", "stretch"?: "75% 125%"}.
+has a `<name>-<n>.json` beside it:
+{"family": "...", "weight": "100 900", "stretch"?: "75% 125%", "style"?: "italic"}.
 """
 
 from __future__ import annotations
@@ -23,9 +24,10 @@ def font_faces(names: tuple[str, ...]) -> str:
             meta = json.loads(path.with_suffix(".json").read_text())
             data = base64.b64encode(path.read_bytes()).decode()
             stretch = f" font-stretch: {meta['stretch']};" if meta.get("stretch") else ""
+            style = f" font-style: {meta['style']};" if meta.get("style") else ""
             rules.append(
                 f"@font-face {{ font-family: '{meta['family']}'; font-weight: {meta['weight']};"
-                f"{stretch} font-display: block;"
+                f"{stretch}{style} font-display: block;"
                 f" src: url(data:font/woff2;base64,{data}) format('woff2'); }}"
             )
     return "\n".join(rules)

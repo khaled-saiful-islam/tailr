@@ -206,7 +206,7 @@ export function LastChange({
       ) : (
         <>
           {cv.error ? (
-            <p className="mt-1 text-pin">{cv.error}</p>
+            <p className="mt-1 text-pink-deep">{cv.error}</p>
           ) : (
             <p className="mt-1 font-semibold">{cv.last_action}</p>
           )}

@@ -1,0 +1,149 @@
+{% extends "_base.html" %}
+{#
+  Recital: set like a concert programme. The name is billed in a high-contrast Didone
+  (Bodoni Moda) over a thick-and-thin rule; each role reads like a work on the
+  programme, its dates reached by a dotted leader; section titles are in italic.
+  Everything is black except the accent, which prints only the leaders, the rule's
+  hairline, the headline and the section titles, so it stays legible in grey.
+  One column in reading order; the leaders are empty boxes, so parsers read only words.
+#}
+{% block page %}margin: 17mm 19mm 16mm;{% endblock %}
+{% block screen %}padding: 17mm 19mm 16mm;{% endblock %}
+{% block style %}
+body { font-family: "Bodoni Moda", "Didot", Georgia, serif; font-weight: 450; font-optical-sizing: auto; font-variant-numeric: lining-nums tabular-nums; line-height: 1.45; }
+i, em, .it { font-style: italic; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; }
+h1 { font-size: 44pt; font-weight: 400; line-height: 0.96; letter-spacing: -0.018em; text-wrap: balance; }
+.headline { margin-top: 3mm; font-size: 13.5pt; font-style: italic; color: var(--accent); line-height: 1.25; }
+.photo { flex-shrink: 0; width: 27mm; height: 34mm; border-radius: 50%; object-fit: cover; outline: 0.5pt solid var(--accent); outline-offset: 1.1mm; margin: 1.2mm 1.2mm 0.6mm 0; }
+/* The programme's thick-and-thin rule. */
+.rule { margin-top: 4.6mm; border-top: 2.2pt solid var(--ink); padding-top: 1.1pt; }
+.rule::after { content: ""; display: block; border-top: 0.6pt solid var(--accent); }
+.rule.end { margin-top: calc(7mm * var(--g)); border-top: 0; padding-top: 0; break-before: avoid; }
+.rule.end::before { content: ""; display: block; border-top: 0.6pt solid var(--accent); margin-bottom: 1.1pt; }
+.rule.end::after { border-top: 2.2pt solid var(--ink); }
+/* One line of text with a middle dot before each detail, so parsers read it as one
+   line; the dot that would start a line sits in the clipped margin. */
+.contact-wrap { margin-top: 2.6mm; overflow: hidden; }
+.contact { margin-left: -6mm; font-size: 9pt; line-height: 1.6; }
+.contact .item { white-space: nowrap; }
+.contact .sep { display: inline-block; width: 6mm; text-align: center; color: var(--accent); font-weight: 700; }
+.summary { margin-top: calc(5.2mm * var(--g)); max-width: 150mm; font-size: 10.4pt; line-height: 1.55; }
+
+h2 { margin: calc(7.4mm * var(--g)) 0 calc(2.8mm * var(--g)); font-size: 16pt; font-style: italic; font-weight: 400; line-height: 1.1; color: var(--accent); }
+
+.entry { margin-bottom: calc(4.4mm * var(--g)); }
+.entry:last-child { margin-bottom: 0; }
+/* Title, a dotted leader, then the dates, meeting on the title's last line. */
+.line { display: flex; align-items: last baseline; gap: 2mm; }
+.title { flex: 0 1 auto; font-size: 10.8pt; font-weight: 640; line-height: 1.3; }
+/* Chromium prints a dotted border of 3pt and more as round dots; drawn at twice the
+   length and scaled by half, they print as a fine leader of 1.6pt dots. */
+.leader { flex: 1 0 8mm; position: relative; height: 1.6pt; margin-bottom: 0.14em; overflow: hidden; }
+.leader::after { content: ""; position: absolute; left: 0; bottom: 0; width: 200%; border-bottom: 3.2pt dotted var(--accent); transform: scale(0.5); transform-origin: 0 100%; }
+.when { flex: none; white-space: nowrap; font-size: 9.6pt; }
+.org { margin-top: 0.5mm; }
+/* Synthesised small capitals, untracked: tracking makes PDF text extractors split a name
+   into letters ("SE L AT PAY"). */
+.sc { font-variant-caps: all-small-caps; font-weight: 520; }
+.bullets { margin-top: 1.8mm; }
+/* Markers are inline boxes, not positioned ones: a positioned element prints after the page's
+   other text, which would put every bullet at the end of the PDF's text order. */
+.bullets li { padding-left: 5mm; margin-bottom: calc(1.25mm * var(--g)); line-height: 1.48; break-inside: avoid; }
+.bullets li::before { content: ""; display: inline-block; width: 1.15mm; height: 1.15mm; margin: 0 2.95mm 0 -4.1mm; vertical-align: 0.16em; background: var(--accent); transform: rotate(45deg); }
+/* An entry's heading never ends a page alone: its first line goes with it. */
+.keep + .bullets, .bullets li:first-child, .bullets li:last-child { break-before: avoid; }
+h2 + * { break-before: avoid; }
+
+.skills > div { display: grid; grid-template-columns: 34mm minmax(0, 1fr); column-gap: 4mm; margin-bottom: 1.5mm; }
+.skills dt { font-style: italic; }
+.skills dd { line-height: 1.45; }
+.small { font-size: 9.4pt; }
+{% endblock %}
+
+{% block body %}
+{% macro line(title, dates) -%}
+<div class="line"><h3 class="title">{{ title }}</h3>{% if dates %}<span class="leader" aria-hidden="true"></span><p class="when">{{ dates }}</p>{% endif %}</div>
+{%- endmacro %}
+<header class="head">
+  <div>
+    <h1>{{ name }}</h1>
+    {% if headline %}<p class="headline">{{ headline }}</p>{% endif %}
+  </div>
+  {% if photo %}<img class="photo" src="{{ photo }}" alt="" />{% endif %}
+</header>
+<div class="rule"></div>
+{% if contact %}
+<div class="contact-wrap"><p class="contact">{% for item in contact %}<span class="item"><span class="sep">&middot;</span>{% if item.href %}<a href="{{ item.href }}">{{ item.text }}</a>{% else %}{{ item.text }}{% endif %}</span>{% if not loop.last %}<wbr />{% endif %}{% endfor %}</p></div>
+{% endif %}
+{% if show.summary and summary %}<p class="summary">{{ summary }}</p>{% endif %}
+
+{% if show.experience and roles %}
+<section>
+  <h2>{{ labels.experience }}</h2>
+  {% for role in roles %}
+  <article class="entry">
+    <div class="keep">
+      {{ line(role.title, role.dates) }}
+      <p class="org"><span class="sc">{{ role.company }}</span>{% if role.location %}, <i>{{ role.location }}</i>{% endif %}</p>
+    </div>
+    {% if role.bullets %}<ul class="bullets">{% for bullet in role.bullets %}<li>{{ bullet }}</li>{% endfor %}</ul>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if show.projects and projects %}
+<section>
+  <h2>{{ labels.projects }}</h2>
+  {% for project in projects %}
+  <article class="entry">
+    <div class="keep">
+      {{ line(project.name, project.url) }}
+      {% if project.role %}<p class="org"><i>{{ project.role }}</i></p>{% endif %}
+    </div>
+    {% if project.bullets %}<ul class="bullets">{% for bullet in project.bullets %}<li>{{ bullet }}</li>{% endfor %}</ul>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if show.skills and skill_groups %}
+<section>
+  <h2>{{ labels.skills }}</h2>
+  <dl class="skills">{% for group in skill_groups %}<div class="keep"><dt>{{ group.label }}</dt><dd>{{ group.names | join(", ") }}</dd></div>{% endfor %}</dl>
+</section>
+{% endif %}
+
+{% if show.education and education %}
+<section>
+  <h2>{{ labels.education }}</h2>
+  {% for item in education %}
+  <article class="entry keep">
+    {{ line(item.title, item.dates) }}
+    {% if item.institution or item.grade %}<p class="org">{% if item.institution %}<span class="sc">{{ item.institution }}</span>{% endif %}{% if item.institution and item.grade %}, {% endif %}{% if item.grade %}<i>{{ item.grade }}</i>{% endif %}</p>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if show.certifications and certifications %}
+<section>
+  <h2>{{ labels.certifications }}</h2>
+  {% for cert in certifications %}
+  <article class="entry keep">
+    {{ line(cert.name, cert.date) }}
+    {% if cert.issuer %}<p class="org"><i>{{ cert.issuer }}</i></p>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if show.languages and languages %}
+<section class="keep">
+  <h2>{{ labels.languages }}</h2>
+  <p class="langs">{% for language in languages %}{{ language.name }}{% if language.level %} <i>{{ language.level }}</i>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+</section>
+{% endif %}
+<div class="rule end"></div>
+{% endblock %}

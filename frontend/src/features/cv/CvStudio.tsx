@@ -11,7 +11,15 @@ import { ProfileTabs } from "@/features/profile/components/ProfileTabs";
 import { SaveIndicator } from "@/features/profile/components/SaveIndicator";
 import { PROFILE_PAGE, TEXT_ACTION } from "@/features/profile/layout";
 import { useVersionedAutosave } from "@/lib/useVersionedAutosave";
-import { documentUrl, useCv, useResetCv, useSaveCv, type Cv } from "./api";
+import {
+  documentUrl,
+  useCv,
+  useResetCv,
+  useSaveCv,
+  type Cv,
+  useAddCvProject,
+} from "./api";
+import { AddProjectButton } from "@/features/profile/components/AddProjectButton";
 import { AiPanel } from "./components/AiPanel";
 import {
   ColourPicker,
@@ -48,13 +56,14 @@ function fingerprint(text: string): string {
 }
 
 /**
- * /profile/cv: one screen. The CV leads, large, with the five designs in a row above it.
+ * /profile/cv: one screen. The CV leads, large, with the six designs in a row above it.
  * Download is the main action; sharing, AI edits, the words and layout open in dialogs.
  */
 export function CvStudio() {
   const cv = useCv();
   const save = useSaveCv();
   const reset = useResetCv();
+  const addProject = useAddCvProject();
   const [sheet, setSheet] = useState<Sheet | null>(null);
 
   const editor = useVersionedAutosave<Cv, Draft>({
@@ -164,7 +173,10 @@ export function CvStudio() {
       />
 
       {saved.stale && (
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
+        <div
+          role="status"
+          className="panel-pink mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4"
+        >
           <p className="min-w-[min(100%,18rem)] flex-1 text-[0.9375rem]">
             <span className="font-semibold">
               Your profile changed since this CV was written.
@@ -202,7 +214,7 @@ export function CvStudio() {
 
         <aside
           aria-label="CV tools"
-          className="flex flex-col gap-6 xl:sticky xl:top-8 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-start"
+          className="flex flex-col gap-6 xl:sticky xl:top-8 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-start xl:pt-1"
         >
           <ColourPicker
             accent={draft.accent}
@@ -225,6 +237,17 @@ export function CvStudio() {
             >
               Edit words
             </Button>
+            <AddProjectButton
+              className="xl:w-full xl:justify-start"
+              onAdd={async (project) => {
+                await addProject.mutateAsync({
+                  version: saved.version,
+                  project,
+                });
+                await editor.reload();
+                toast.success(`${project.name} is on your CV and profile.`);
+              }}
+            />
             <button
               type="button"
               onClick={() => setSheet("layout")}
@@ -275,7 +298,10 @@ export function CvStudio() {
           <>
             Changes here are for this CV only, and save as you type. To change
             your facts everywhere, edit{" "}
-            <Link to="/profile" className="font-semibold text-chalk underline">
+            <Link
+              to="/profile"
+              className="font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.25em] hover:decoration-teal"
+            >
               My profile
             </Link>
             .

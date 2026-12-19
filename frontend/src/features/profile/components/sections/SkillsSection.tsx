@@ -80,28 +80,30 @@ export function SkillsSection({ doc, update }: SectionProps) {
             </option>
           ))}
         </Select>
-        <Button type="submit" disabled={!draft.trim()}>
+        <Button type="submit" variant="secondary" disabled={!draft.trim()}>
           Add
         </Button>
       </form>
-      <p className="mt-2 text-[0.8125rem] text-ink-3">
+      <p className="mt-2 text-[0.8125rem] text-ink-2">
         Separate several with commas. Select a skill to set your level.
       </p>
 
-      <div className="mt-6 flex flex-col gap-5">
+      <div className="mt-7 flex flex-col gap-6">
         {skills.length === 0 && (
-          <p className="text-[0.9375rem] text-ink-3">No skills yet.</p>
+          <p className="text-[0.9375rem] text-ink-2">No skills yet.</p>
         )}
         {CATEGORIES.map((group) => {
           const inGroup = skills.filter((s) => s.category === group);
           if (!inGroup.length) return null;
           return (
-            <div key={group}>
+            <div key={group} className="rule-dots-top pt-3">
               <h3 className="flex items-baseline gap-2 text-[0.9375rem] font-semibold">
                 {skillCategoryLabel[group]}
-                <span className="type-figure text-ink-3">{inGroup.length}</span>
+                <span className="type-figure text-[1.0625rem] text-ink-2">
+                  {inGroup.length}
+                </span>
               </h3>
-              <ul className="mt-2 flex flex-wrap gap-2">
+              <ul className="mt-2.5 flex flex-wrap gap-2">
                 {inGroup.map((skill) => (
                   <li key={skill.id}>
                     <SkillChip
@@ -130,8 +132,8 @@ function LevelDots({ level }: { level: SkillLevel | null }) {
         <span
           key={index}
           className={cn(
-            "h-2.5 w-[3px] rounded-full",
-            index < filled ? "bg-ink" : "bg-line-strong",
+            "h-3 w-[3px] rounded-[0.5px]",
+            index < filled ? "bg-teal-deep" : "bg-line-strong",
           )}
         />
       ))}
@@ -149,12 +151,12 @@ function SkillChip({
   onRemove: () => void;
 }) {
   const itemClass =
-    "flex cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-[0.875rem] outline-none data-[highlighted]:bg-surface-2";
+    "flex min-h-10 cursor-pointer items-center gap-2.5 rounded-[2px] px-2.5 py-2 text-[0.875rem] outline-none data-[highlighted]:bg-teal-tint";
   return (
-    <span className="flex items-center rounded-[4px] border border-line-strong bg-surface pl-0.5 text-[0.875rem] transition-colors hover:border-ink-3">
+    <span className="flex items-center rounded-[2px] pl-0.5 text-[0.875rem] shadow-[inset_0_0_0_1.5px_var(--ink-3)] transition-colors hover:bg-pink-tint">
       <DropdownMenu.Root>
         <DropdownMenu.Trigger
-          className="flex items-center gap-2 rounded-[3px] py-1.5 pl-2 pr-1.5 font-medium data-[state=open]:bg-surface-2"
+          className="flex min-h-9 items-center gap-2 rounded-[2px] py-1.5 pl-2.5 pr-1.5 font-semibold data-[state=open]:bg-teal-tint"
           aria-label={`${skill.name}${skill.level ? `, ${skillLevelLabel[skill.level]}` : ""}. Change level or type`}
         >
           {skill.name}
@@ -164,9 +166,9 @@ function SkillChip({
           <DropdownMenu.Content
             sideOffset={6}
             align="start"
-            className="z-50 w-56 animate-pop rounded-panel border border-line bg-surface p-1.5 text-ink shadow-sheet"
+            className="z-50 w-56 animate-pop rounded-sheet border-[1.5px] border-ink bg-surface p-1.5 text-ink shadow-sheet"
           >
-            <DropdownMenu.Label className="px-2.5 pb-1 pt-1.5 text-[0.75rem] font-semibold text-ink-3">
+            <DropdownMenu.Label className="px-2.5 pb-1 pt-1.5 text-[0.8125rem] font-semibold text-ink-2">
               Level
             </DropdownMenu.Label>
             <DropdownMenu.RadioGroup
@@ -189,8 +191,8 @@ function SkillChip({
                 </DropdownMenu.RadioItem>
               ))}
             </DropdownMenu.RadioGroup>
-            <DropdownMenu.Separator className="my-1 h-px bg-line" />
-            <DropdownMenu.Label className="px-2.5 pb-1 pt-1.5 text-[0.75rem] font-semibold text-ink-3">
+            <DropdownMenu.Separator className="rule-dots my-1 h-1" />
+            <DropdownMenu.Label className="px-2.5 pb-1 pt-1.5 text-[0.8125rem] font-semibold text-ink-2">
               Type
             </DropdownMenu.Label>
             <DropdownMenu.RadioGroup
@@ -219,7 +221,7 @@ function SkillChip({
         type="button"
         onClick={onRemove}
         aria-label={`Remove ${skill.name}`}
-        className="mr-0.5 grid size-6 place-items-center rounded-[3px] text-ink-3 hover:bg-pin-soft hover:text-pin"
+        className="mr-0.5 grid size-7 place-items-center rounded-full text-ink-2 hover:bg-pink hover:text-on-pink"
       >
         <X className="size-3.5" />
       </button>

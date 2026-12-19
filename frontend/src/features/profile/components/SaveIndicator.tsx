@@ -33,18 +33,18 @@ export function SaveIndicator({
         )}
         {status === "saved" && (
           <>
-            <Check className="size-4 text-fit-strong" aria-hidden />
+            <Check className="size-4 text-teal-deep" aria-hidden />
             <span className="text-ink-2">Saved</span>
           </>
         )}
         {status === "error" && (
           <>
-            <CircleAlert className="size-4 text-pin" aria-hidden />
+            <CircleAlert className="size-4 text-pink-deep" aria-hidden />
             <span className="text-ink">Couldn't save.</span>
             <button
               type="button"
               onClick={onRetry}
-              className="font-semibold text-chalk hover:underline"
+              className="min-h-9 font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.25em] hover:decoration-teal"
             >
               Try again
             </button>
@@ -52,12 +52,12 @@ export function SaveIndicator({
         )}
         {status === "conflict" && (
           <>
-            <CircleAlert className="size-4 text-pin" aria-hidden />
+            <CircleAlert className="size-4 text-pink-deep" aria-hidden />
             <span className="text-ink">Changed in another tab.</span>
             <button
               type="button"
               onClick={onReload}
-              className="font-semibold text-chalk hover:underline"
+              className="min-h-9 font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.25em] hover:decoration-teal"
             >
               Load latest
             </button>

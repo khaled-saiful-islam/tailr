@@ -2,7 +2,7 @@
 export function NotAvailable() {
   return (
     <main
-      data-template="broadsheet"
+      data-template="plain"
       data-mode="light"
       className="grid min-h-dvh place-items-center px-5 py-16 text-center"
     >

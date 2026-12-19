@@ -39,7 +39,7 @@ export function ViewsPanel({ stats }: { stats: PageSettingsOut["stats"] }) {
           <span
             key={day.key}
             title={`${day.key}: ${day.views}`}
-            className="flex-1 rounded-t-[2px] bg-hue-profile"
+            className="flex-1 rounded-t-[2px] ink-speckle bg-pink"
             style={{
               height: `${Math.max(4, (day.views / peak) * 100)}%`,
               opacity: day.views ? 1 : 0.25,

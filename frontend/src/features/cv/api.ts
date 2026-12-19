@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap, type Schemas } from "@/lib/api/client";
 import { useLiveEvent } from "@/lib/events";
+import type { NewProject } from "@/features/profile/components/AddProjectButton";
+import { profileKey } from "@/features/profile/api";
 
 export type Cv = Schemas["CvOut"];
 export type CvOptions = Schemas["CvOptions"];
@@ -52,6 +54,30 @@ export function useUndoCv() {
   );
 }
 
+/** A project added while on the CV: into the profile, and onto this CV. */
+export function useAddCvProject() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      version,
+      project,
+    }: {
+      version: number;
+      project: NewProject;
+    }) =>
+      unwrap(
+        api.POST("/api/v1/cv/projects", {
+          params: { query: { version } },
+          body: project,
+        }),
+      ),
+    onSuccess: (cv) => {
+      client.setQueryData(cvKey, cv);
+      void client.invalidateQueries({ queryKey: profileKey });
+    },
+  });
+}
+
 export function useResetCv() {
   return useCvMutation((version: number) =>
     unwrap(api.POST("/api/v1/cv/reset", { params: { query: { version } } })),
@@ -81,19 +107,24 @@ export const TEMPLATES: { key: CvTemplate; name: string; note: string }[] = [
     note: "Swiss and exact, one column. Best for online application systems.",
   },
   {
-    key: "atelier",
-    name: "Atelier",
-    note: "A colour band and a bold name. Modern and confident.",
-  },
-  {
-    key: "monogram",
-    name: "Monogram",
-    note: "Centred and spacious. Quiet authority for senior roles.",
+    key: "recital",
+    name: "Recital",
+    note: "Set like a concert programme: an elegant name, dotted lines to every date.",
   },
   {
     key: "broadsheet",
     name: "Broadsheet",
     note: "A newspaper front page, with you as the story.",
+  },
+  {
+    key: "awesome",
+    name: "Awesome",
+    note: "The classic engineer's CV: a centred name, bold section rules and a footer on every page.",
+  },
+  {
+    key: "pragmatic",
+    name: "Pragmatic",
+    note: "Modern and plain: your stack first, every role on one line, the numbers in bold.",
   },
 ];
 

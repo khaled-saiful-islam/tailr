@@ -2,8 +2,8 @@ import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * One section of a working page, ruled off like a folder divider: a heading on a heavy
- * ink rule, an optional line under it, then the content on hairlines. No card around it.
+ * One section of a working page, printed like the zine: the heading under a 3px teal
+ * rule, an optional line under it, then the content on dotted rules. No box around it.
  */
 export function Section({
   id,
@@ -27,7 +27,7 @@ export function Section({
       aria-labelledby={headingId}
       className={cn("scroll-mt-24", className)}
     >
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b-2 border-ink pb-3">
+      <div className="rule-top flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 id={headingId} className="type-heading">
           {title}
         </h2>
@@ -36,7 +36,7 @@ export function Section({
         ) : null}
       </div>
       {description ? (
-        <p className="mt-3 max-w-[44rem] text-[0.9375rem] text-ink-2">
+        <p className="mt-2 max-w-[44rem] text-[0.9375rem] text-ink-2">
           {description}
         </p>
       ) : null}

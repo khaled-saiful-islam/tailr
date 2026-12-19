@@ -43,8 +43,10 @@ h1 { font-family: "Newsreader", Georgia, serif; font-size: 30pt; font-weight: 60
 .dates { font-size: 8.6pt; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .org { color: var(--ink-2); font-size: 9.4pt; margin-top: 0.3mm; }
 .bullets { margin-top: 1.6mm; }
-.bullets li { position: relative; padding-left: 4.2mm; margin-bottom: calc(1.2mm * var(--g)); line-height: 1.45; break-inside: avoid; }
-.bullets li::before { content: ""; position: absolute; left: 0.6mm; top: 0.56em; width: 1.5mm; height: 1.5mm; background: var(--accent); }
+/* Markers are inline boxes, not positioned ones: a positioned element prints after the page's
+   other text, which would put every bullet at the end of the PDF's text order. */
+.bullets li { padding-left: 4.2mm; margin-bottom: calc(1.2mm * var(--g)); line-height: 1.45; break-inside: avoid; }
+.bullets li::before { content: ""; display: inline-block; width: 1.5mm; height: 1.5mm; margin: 0 2.1mm 0 -3.6mm; vertical-align: 0.12em; background: var(--accent); }
 {% endblock %}
 
 {% block body %}

@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { moveById, removeById, updateById } from "@/lib/list";
 import { useCoachBullet } from "../../api";
 import { newId, type Bullet, type BulletIssue } from "../../types";
+import { AddButton, NeedsTag } from "./primitives";
 
 const ISSUE_TEXT: Record<BulletIssue, string> = {
   placeholder: "Fill in the [brackets]",
@@ -41,16 +42,23 @@ export function BulletList({
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="type-label text-ink">Achievements</p>
+      <p className="flex items-baseline gap-2">
+        <span className="type-label text-ink">Achievements</span>
+        {bullets.length > 0 && (
+          <span className="type-figure text-[0.9375rem] text-ink-2">
+            {bullets.length}
+          </span>
+        )}
+      </p>
       {bullets.length === 0 && (
-        <p className="text-[0.875rem] text-ink-3">
+        <p className="text-[0.875rem] text-ink-2">
           One line per result. Start with what you did, then the outcome: "Cut
           checkout time by 30% by…".
         </p>
       )}
-      <ul className="flex flex-col border-t border-line">
+      <ul className="rule-dots-top flex flex-col">
         {bullets.map((bullet, index) => (
-          <li key={bullet.id} className="border-b border-line">
+          <li key={bullet.id} className="rule-dots">
             <BulletRow
               bullet={bullet}
               issues={issues.get(bullet.id) ?? []}
@@ -74,13 +82,7 @@ export function BulletList({
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        onClick={add}
-        className="-ml-2 mt-1 inline-flex h-10 w-fit items-center rounded-control px-2 text-[0.9375rem] font-semibold text-chalk hover:bg-chalk-soft"
-      >
-        + {addLabel}
-      </button>
+      <AddButton onClick={add}>{addLabel}</AddButton>
     </div>
   );
 }
@@ -126,11 +128,11 @@ function BulletRow({
   };
 
   return (
-    <div className="group py-1 transition-colors focus-within:bg-surface hover:bg-surface-2/50">
+    <div className="group py-1 transition-colors focus-within:bg-surface/70 hover:bg-surface-2/60">
       <div className="flex items-start gap-1.5">
         <span
           aria-hidden
-          className="mt-[1.05rem] ml-1.5 size-1.5 shrink-0 rounded-full bg-ink-3"
+          className="ml-1.5 mt-[0.95rem] size-[7px] shrink-0 rotate-[-8deg] rounded-[1px] bg-teal"
         />
         <TextArea
           aria-label="Achievement"
@@ -172,19 +174,15 @@ function BulletRow({
       {issues.length > 0 && !open && (
         <div className="ml-6 mt-1 flex flex-wrap items-center gap-1.5 pb-1">
           {issues.map((issue) => (
-            <span
-              key={issue}
-              className="rounded-[3px] bg-chalk-soft px-1.5 py-0.5 text-[0.75rem] font-medium text-chalk"
-            >
-              {ISSUE_TEXT[issue]}
-            </span>
+            <NeedsTag key={issue}>{ISSUE_TEXT[issue]}</NeedsTag>
           ))}
           {canCoach && (
             <button
               type="button"
               onClick={ask}
-              className="text-[0.8125rem] font-semibold text-chalk underline-offset-2 hover:underline"
+              className="inline-flex min-h-8 items-center gap-1.5 px-1 text-[0.8125rem] font-semibold text-teal-deep underline-offset-[0.25em] hover:underline"
             >
+              <PenLine className="size-3.5" aria-hidden />
               Improve this point
             </button>
           )}
@@ -193,24 +191,27 @@ function BulletRow({
 
       {open && (
         <div>
-          <div className="mb-3 ml-6 mr-1 mt-2 border-l border-chalk py-1 pl-4">
+          <div className="mb-3 ml-6 mr-1 mt-2 py-1">
             {coach.running && (
               <p
                 role="status"
                 className="flex items-center gap-2 text-[0.9375rem] text-ink-2"
               >
-                <Spinner className="size-4 shrink-0 text-chalk" />
+                <Spinner className="size-4 shrink-0 text-teal-deep" />
                 <span>Writing a stronger version… You can keep editing.</span>
               </p>
             )}
             {failed && (
-              <p className="text-[0.9375rem] text-pin" role="alert">
+              <p className="text-[0.9375rem] text-pink-deep" role="alert">
                 {coach.error}
               </p>
             )}
             {answer && (
               <>
-                <p className="type-label text-chalk">Tailr's suggestion</p>
+                <p className="type-label flex items-center gap-1.5 text-teal-deep">
+                  <PenLine className="size-3.5" aria-hidden />
+                  Tailr's suggestion
+                </p>
                 <p className="chalk-mark mt-1.5 text-[0.9375rem] leading-relaxed">
                   {answer.suggestion}
                 </p>
@@ -225,7 +226,7 @@ function BulletRow({
                   </ul>
                 )}
                 {answer.suggestion.includes("[") && (
-                  <p className="mt-3 text-[0.8125rem] text-ink-3">
+                  <p className="mt-3 text-[0.8125rem] text-ink-2">
                     Replace the [brackets] with your real numbers.
                   </p>
                 )}

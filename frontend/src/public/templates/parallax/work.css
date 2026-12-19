@@ -1,0 +1,441 @@
+/* Work: pinned cards that stack on the dark, an index for the rest, the project page. */
+.plx-work {
+  position: relative;
+  z-index: 2;
+  padding: clamp(110px, calc(var(--vh) * 22), 260px) 0
+    clamp(110px, calc(var(--vh) * 14), 180px);
+  background: var(--plx-deep);
+  color: var(--plx-deep-ink);
+}
+.plx-work .plx-label {
+  color: var(--plx-deep-ink-2);
+}
+/* A block, not a grid: a sticky grid item can't leave its own row. */
+.plx-stack {
+  display: block;
+}
+.plx-card {
+  --cp: 0;
+  --pin-top: calc(var(--g) + 64px + var(--i) * 16px);
+  position: sticky;
+  top: var(--pin-top);
+  height: min(calc(var(--vh) * 82), 820px);
+  min-height: 560px;
+  margin-bottom: calc(var(--vh) * 8);
+}
+.plx-card:last-child {
+  margin-bottom: 0;
+}
+.plx-card article {
+  --soft: #5b5851;
+  --rule: rgb(14 14 12 / 0.16);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 18px;
+  height: 100%;
+  padding: 18px;
+  border-radius: clamp(20px, 2.4cqi, 34px);
+  overflow: clip;
+  transform-origin: 50% 0;
+  transform: scale(calc(1 - var(--cp) * 0.07));
+  container-type: inline-size;
+}
+.plx-card article::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: calc(var(--cp) * 0.55);
+  pointer-events: none;
+}
+.plx-c1 article {
+  background: var(--plx-paper);
+  color: #0e0e0c;
+}
+.plx-c2 article {
+  --soft: rgb(14 14 12 / 0.8);
+  --rule: rgb(14 14 12 / 0.24);
+  background: var(--plx-chili);
+  color: #0e0e0c;
+}
+.plx-c3 article {
+  --soft: #a3a095;
+  --rule: rgb(243 240 232 / 0.16);
+  background: var(--plx-deep-2);
+  color: #f3f0e8;
+  box-shadow: inset 0 0 0 1px rgb(243 240 232 / 0.12);
+}
+.plx-c1 :focus-visible,
+.plx-c2 :focus-visible {
+  outline-color: #0e0e0c;
+}
+.plx-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.plx-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-family: var(--pg-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.plx-card-title {
+  font-size: clamp(30px, min(5.3cqi, 11cqi), 88px);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+.plx-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+}
+.plx-card-text {
+  max-width: 44ch;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.plx-card .plx-tags li {
+  border-color: var(--rule);
+  opacity: 1;
+}
+.plx-card-cta {
+  display: none;
+}
+.plx-card article:hover .plx-card-cta span {
+  transform: translateX(6px);
+}
+.plx-card-cta span {
+  display: inline-block;
+  transition: transform 0.4s var(--e-out);
+}
+
+/* The project's own image on a mat, or a card set from its own words. */
+.plx-shot {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(18px, 4cqi, 56px);
+  border-radius: clamp(14px, 1.6cqi, 22px);
+  overflow: clip;
+  background: var(--plx-paper-2);
+}
+.plx-c1 .plx-shot {
+  background: var(--plx-chili);
+}
+.plx-c2 .plx-shot {
+  background: #0e0e0c;
+}
+.plx-c3 .plx-shot {
+  background: var(--plx-paper-2);
+}
+.plx-shot-in {
+  --p: 0.5;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  transform: translate3d(0, calc((var(--p) - 0.5) * -6%), 0);
+}
+.plx-shot img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow:
+    0 30px 60px -20px rgb(0 0 0 / 0.45),
+    0 10px 20px -10px rgb(0 0 0 / 0.3);
+  transition: transform 0.9s var(--e-out);
+}
+.plx-card article:hover .plx-shot img {
+  transform: scale(1.03);
+}
+.plx-shot-type {
+  place-items: stretch;
+  align-content: space-between;
+  color: #0e0e0c;
+}
+.plx-c1 .plx-shot-type {
+  color: #0e0e0c;
+}
+.plx-c2 .plx-shot-type {
+  color: #f3f0e8;
+}
+.plx-shot-initial {
+  font-family: var(--plx-serif);
+  font-style: italic;
+  font-size: clamp(90px, 18cqi, 240px);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+}
+.plx-shot-words {
+  max-width: 24ch;
+  font-size: clamp(20px, 3.2cqi, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.plx-shot-name {
+  font-family: var(--pg-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+@container (min-width: 44rem) {
+  .plx-card article {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: none;
+    gap: clamp(20px, 3cqi, 48px);
+    padding: clamp(20px, 2.6cqi, 40px);
+  }
+  .plx-card-body {
+    justify-content: space-between;
+  }
+  .plx-card-meta {
+    order: -1;
+  }
+  .plx-card-text {
+    -webkit-line-clamp: 5;
+  }
+  .plx-card-cta {
+    display: inline-flex;
+    gap: 8px;
+    margin-top: auto;
+    font-size: 15px;
+  }
+}
+
+/* More work: a plain index. */
+.plx-index {
+  margin-top: clamp(72px, calc(var(--vh) * 12), 140px);
+}
+.plx-index ul {
+  margin-top: 18px;
+  border-top: 1px solid var(--plx-deep-line);
+}
+.plx-index-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 6px 18px;
+  align-items: baseline;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--plx-deep-line);
+  transition:
+    padding 0.5s var(--e-out),
+    color 0.3s;
+}
+.plx-index-row:hover {
+  padding-left: 14px;
+  color: var(--plx-chili);
+}
+.plx-index-n,
+.plx-index-year {
+  font-family: var(--pg-mono);
+  font-size: 12px;
+  color: var(--plx-deep-ink-2);
+}
+.plx-index-name {
+  font-size: clamp(22px, 2.6cqi, 40px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.plx-index-role {
+  grid-column: 2;
+  color: var(--plx-deep-ink-2);
+  font-size: 15px;
+}
+.plx-index-year {
+  display: none;
+}
+.plx-index-arrow {
+  grid-row: 1;
+  grid-column: 3;
+}
+@container (min-width: 48rem) {
+  .plx-index-row {
+    grid-template-columns: 60px minmax(0, 5fr) minmax(0, 4fr) 140px 30px;
+  }
+  .plx-index-role {
+    grid-column: auto;
+  }
+  .plx-index-year {
+    display: block;
+  }
+  .plx-index-arrow {
+    grid-row: auto;
+    grid-column: auto;
+  }
+}
+.plx-work .plx-pill:hover {
+  background: var(--plx-deep-ink);
+  border-color: var(--plx-deep-ink);
+  color: var(--plx-deep);
+}
+
+/* The project page. */
+.plx-project {
+  padding: 120px 0 clamp(96px, calc(var(--vh) * 14), 170px);
+}
+.plx-back {
+  display: inline-flex;
+  gap: 8px;
+  margin-bottom: 48px;
+  font-size: 15px;
+}
+.plx-back:hover {
+  color: var(--pg-accent);
+}
+.plx-ptitle {
+  margin-top: 18px;
+  font-size: clamp(52px, 11cqi, 190px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+}
+.plx-plead {
+  margin-top: 28px;
+  max-width: 34ch;
+  font-size: clamp(22px, 2.4cqi, 36px);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+.plx-pfacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 22px;
+  margin: 44px 0 56px;
+  padding-top: 22px;
+  border-top: 1px solid var(--pg-line);
+}
+.plx-pfacts dd {
+  margin-top: 4px;
+}
+.plx-pfacts a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.plx-shot-lg {
+  height: min(calc(var(--vh) * 78), 820px);
+  min-height: 320px;
+  background: var(--plx-chili);
+}
+.plx-shot-lg.plx-shot-type {
+  background: var(--plx-deep);
+  color: var(--plx-deep-ink);
+}
+.plx-pcase {
+  display: grid;
+  gap: 48px;
+  margin-top: clamp(72px, calc(var(--vh) * 12), 140px);
+}
+.plx-part {
+  display: grid;
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--pg-line);
+}
+.plx-part-body {
+  max-width: 62ch;
+  font-size: 19px;
+  line-height: 1.5;
+}
+.plx-poutcome {
+  font-size: clamp(26px, 3cqi, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.plx-plist {
+  display: grid;
+  gap: 10px;
+}
+.plx-plist li {
+  position: relative;
+  padding-left: 28px;
+}
+.plx-plist li::before {
+  content: "↳";
+  position: absolute;
+  left: 0;
+  color: var(--pg-accent);
+}
+.plx-plist-n {
+  counter-reset: step;
+}
+.plx-plist-n li::before {
+  counter-increment: step;
+  content: counter(step, decimal-leading-zero);
+  font-family: var(--pg-mono);
+  font-size: 12px;
+  top: 0.45em;
+}
+.plx-gallery {
+  display: grid;
+  gap: 20px;
+  margin-top: 64px;
+}
+.plx-gallery .plx-shot {
+  aspect-ratio: 4 / 3;
+}
+.plx-next {
+  display: grid;
+  gap: 12px;
+  margin-top: clamp(80px, calc(var(--vh) * 14), 160px);
+  padding: 32px 0;
+  border-top: 1px solid var(--pg-ink);
+  position: relative;
+}
+.plx-next-name {
+  font-size: clamp(44px, 8cqi, 130px);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  transition: color 0.3s;
+}
+.plx-next:hover .plx-next-name {
+  color: var(--pg-accent);
+}
+.plx-next-arrow {
+  position: absolute;
+  right: 0;
+  top: 32px;
+  font-size: 32px;
+}
+@container (min-width: 48rem) {
+  .plx-part {
+    grid-template-columns: 1fr 2fr;
+  }
+  .plx-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.plx.is-still .plx-card article,
+.plx.is-still .plx-shot-in {
+  transform: none;
+}
+.plx.is-still .plx-card article::after {
+  opacity: 0;
+}

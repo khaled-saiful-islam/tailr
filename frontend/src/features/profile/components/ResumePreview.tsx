@@ -68,7 +68,7 @@ export function ResumePreview({
       <div
         ref={page}
         aria-label="Resume preview"
-        className="absolute left-0 top-0 origin-top-left rounded-doc bg-white text-[#14171f] shadow-sheet"
+        className="absolute left-0 top-0 origin-top-left rounded-doc bg-white text-[#14171f] ring-1 ring-line-strong"
         style={{
           width: PAGE_WIDTH,
           minHeight: PAGE_MIN_HEIGHT,

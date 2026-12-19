@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
+import { CropMarks } from "@/features/profile/components/CropMarks";
 import { cn } from "@/lib/cn";
 
 const WIDTH = { A4: 794, Letter: 816 } as const;
@@ -65,8 +66,9 @@ export function LiveDocument({
       <div
         ref={box}
         className="relative w-full"
-        style={{ height: height * scale }}
+        style={{ height: height * scale, maxWidth: width }}
       >
+        <CropMarks />
         {frames.shown === null && (
           <div className="absolute inset-0 grid place-items-center">
             <Spinner className="size-6 text-ink-3" />
@@ -90,7 +92,7 @@ export function LiveDocument({
           />
         ))}
       </div>
-      <p className="mt-2 text-center text-[0.8125rem] text-ink-3">
+      <p className="mt-2 text-center text-[0.8125rem] text-ink-2">
         {pages === 1 ? "1 page" : `About ${pages} pages`}. Faint lines show
         where pages end.
       </p>

@@ -14,7 +14,7 @@ from datetime import datetime
 
 from app.modules.media.models import StoredImage
 from app.modules.media.schemas import image_url
-from app.modules.profile.document import Bullet, ProfileDocument, YearMonth
+from app.modules.profile.document import Bullet, ProfileDocument, YearMonth, role_line
 from app.modules.public_profile.models import PublicProfile
 from app.modules.public_profile.privacy import safe_location, safe_url
 from app.modules.public_profile.schemas import (
@@ -129,7 +129,7 @@ def build_page(
                 id=project.id,
                 path=paths[project.id],
                 name=project.name,
-                role=project.role,
+                role=role_line(project.role, project.ongoing, "Ongoing"),
                 url=safe_url(project.url),
                 summary=project.summary,
                 bullets=_lines(project.bullets),

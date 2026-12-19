@@ -128,7 +128,7 @@ def _row(portfolio: PortfolioContent, **settings: object) -> PublicProfile:
         user_id=uuid.uuid4(),
         slug="nur-aina-rahman",
         visibility="public",
-        template="salon",
+        template="bento",
         appearance="auto",
         settings=PageSettings(portfolio=portfolio, **settings).model_dump(mode="json"),  # type: ignore[arg-type]
         version=1,

@@ -15,6 +15,17 @@ describe("profile document helpers", () => {
     expect(doc.experiences[0]!.id).toHaveLength(12);
   });
 
+  it("keeps whether a project is still going on, through load and save", () => {
+    const doc = normalize({
+      projects: [
+        { name: "Jawi transliterator", ongoing: true },
+        { name: "Old thesis", ongoing: false },
+      ],
+    });
+    expect(doc.projects.map((p) => p.ongoing)).toEqual([true, false]);
+    expect(toApi(doc).projects?.[0]?.ongoing).toBe(true);
+  });
+
   it("keeps half-filled items out of saves and trims text", () => {
     const doc = normalize(undefined);
     const draftRole = { ...emptyExperience(), title: "Engineer" }; // no company yet

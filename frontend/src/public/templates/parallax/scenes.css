@@ -1,0 +1,502 @@
+/* About, the chili band, achievements, kind words and the experience rail. */
+
+/* Words that light up as they pass: `--p` is the paragraph's progress. */
+.plx-lit {
+  --p: 0;
+}
+.plx-w {
+  opacity: clamp(
+    0.16,
+    calc(((var(--p) - 0.14) * 2.6 * (var(--n) + 8) - var(--i)) / 8),
+    1
+  );
+}
+
+.plx-about {
+  position: relative;
+  z-index: 1;
+  padding: clamp(96px, calc(var(--vh) * 18), 200px) 0
+    clamp(80px, calc(var(--vh) * 14), 170px);
+  background: var(--pg);
+}
+.plx-statement {
+  margin-top: 36px;
+  max-width: 26ch;
+  font-size: clamp(30px, 4.6cqi, 74px);
+  line-height: 1.06;
+  letter-spacing: -0.042em;
+  font-weight: 450;
+  text-wrap: pretty;
+}
+.plx-about-grid {
+  display: grid;
+  gap: 40px;
+  margin-top: clamp(56px, calc(var(--vh) * 10), 120px);
+  padding-top: 28px;
+  border-top: 1px solid var(--pg-line);
+}
+.plx-about-copy {
+  display: grid;
+  gap: 16px;
+  max-width: 56ch;
+  font-size: 18px;
+  color: var(--pg-ink-2);
+}
+.plx-now .plx-label {
+  margin-right: 8px;
+  color: var(--pg-accent);
+}
+.plx-facts {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+.plx-facts dd {
+  margin-top: 4px;
+  font-size: 16px;
+}
+.plx-about-tags {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.plx-about-tags .plx-tags + .plx-label {
+  margin-top: 14px;
+}
+@container (min-width: 48rem) {
+  .plx-statement {
+    margin-left: 16.66%;
+  }
+  .plx-about-grid {
+    grid-template-columns: 5fr 3fr 4fr;
+    margin-left: 16.66%;
+  }
+}
+
+/* The chili band: what they do, running across in two directions. */
+.plx-skills {
+  position: relative;
+  z-index: 5;
+  padding: clamp(64px, calc(var(--vh) * 10), 110px) 0
+    clamp(56px, calc(var(--vh) * 9), 100px);
+  background: var(--plx-chili);
+  color: var(--plx-on-chili);
+  overflow: clip;
+}
+.plx-skills .plx-label {
+  color: var(--plx-on-chili);
+}
+.plx-skills .plx-dot-label::before {
+  background: var(--plx-on-chili);
+}
+.plx-skills-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  margin-bottom: clamp(28px, calc(var(--vh) * 5), 56px);
+  font-family: var(--pg-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.plx-band {
+  --skew: 0deg;
+  transform: skewX(var(--skew));
+}
+.plx-marquee {
+  overflow: clip;
+  white-space: nowrap;
+}
+.plx-track {
+  display: flex;
+  width: max-content;
+  animation: plx-marquee 38s linear infinite;
+}
+.plx-track-rev {
+  animation-direction: reverse;
+  animation-duration: 46s;
+}
+.plx-run {
+  display: flex;
+}
+.plx-run-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36em;
+  padding-right: 0.36em;
+}
+.plx-star {
+  font-size: 0.5em;
+}
+.plx-band-sans {
+  font-size: clamp(54px, 10cqi, 168px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+}
+.plx-band-serif {
+  font-family: var(--plx-serif);
+  font-style: italic;
+  font-size: clamp(40px, 6.6cqi, 112px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.plx-areas {
+  display: grid;
+  gap: 0;
+  margin-top: clamp(48px, calc(var(--vh) * 8), 96px);
+  border-top: 1px solid rgb(14 14 12 / 0.24);
+}
+.plx-areas > li {
+  display: grid;
+  gap: 10px;
+  padding: 26px 0;
+  border-bottom: 1px solid rgb(14 14 12 / 0.24);
+}
+.plx-area-n {
+  font-family: var(--pg-mono);
+  font-size: 12px;
+}
+.plx-areas h3 {
+  font-size: clamp(26px, 2.6cqi, 40px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.plx-areas p {
+  max-width: 52ch;
+  font-size: 16px;
+}
+@container (min-width: 48rem) {
+  .plx-areas > li {
+    grid-template-columns: 1fr 5fr 6fr;
+    align-items: baseline;
+    column-gap: 28px;
+  }
+  .plx-areas > li > p,
+  .plx-areas > li > .plx-tags {
+    grid-column: 3;
+  }
+  .plx-areas > li > h3 {
+    grid-row: span 2;
+  }
+}
+
+/* Achievements: big numbers, then a ledger. */
+.plx-wins {
+  position: relative;
+  z-index: 1;
+  padding: clamp(96px, calc(var(--vh) * 16), 190px) 0;
+  background: var(--pg);
+}
+.plx-figs {
+  display: grid;
+  gap: 32px;
+}
+.plx-figs li {
+  display: grid;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--pg-ink);
+}
+.plx-fig {
+  font-size: clamp(56px, 5.6cqi, 96px);
+  white-space: nowrap;
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.plx-fig-label {
+  max-width: 26ch;
+  color: var(--pg-ink-2);
+}
+.plx-rows {
+  margin-top: clamp(56px, calc(var(--vh) * 10), 110px);
+  border-top: 1px solid var(--pg-line);
+}
+.plx-rows li {
+  display: grid;
+  gap: 4px 24px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--pg-line);
+}
+.plx-row-year {
+  font-family: var(--pg-mono);
+  font-size: 12px;
+  color: var(--pg-ink-3);
+}
+.plx-row-title {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.plx-row-title a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.plx-row-meta {
+  color: var(--pg-ink-3);
+}
+@container (min-width: 48rem) {
+  .plx-figs {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 28px;
+  }
+  .plx-rows li {
+    grid-template-columns: 1fr 5fr 6fr;
+    align-items: baseline;
+  }
+}
+
+/* Kind words. */
+.plx-quotes {
+  position: relative;
+  z-index: 1;
+  padding: clamp(96px, calc(var(--vh) * 16), 190px) 0;
+  background: var(--pg-2);
+}
+.plx-quote-lead {
+  margin-top: 36px;
+}
+.plx-quote-text {
+  max-width: 24ch;
+  font-family: var(--plx-serif);
+  font-style: italic;
+  font-size: clamp(32px, 4.8cqi, 80px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+.plx-quotes figcaption {
+  display: grid;
+  gap: 2px;
+  margin-top: 28px;
+}
+.plx-quotes figcaption span {
+  color: var(--pg-ink-3);
+  font-size: 15px;
+}
+.plx-quote-grid {
+  display: grid;
+  gap: 28px;
+  margin-top: clamp(56px, calc(var(--vh) * 10), 110px);
+}
+.plx-quote-grid li {
+  padding-top: 20px;
+  border-top: 1px solid var(--pg-line);
+}
+.plx-quote-grid blockquote {
+  font-size: 20px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+@container (min-width: 48rem) {
+  .plx-quote-lead {
+    margin-left: 16.66%;
+  }
+  .plx-quote-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-left: 16.66%;
+  }
+}
+
+/* Experience: a sheet that slides over the work, a pinned year, a filling rail. */
+.plx-xp {
+  --radius: clamp(28px, 4cqi, 64px);
+  position: relative;
+  z-index: 4;
+  margin-top: calc(var(--radius) * -1);
+  padding: clamp(96px, calc(var(--vh) * 16), 180px) 0
+    clamp(96px, calc(var(--vh) * 15), 170px);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--pg-2);
+}
+.plx-xp-main {
+  display: grid;
+  gap: 48px;
+}
+.plx-xp-aside {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+.plx-xp-year {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.plx-reel {
+  display: flex;
+  font-size: clamp(72px, 10cqi, 170px);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  height: 1em;
+  overflow: clip;
+  color: var(--pg-accent);
+  font-variant-numeric: tabular-nums;
+}
+.plx-reel-col {
+  display: block;
+  height: 1em;
+  overflow: clip;
+}
+.plx-reel-digits {
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(0, calc(var(--d) * -1em), 0);
+  transition: transform 1.1s var(--e-out);
+}
+.plx-reel-digits span {
+  display: block;
+  height: 1em;
+}
+.plx-xp-sum {
+  font-size: 16px;
+  color: var(--pg-ink-2);
+}
+.plx-xp-list {
+  --p: 0;
+  position: relative;
+  display: grid;
+  gap: clamp(40px, calc(var(--vh) * 7), 80px);
+  padding-left: clamp(26px, 3cqi, 52px);
+}
+.plx-xp-list::before,
+.plx-xp-list::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.4em;
+  bottom: 0;
+  width: 1px;
+  background: var(--pg-line);
+}
+.plx-xp-list::after {
+  left: -0.5px;
+  width: 2px;
+  background: var(--pg-accent);
+  transform-origin: 50% 0;
+  transform: scaleY(var(--p));
+}
+.plx-xp-list > li {
+  position: relative;
+  opacity: 0.5;
+  transition: opacity 0.5s var(--e-out);
+}
+.plx-xp-list > li.is-on {
+  opacity: 1;
+}
+.plx-xp-list > li::before {
+  content: "";
+  position: absolute;
+  left: calc(clamp(26px, 3cqi, 52px) * -1 - 4.5px);
+  top: 0.35em;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pg-2);
+  border: 1px solid var(--pg-ink-3);
+}
+.plx-xp-list > li.is-on::before {
+  background: var(--pg-accent);
+  border-color: var(--pg-accent);
+}
+.plx-xp-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--pg-mono);
+  font-size: 12px;
+  color: var(--pg-ink-3);
+}
+.plx-live,
+.plx-xp-kind {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.plx-live {
+  background: var(--pg-accent);
+  color: var(--pg-accent-ink);
+}
+.plx-xp-kind {
+  border: 1px solid var(--pg-line);
+}
+.plx-xp-title {
+  margin-top: 10px;
+  font-size: clamp(26px, 2.8cqi, 44px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.plx-xp-org {
+  margin-top: 6px;
+  color: var(--pg-ink-2);
+}
+.plx-xp-lines {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  max-width: 54ch;
+  font-size: 16px;
+  color: var(--pg-ink-2);
+}
+.plx-xp-lines li {
+  position: relative;
+  padding-left: 26px;
+}
+.plx-xp-lines li::before {
+  content: "↳";
+  position: absolute;
+  left: 0;
+  color: var(--pg-accent);
+}
+@container (min-width: 48rem) {
+  .plx-xp-main {
+    grid-template-columns: 5fr 1fr 6fr;
+  }
+  .plx-xp-aside {
+    --pin-top: calc(var(--vh) * 14);
+    position: sticky;
+    top: var(--pin-top);
+    align-self: start;
+  }
+  .plx-xp-list {
+    grid-column: 3;
+  }
+}
+
+/* Still: every word lit, every entry full, no moving rows. */
+.plx.is-still .plx-w,
+.plx.is-still .plx-xp-list > li {
+  opacity: 1;
+}
+.plx.is-still .plx-xp-list::after {
+  transform: none;
+}
+.plx.is-still .plx-band {
+  transform: none;
+}
+.plx.is-still .plx-track {
+  animation: none;
+  width: auto;
+}
+.plx.is-still .plx-run {
+  flex-wrap: wrap;
+  white-space: normal;
+  padding-inline: var(--g);
+}
+.plx.is-still .plx-run + .plx-run {
+  display: none;
+}
+.plx.is-still .plx-band-sans {
+  font-size: clamp(34px, 6.4cqi, 112px);
+}
+.plx.is-still .plx-band-serif {
+  font-size: clamp(28px, 4.6cqi, 80px);
+}

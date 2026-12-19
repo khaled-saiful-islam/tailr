@@ -1,0 +1,178 @@
+{% extends "_base.html" %}
+{% from "_parts.html" import contact_icon, contact_text, project_link %}
+{#
+  Awesome: the Awesome-CV archetype (posquit0). A centred header with the given names in a
+  light weight and the family name in bold, the headline in tracked capitals in the accent,
+  contact details with icons between pipes. Section titles print their first three letters
+  in the accent and run a hairline to the margin. Each entry: organisation in bold with its
+  dates in accent italic, position in tracked capitals with the place in grey italic.
+  Skills as a right-aligned label table; certificates as a dated table. Every page carries
+  a footer: the month the PDF was made, the name, the page number.
+  One column of reading order. Source Sans 3, static instances (real fonts in the PDF).
+#}
+{% macro title(label) -%}
+<h2><span class="t"><span class="lead">{{ label[:3] }}</span>{{ label[3:] }}</span></h2>
+{%- endmacro %}
+{% set words = name.split() %}
+{% set links = contact | rejectattr("kind", "equalto", "location") | list %}
+{% set places = contact | selectattr("kind", "equalto", "location") | list %}
+{% set has_skills = show.skills and skill_groups %}
+{% set has_languages = show.languages and languages %}
+
+{% block page %}margin: 13mm 16mm 5.6mm;
+  @bottom-right { content: counter(page); vertical-align: top; margin-top: -2.68mm; font: 400 7.6pt/1 "Source Sans 3", Arial, sans-serif; color: #8a8a8a; }
+{% endblock %}
+{% block screen %}padding: 13mm 16mm 15mm;{% endblock %}
+{% block style %}
+:root { --ink: #2b2b2b; --ink-2: #4a4a4a; --ink-3: #747474; --line: #cfcfcf; }
+/* Source Sans has a narrow word space; a touch more keeps words apart for text extractors. */
+body { font-family: "Source Sans 3", "Source Sans Pro", Arial, sans-serif; font-size: calc(var(--fs) * 0.94); line-height: 1.4; word-spacing: 0.03em; }
+
+/* Header */
+header { text-align: center; }
+header.with-photo { display: grid; grid-template-columns: 24mm minmax(0, 1fr) 24mm; column-gap: 5mm; align-items: center; }
+.photo { display: block; width: 24mm; height: 24mm; border-radius: 50%; object-fit: cover; }
+h1 { font-size: 30pt; line-height: 1; letter-spacing: -0.006em; word-spacing: 0.06em; }
+h1 .given { font-weight: 300; color: #555; }
+h1 .family { font-weight: 700; }
+.position { margin-top: 2.2mm; font-size: 8.8pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+.address { margin-top: 1mm; font-size: 8.8pt; font-style: italic; color: var(--ink-3); }
+.social { margin-top: 1.6mm; font-size: 8.6pt; color: var(--ink-2); }
+.social .item { white-space: nowrap; }
+.social .sep { color: var(--line); margin: 0 2.2mm; }
+.social .icon { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.18em; margin-right: 1.1mm; color: var(--ink); }
+
+/* Section title: the first three letters in the accent, then a hairline to the margin. */
+h2 { display: flex; align-items: center; gap: 2.4mm; margin: calc(4mm * var(--g)) 0 calc(1.8mm * var(--g)); font-size: 13.6pt; font-weight: 700; line-height: 1.1; }
+h2 .lead { color: var(--accent); }
+h2::after { content: ""; flex: 1; height: 0.7pt; background: var(--line); margin-top: 1mm; }
+h2 + * { break-before: avoid; }
+.summary { color: var(--ink-2); font-size: 1.02em; line-height: 1.46; text-wrap: pretty; }
+
+/* Entries */
+.entry + .entry { margin-top: calc(2.4mm * var(--g)); }
+.head { break-inside: avoid; break-after: avoid; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; }
+.row > :last-child { flex: none; white-space: nowrap; text-align: right; }
+.org { font-size: 10.6pt; font-weight: 700; }
+.when { font-size: 9pt; font-style: italic; color: var(--accent); }
+/* Tracked capitals, not synthesised small capitals: a synthesised capital is a different size,
+   and extractors split the word at it ("S enior"). */
+.pos { margin-top: 0.2mm; font-size: 8.3pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #5d5d5d; }
+.pos.plain { text-transform: none; letter-spacing: 0; font-size: 9.4pt; }
+.pos.inline { margin-left: 1.2mm; font-size: 8.1pt; }
+.where { font-size: 8.8pt; font-style: italic; color: var(--ink-3); }
+.items { margin-top: calc(0.9mm * var(--g)); }
+/* Markers are empty inline boxes, not positioned ones: a positioned element is painted after the
+   page's other text, which would put every bullet at the end of the PDF's text order. */
+.items li { padding-left: 4.4mm; margin-top: calc(0.3mm * var(--g)); color: var(--ink-2); line-height: 1.36; text-wrap: pretty; break-inside: avoid; }
+.items li::before { content: ""; display: inline-block; width: 1.1mm; height: 1.1mm; margin: 0 2.1mm 0 -3.2mm; vertical-align: 0.2em; border-radius: 50%; background: #6b6b6b; }
+/* A heading keeps its first two lines; a last line never starts a page alone. */
+.head + .items li:first-child, .items li:nth-child(2), .items li:last-child { break-before: avoid; }
+
+/* Skills: right-aligned labels, then the list. */
+.table { display: grid; grid-template-columns: 31mm minmax(0, 1fr); column-gap: 4.5mm; row-gap: calc(1.1mm * var(--g)); }
+.table dt { text-align: right; font-weight: 700; font-size: 9.8pt; }
+.table dd { color: var(--ink-2); }
+/* Certificates: date, name, issuer. */
+.honors { display: grid; grid-template-columns: 17mm minmax(0, 1fr) auto; column-gap: 4mm; row-gap: calc(0.8mm * var(--g)); align-items: baseline; }
+.honors .date { font-style: italic; color: var(--ink-3); font-size: 9pt; }
+.honors .name { font-weight: 600; }
+.honors .issuer { font-style: italic; color: var(--ink-3); font-size: 9pt; text-align: right; }
+
+/* The running footer. Fixed, so it prints on every page, and painted after the page's text, so
+   a parser meets it last (a page margin box would come first). The body keeps a strip free for it
+   at the foot of every page. Only the page number, which a margin box alone can count, is one. */
+.footer { display: none; position: fixed; left: 0; right: 0; bottom: 0; justify-content: space-between; font-size: 7.6pt; line-height: 1; word-spacing: 0.08em; color: #8a8a8a; }
+.footer .date { font-style: italic; }
+.footer span { flex: 1; }
+.footer .who { text-align: center; }
+@media print {
+  body { padding-bottom: 9.4mm; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .footer { display: flex; }
+}
+{% endblock %}
+
+{% block body %}
+<header{% if photo %} class="with-photo"{% endif %}>
+  {% if photo %}<img class="photo" src="{{ photo }}" alt="" />{% endif %}
+  <div>
+    <h1>{% if words | length > 1 %}<span class="given">{{ words[:-1] | join(" ") }}</span> {% endif %}<span class="family">{{ words[-1] if words else "" }}</span></h1>
+    {% if headline %}<p class="position">{{ headline }}</p>{% endif %}
+    {% if places %}<p class="address">{% for item in places %}{{ item.text }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+    {% if links %}
+    <p class="social">{% for item in links %}<span class="item">{{ contact_icon(item) }}{{ contact_text(item) }}</span>{% if not loop.last %}<span class="sep">|</span>{% endif %}{% endfor %}</p>
+    {% endif %}
+  </div>
+  {% if photo %}<div></div>{% endif %}
+</header>
+
+{% if show.summary and summary %}
+<section>
+  {{ title(labels.summary) }}
+  <p class="summary">{{ summary }}</p>
+</section>
+{% endif %}
+
+{% if show.experience and roles %}
+<section>
+  {{ title(labels.experience) }}
+  {% for role in roles %}
+  <div class="entry">
+    <div class="head">
+      <div class="row"><h3 class="org">{{ role.company }}</h3><p class="when">{{ role.dates }}</p></div>
+      <div class="row"><p class="pos">{{ role.title }}</p><p class="where">{{ role.location or "" }}</p></div>
+    </div>
+    {% if role.bullets %}<ul class="items">{% for bullet in role.bullets %}<li>{{ bullet }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if show.projects and projects %}
+<section>
+  {{ title(labels.projects) }}
+  {% for project in projects %}
+  <div class="entry">
+    <div class="head row"><h3 class="org">{{ project.name }}{% if project.role %} <span class="pos inline">{{ project.role }}</span>{% endif %}</h3>{% if project.url %}{{ project_link(project, "when") }}{% else %}<span></span>{% endif %}</div>
+    {% if project.bullets %}<ul class="items">{% for bullet in project.bullets %}<li>{{ bullet }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if has_skills or has_languages %}
+<section class="keep">
+  {{ title(labels.skills if has_skills else labels.languages) }}
+  <dl class="table">
+    {% if has_skills %}{% for group in skill_groups %}<dt>{{ group.label }}</dt><dd>{{ group.names | join(", ") }}</dd>{% endfor %}{% endif %}
+    {% if has_languages %}<dt>{{ labels.languages }}</dt><dd>{% for language in languages %}{{ language.name }}{% if language.level %} ({{ language.level | lower }}){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+  </dl>
+</section>
+{% endif %}
+
+{% if show.education and education %}
+<section>
+  {{ title(labels.education) }}
+  {% for item in education %}
+  <div class="entry">
+    <div class="head">
+      <div class="row"><h3 class="org">{{ item.institution or item.title }}</h3><p class="when">{{ item.dates }}</p></div>
+      {% if item.institution or item.grade %}<div class="row"><p class="pos plain">{{ item.title if item.institution else "" }}</p><p class="where">{{ item.grade or "" }}</p></div>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if show.certifications and certifications %}
+<section class="keep">
+  {{ title(labels.certifications) }}
+  <div class="honors">
+    {% for cert in certifications %}<p class="date">{{ cert.date }}</p><p class="name">{{ cert.name }}</p><p class="issuer">{{ cert.issuer or "" }}</p>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<footer class="footer"><span class="date">{{ generated }}</span> <span class="who">{% if name %}{{ name }} · {{ labels.resume }}{% endif %}</span> <span></span></footer>
+{% endblock %}

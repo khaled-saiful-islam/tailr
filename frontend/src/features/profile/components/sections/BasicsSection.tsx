@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { removeById, updateById } from "@/lib/list";
 import { useWriteSummary } from "../../api";
 import { newId } from "../../types";
-import { TextField } from "../editor/primitives";
+import { AddButton, TextField } from "../editor/primitives";
 import type { SectionProps } from "./types";
 
 export function BasicsSection({ doc, update }: SectionProps) {
@@ -98,8 +98,8 @@ export function SummarySection({ doc, update }: SectionProps) {
       <p
         className={
           words > 0 && (words < 20 || words > 140)
-            ? "mt-2 text-[0.8125rem] text-fit-stretch"
-            : "mt-2 text-[0.8125rem] text-ink-3"
+            ? "mt-2 text-[0.8125rem] font-semibold text-pink-deep"
+            : "mt-2 text-[0.8125rem] text-ink-2"
         }
       >
         {words} {words === 1 ? "word" : "words"}. Aim for 40 to 80.
@@ -110,13 +110,14 @@ export function SummarySection({ doc, update }: SectionProps) {
         </p>
       )}
       {writer.error && (
-        <p role="alert" className="mt-3 text-[0.9375rem] text-pin">
+        <p role="alert" className="mt-3 text-[0.9375rem] text-pink-deep">
           {writer.error}
         </p>
       )}
       {draft && (
-        <div className="mt-5 border-y border-chalk/40 py-4">
-          <p className="type-label text-chalk">
+        <div className="mt-5">
+          <p className="type-label flex items-center gap-1.5 text-teal-deep">
+            <PenLine className="size-3.5" aria-hidden />
             Tailr wrote this from your profile
           </p>
           <p className="chalk-mark mt-2 leading-relaxed">{draft.summary}</p>
@@ -156,26 +157,28 @@ function Links({
   const [open, setOpen] = useState(false);
   const bodyId = useId();
   return (
-    <div className="mt-6 border-t border-line pt-2">
+    <div className="rule-dots-top mt-6 pt-2">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={bodyId}
-        className="flex items-center gap-2 py-2 text-[0.9375rem] font-semibold text-ink-2 hover:text-ink"
+        className="flex min-h-11 flex-wrap items-center gap-x-2 py-2 text-[0.9375rem] font-semibold text-ink hover:underline hover:decoration-pink hover:decoration-2 hover:underline-offset-[0.3em]"
       >
         <ChevronDown
           className={cn(
-            "size-4 text-ink-3 transition-transform duration-200 motion-reduce:transition-none",
+            "size-4 text-ink-2 transition-transform duration-200 motion-reduce:transition-none",
             open && "rotate-180",
           )}
           aria-hidden
         />
         Links
         {links.length > 0 && (
-          <span className="type-figure text-ink-3">{links.length}</span>
+          <span className="type-figure text-[1.0625rem] text-ink-2">
+            {links.length}
+          </span>
         )}
-        <span className="font-normal text-ink-3">
+        <span className="font-normal text-ink-2">
           LinkedIn, portfolio, GitHub
         </span>
       </button>
@@ -222,15 +225,13 @@ function Links({
               </li>
             ))}
           </ul>
-          <button
-            type="button"
+          <AddButton
             onClick={() =>
               onChange([...links, { id: newId(), label: "", url: "" }])
             }
-            className="-ml-2 mt-2 inline-flex h-10 items-center rounded-control px-2 text-[0.9375rem] font-semibold text-chalk hover:bg-chalk-soft"
           >
-            + Add a link
-          </button>
+            Add a link
+          </AddButton>
         </div>
       )}
     </div>

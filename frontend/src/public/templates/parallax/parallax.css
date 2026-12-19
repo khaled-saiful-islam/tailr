@@ -1,0 +1,433 @@
+/*
+ * Parallax: a cinematic one-page scroll. Warm paper and near-black ink, one chili
+ * accent, a grotesk for everything and a serif italic for the odd word.
+ * Scenes read `--p` (0–1), written by scenes.ts from whatever scrolls the page.
+ * Heights use `--vh` (the visible height, the preview's box in the editor), widths
+ * use container units, so the editor's preview gets the same layout a screen would.
+ */
+@import "@fontsource-variable/newsreader/standard-italic.css";
+
+[data-template="parallax"][data-template="parallax"] {
+  --pg: #eeebe3;
+  --pg-2: #f6f4ee;
+  --pg-ink: #0e0e0c;
+  --pg-ink-2: #3a3833;
+  --pg-ink-3: #5b5851;
+  --pg-line: rgb(14 14 12 / 0.14);
+  --pg-accent: #b32d0a;
+  --pg-accent-2: #ff4a1c;
+  --pg-accent-3: #0e0e0c;
+  --pg-accent-ink: #ffffff;
+  --pg-grid: transparent;
+  --pg-display: "Host Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --pg-body: "Host Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --pg-mono: "Martian Mono Variable", ui-monospace, monospace;
+
+  --plx-serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --plx-deep: #0e0e0c;
+  --plx-deep-2: #1b1b18;
+  --plx-deep-ink: #f3f0e8;
+  --plx-deep-ink-2: #a3a095;
+  --plx-deep-line: rgb(243 240 232 / 0.16);
+  --plx-chili: #ff4a1c;
+  --plx-on-chili: #0e0e0c;
+  --plx-paper: #eeebe3;
+  --plx-paper-2: #e2ded3;
+  --plx-mono-bg: #0e0e0c;
+  --plx-mono-ink: #ff4a1c;
+  --plx-sign: #2b2a26;
+}
+[data-template="parallax"][data-template="parallax"][data-mode="dark"] {
+  --pg: #0e0e0c;
+  --pg-2: #191916;
+  --pg-ink: #f3f0e8;
+  --pg-ink-2: #c9c5bb;
+  --pg-ink-3: #a3a095;
+  --pg-line: rgb(243 240 232 / 0.14);
+  --pg-accent: #ff6a3d;
+  --pg-accent-2: #ff4a1c;
+  --pg-accent-3: #f3f0e8;
+  --pg-accent-ink: #0e0e0c;
+
+  --plx-deep: #070706;
+  --plx-deep-2: #1b1b18;
+  --plx-mono-bg: #eeebe3;
+  --plx-mono-ink: #b32d0a;
+  --plx-sign: #262521;
+}
+
+/* Where a pinned scene sits; registered so scenes.ts can read it in pixels. */
+@property --pin-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.plx[data-scaled] [data-plx-pin] {
+  position: relative;
+  top: 0;
+  transform: translate3d(0, var(--pin, 0px), 0);
+}
+
+.plx {
+  --g: clamp(18px, 2.8cqi, 40px);
+  --vh: 1vh;
+  --e-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --e-io: cubic-bezier(0.77, 0, 0.18, 1);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: max(100%, calc(var(--vh) * 100));
+  background: var(--pg);
+  color: var(--pg-ink);
+  font-family: var(--pg-body);
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+.plx :focus-visible {
+  outline: 2px solid var(--pg-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.plx img {
+  display: block;
+  max-width: 100%;
+}
+.plx-wrap {
+  width: 100%;
+  max-width: 1560px;
+  margin-inline: auto;
+  padding-inline: var(--g);
+}
+.plx-main {
+  flex: 1;
+}
+.plx-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.plx-label {
+  font-family: var(--pg-mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--pg-ink-3);
+}
+.plx-dot-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.plx-dot-label::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--plx-chili);
+}
+.plx-head {
+  display: grid;
+  gap: 18px;
+  margin-bottom: clamp(40px, calc(var(--vh) * 8), 96px);
+}
+.plx-h2 {
+  font-family: var(--pg-display);
+  font-size: clamp(48px, 9.6cqi, 156px);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+.plx-count {
+  font-family: var(--pg-mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  vertical-align: top;
+  position: relative;
+  top: 0.6em;
+  margin-left: 0.5em;
+  opacity: 0.7;
+}
+.plx-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.plx-tags li {
+  padding: 5px 12px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 1.3;
+  opacity: 0.86;
+}
+.plx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 15px;
+  transition:
+    background 0.35s var(--e-out),
+    color 0.35s var(--e-out),
+    border-color 0.35s var(--e-out);
+}
+.plx-pill:hover {
+  background: var(--pg-ink);
+  border-color: var(--pg-ink);
+  color: var(--pg);
+}
+.plx-all {
+  margin-top: 40px;
+}
+
+/* Top bar: inverts over whatever it passes, so it reads on paper, ink and photos. */
+.plx-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 0;
+  color: #f1eee6;
+  mix-blend-mode: difference;
+}
+.plx-top-in {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 76px;
+  padding-inline: var(--g);
+}
+.plx-brand {
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.plx-nav {
+  display: none;
+  margin-left: auto;
+}
+.plx-nav ul,
+.plx-menu ul {
+  display: flex;
+  gap: 30px;
+}
+.plx-roll {
+  display: inline-block;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.3;
+  vertical-align: top;
+}
+.plx-roll span {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.55s var(--e-out);
+}
+.plx-roll span::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 100%;
+}
+.plx-roll:hover span {
+  transform: translateY(-100%);
+}
+.plx-roll.is-on {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.plx-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.plx-top-cv {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--pg-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.plx-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.plx-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.plx-menu {
+  position: sticky;
+  top: 0;
+  z-index: 39;
+  height: 0;
+}
+.plx-menu ul {
+  position: absolute;
+  inset: 0 0 auto;
+  flex-direction: column;
+  gap: 4px;
+  padding: 88px var(--g) 28px;
+  background: var(--plx-deep);
+  color: var(--plx-deep-ink);
+  border-radius: 0 0 28px 28px;
+}
+.plx-menu .plx-roll {
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+@container (min-width: 48rem) {
+  .plx-nav,
+  .plx-top-cv {
+    display: flex;
+  }
+  .plx-nav {
+    margin-left: auto;
+  }
+  .plx-top-actions {
+    margin-left: 12px;
+  }
+  .plx-menu-btn,
+  .plx-menu {
+    display: none;
+  }
+}
+
+/* The greeting: the person's own languages, then the curtain lifts. */
+.plx-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--plx-deep);
+  color: var(--plx-deep-ink);
+  transition:
+    transform 0.95s var(--e-io),
+    border-radius 0.95s var(--e-io);
+}
+.plx-intro.is-leaving {
+  transform: translateY(-105%);
+  border-radius: 0 0 50% 50% / 0 0 18% 18%;
+}
+.plx-intro p {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: clamp(40px, 6cqi, 72px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.plx-intro-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--plx-chili);
+}
+
+/* Footer: the signature, then the small print. */
+.plx-foot {
+  position: relative;
+  z-index: 6;
+  padding: 0 var(--g) 28px;
+  background: var(--plx-deep);
+  color: var(--plx-deep-ink);
+  overflow: hidden;
+}
+.plx-sign {
+  font-size: 21cqi;
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.07em;
+  color: var(--plx-sign);
+  white-space: nowrap;
+  padding-top: 0.1em;
+  margin-left: -0.04em;
+}
+.plx-sign-dot {
+  color: var(--plx-chili);
+}
+.plx-foot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 28px;
+  margin-top: 36px;
+  padding-top: 22px;
+  border-top: 1px solid var(--plx-deep-line);
+  font-size: 14px;
+}
+.plx-foot-grid dt {
+  font-family: var(--pg-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--plx-deep-ink-2);
+  margin-bottom: 6px;
+}
+.plx-foot-links dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.plx-foot a:hover {
+  color: var(--plx-chili);
+}
+.plx-foot :focus-visible,
+.plx-contact :focus-visible,
+.plx-work :focus-visible {
+  outline-color: var(--plx-chili);
+}
+.plx-foot-made {
+  align-self: end;
+}
+@container (min-width: 48rem) {
+  .plx-foot-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .plx-foot-made {
+    justify-self: end;
+  }
+}
+
+/* Phone bar. */
+.plx-mbar {
+  background: var(--plx-deep);
+  color: var(--plx-deep-ink);
+  border-top: 1px solid var(--plx-deep-line);
+}
+.plx-mbar-primary {
+  border-radius: 999px;
+  background: var(--plx-chili);
+  color: var(--plx-on-chili);
+  font-weight: 500;
+}
+.plx-mbar-secondary {
+  border-radius: 999px;
+  border: 1px solid var(--plx-deep-line);
+}

@@ -27,7 +27,7 @@ export function InboxPanel() {
       {inbox.isPending ? (
         <Spinner className="size-6 text-ink-3" />
       ) : inbox.isError ? (
-        <p className="text-pin">{inbox.error.message}</p>
+        <p className="text-pink-deep">{inbox.error.message}</p>
       ) : inbox.data.items.length === 0 ? (
         <p className="text-ink-2">
           No messages yet. Share your website to start the conversation.
@@ -39,7 +39,7 @@ export function InboxPanel() {
               key={message.id}
               className={cn(
                 "border-b border-line py-4",
-                !message.read && "bg-tape-soft/40 px-3",
+                !message.read && "bg-pink-tint/60 px-3",
               )}
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -58,7 +58,7 @@ export function InboxPanel() {
                 </div>
                 <div className="flex items-center gap-1">
                   {message.flagged && (
-                    <span className="inline-flex items-center gap-1 rounded-[3px] bg-pin-soft px-1.5 py-0.5 text-[0.75rem] font-semibold text-pin">
+                    <span className="inline-flex items-center gap-1 rounded-[3px] bg-pink-tint px-1.5 py-0.5 text-[0.75rem] font-semibold text-pink-deep">
                       <Flag className="size-3" aria-hidden /> Looks like spam
                     </span>
                   )}

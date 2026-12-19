@@ -7,12 +7,12 @@
 @import "@fontsource-variable/martian-mono/standard.css";
 @import "@fontsource-variable/newsreader/standard.css";
 @import "@fontsource-variable/schibsted-grotesk";
-@import "@fontsource-variable/syne";
-@import "@fontsource-variable/instrument-sans/standard.css";
 @import "@fontsource-variable/unbounded";
 @import "@fontsource-variable/figtree";
 @import "@fontsource-variable/bricolage-grotesque/standard.css";
 @import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/host-grotesk";
 
 [data-template] {
   background: var(--pg);
@@ -54,8 +54,8 @@
   --pg-grid: rgb(127 178 255 / 0.08);
 }
 
-/* Broadsheet: the front page of a quality paper. Ink, newsprint and jade. */
-[data-template="broadsheet"] {
+/* Not a template: the shared CV viewer and the "not available" page. Ink and newsprint. */
+[data-template="plain"] {
   --pg: #f7f7f5;
   --pg-2: #ffffff;
   --pg-ink: #16181d;
@@ -70,48 +70,6 @@
   --pg-display: "Newsreader Variable", Georgia, "Times New Roman", serif;
   --pg-body: "Newsreader Variable", Georgia, serif;
   --pg-mono: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-}
-[data-template="broadsheet"][data-mode="dark"] {
-  --pg: #121417;
-  --pg-2: #1a1d21;
-  --pg-ink: #e9eaec;
-  --pg-ink-2: #c3c6cc;
-  --pg-ink-3: #9097a3;
-  --pg-line: #2c3036;
-  --pg-accent: #3cc6a8;
-  --pg-accent-2: #e9eaec;
-  --pg-accent-3: #3cc6a8;
-  --pg-accent-ink: #0e1513;
-}
-
-/* Salon: a gallery wall. The work leads; text is the museum label. */
-[data-template="salon"] {
-  --pg: #ffffff;
-  --pg-2: #f4f4f6;
-  --pg-ink: #0e0e10;
-  --pg-ink-2: #3f3f46;
-  --pg-ink-3: #66666e;
-  --pg-line: #e6e6ea;
-  --pg-accent: #5b2eff;
-  --pg-accent-2: #0e0e10;
-  --pg-accent-3: #5b2eff;
-  --pg-accent-ink: #ffffff;
-  --pg-grid: transparent;
-  --pg-display: "Syne Variable", ui-sans-serif, system-ui, sans-serif;
-  --pg-body: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --pg-mono: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
-}
-[data-template="salon"][data-mode="dark"] {
-  --pg: #0f0f11;
-  --pg-2: #18181b;
-  --pg-ink: #ededf0;
-  --pg-ink-2: #c4c4cc;
-  --pg-ink-3: #9a9aa3;
-  --pg-line: #26262b;
-  --pg-accent: #9b82ff;
-  --pg-accent-2: #ededf0;
-  --pg-accent-3: #9b82ff;
-  --pg-accent-ink: #0f0f11;
 }
 
 /* Poster: bold and Swiss. Hibiscus, sun and sky. */
@@ -194,6 +152,105 @@
   --stamp-night-grid: rgb(246 241 231 / 0.07);
   --stamp-night-shadow: rgb(246 241 231 / 0.32);
   --stamp-foot: #181818;
+}
+
+/*
+ * Bento, Terminal and Parallax: starting palettes while each design is built. A design's
+ * own stylesheet (in its folder) may refine them; these keep the editor's cards and the
+ * page readable meanwhile.
+ */
+
+/* Bento: tiles on warm stone, deep green. */
+[data-template="bento"] {
+  --pg: #efeeea;
+  --pg-2: #ffffff;
+  --pg-ink: #17160f;
+  --pg-ink-2: #55534c;
+  --pg-ink-3: #6c6961;
+  --pg-line: #dddbd4;
+  --pg-accent: #127044;
+  --pg-accent-2: #e4b363;
+  --pg-accent-3: #17160f;
+  --pg-accent-ink: #ffffff;
+  --pg-grid: transparent;
+  --pg-display:
+    "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --pg-body: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --pg-mono: "Martian Mono Variable", ui-monospace, monospace;
+}
+[data-template="bento"][data-mode="dark"] {
+  --pg: #0a0a09;
+  --pg-2: #131311;
+  --pg-ink: #f2f1eb;
+  --pg-ink-2: #aba9a0;
+  --pg-ink-3: #908d85;
+  --pg-line: #2a2a26;
+  --pg-accent: #52dd98;
+  --pg-accent-2: #e4b363;
+  --pg-accent-3: #f2f1eb;
+  --pg-accent-ink: #0a0a09;
+}
+
+/* Terminal: a code editor. Monospace, a green prompt. */
+[data-template="terminal"] {
+  --pg: #ece8df;
+  --pg-2: #fbf9f4;
+  --pg-ink: #1d1b17;
+  --pg-ink-2: #4b453b;
+  --pg-ink-3: #6a6255;
+  --pg-line: #e0d9cb;
+  --pg-accent: #9a5a00;
+  --pg-accent-2: #1c6a8e;
+  --pg-accent-3: #2f7d3a;
+  --pg-accent-ink: #fffaf0;
+  --pg-grid: rgb(31 29 25 / 0.1);
+  --pg-display:
+    "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --pg-body: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --pg-mono: "Martian Mono Variable", ui-monospace, monospace;
+}
+[data-template="terminal"][data-mode="dark"] {
+  --pg: #100f0d;
+  --pg-2: #171613;
+  --pg-ink: #ede8df;
+  --pg-ink-2: #bfb7a8;
+  --pg-ink-3: #9a9283;
+  --pg-line: #2a2823;
+  --pg-accent: #f4b860;
+  --pg-accent-2: #8ec9e2;
+  --pg-accent-3: #8fd694;
+  --pg-accent-ink: #1b1306;
+  --pg-grid: rgb(237 232 223 / 0.075);
+}
+
+/* Parallax: a cinematic scroll. Near-black, an off-white serif name. */
+[data-template="parallax"] {
+  --pg: #eeebe3;
+  --pg-2: #f6f4ee;
+  --pg-ink: #0e0e0c;
+  --pg-ink-2: #3a3833;
+  --pg-ink-3: #5b5851;
+  --pg-line: rgb(14 14 12 / 0.14);
+  --pg-accent: #b32d0a;
+  --pg-accent-2: #ff4a1c;
+  --pg-accent-3: #0e0e0c;
+  --pg-accent-ink: #ffffff;
+  --pg-grid: transparent;
+  --pg-display: "Host Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --pg-body: "Host Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --pg-mono: "Martian Mono Variable", ui-monospace, monospace;
+}
+[data-template="parallax"][data-mode="dark"] {
+  --pg: #0e0e0c;
+  --pg-2: #191916;
+  --pg-ink: #f3f0e8;
+  --pg-ink-2: #c9c5bb;
+  --pg-ink-3: #a3a095;
+  --pg-line: rgb(243 240 232 / 0.14);
+  --pg-accent: #ff6a3d;
+  --pg-accent-2: #ff4a1c;
+  --pg-accent-3: #f3f0e8;
+  --pg-accent-ink: #0e0e0c;
 }
 
 @theme inline {

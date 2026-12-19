@@ -22,25 +22,33 @@ const SR_STATE: Record<StepState, string> = {
   waiting: ", waiting",
 };
 
+/**
+ * A printed slot per step: done is pressed solid in teal with a check, the step under way
+ * is an outlined slot with a spinner, later steps are empty slots.
+ */
 function StepMark({ state }: { state: StepState }) {
   if (state === "done")
     return (
-      <Check
-        className="size-[18px] text-fit-strong"
-        strokeWidth={2.5}
+      <span
         aria-hidden
-      />
+        className="relative isolate grid size-7 place-items-center text-on-deep before:absolute before:inset-0 before:-z-10 before:rotate-[-5deg] before:rounded-[2px] before:bg-teal-deep before:[filter:url(#speckle)]"
+      >
+        <Check className="size-[18px]" strokeWidth={2.5} />
+      </span>
     );
   if (state === "active")
     return (
-      <span aria-hidden className="text-ink">
-        <Spinner className="size-[18px]" />
+      <span
+        aria-hidden
+        className="grid size-7 place-items-center rounded-[2px] text-ink shadow-[inset_0_0_0_2px_var(--ink)]"
+      >
+        <Spinner className="size-4" />
       </span>
     );
   return (
     <span
       aria-hidden
-      className="block size-3.5 rounded-full border-[1.5px] border-line-strong"
+      className="block size-7 rounded-[2px] shadow-[inset_0_0_0_1.5px_var(--ink-3)]"
     />
   );
 }
@@ -61,13 +69,10 @@ export function ReadingStatus({
 
   return (
     <section aria-labelledby="reading-steps">
-      <h2
-        id="reading-steps"
-        className="type-heading border-b-2 border-ink pb-3"
-      >
+      <h2 id="reading-steps" className="rule-top type-heading">
         Progress
       </h2>
-      <ol>
+      <ol className="mt-2">
         {STEPS.map((step, index) => {
           const state: StepState =
             index < here || stage === "done"
@@ -79,14 +84,17 @@ export function ReadingStatus({
           return (
             <li
               key={step.stage}
-              className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3 border-b border-line py-4"
+              className="rule-dots grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-4 py-4"
             >
-              <span className="grid h-6 place-items-center">
+              <span className="grid h-7 place-items-center">
                 <StepMark state={state} />
               </span>
               <span>
                 <span
-                  className={cn("block font-semibold", waiting && "text-ink-3")}
+                  className={cn(
+                    "block font-semibold leading-7",
+                    waiting && "text-ink-2",
+                  )}
                 >
                   {step.label}
                   <span className="sr-only">{SR_STATE[state]}</span>
@@ -108,15 +116,18 @@ export function ReadingStatus({
       <p className="mt-5 font-semibold" role="status" aria-live="polite">
         {stepLine(stage)}
       </p>
-      <p className="mt-1 text-[0.875rem] text-ink-3">
+      <p className="mt-1 text-[0.875rem] text-ink-2">
         {elapsedLabel(seconds)} so far. It usually takes 20 to 40 seconds
         {scanned ? ", a little longer for a scan" : ""}. This page updates by
         itself.
       </p>
 
       {scanned && (
-        <p className="mt-5 flex gap-2.5 border-t border-line pt-4 text-[0.9375rem] text-ink-2">
-          <ScanText className="mt-0.5 size-4 shrink-0 text-chalk" aria-hidden />
+        <p className="panel-teal mt-6 flex gap-2.5 px-4 py-3 text-[0.9375rem] text-ink-2">
+          <ScanText
+            className="mt-0.5 size-4 shrink-0 text-teal-deep"
+            aria-hidden
+          />
           Your file is a scan or a photo, so Tailr is reading it like a person
           would. Check names and numbers carefully afterwards.
         </p>

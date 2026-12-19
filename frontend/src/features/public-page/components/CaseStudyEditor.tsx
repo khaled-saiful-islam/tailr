@@ -63,7 +63,7 @@ export function CaseStudyEditor({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-chalk hover:underline"
+        className="inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-teal-deep hover:underline"
       >
         {filled ? "Edit the case study" : "Write a case study"}
         <ChevronDown
@@ -179,7 +179,7 @@ export function CaseStudyEditor({
                   <img
                     src={imageUrl(id) ?? undefined}
                     alt=""
-                    className="h-16 w-24 rounded-[6px] border border-line object-cover"
+                    className="h-16 w-24 rounded-doc border border-line object-cover"
                   />
                   <button
                     type="button"
@@ -187,7 +187,7 @@ export function CaseStudyEditor({
                     onClick={() =>
                       set({ gallery: gallery.filter((g) => g !== id) })
                     }
-                    className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full border border-line-strong bg-surface text-pin"
+                    className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full border border-line-strong bg-surface text-pink-deep"
                   >
                     <Trash2 className="size-3" aria-hidden />
                   </button>
@@ -209,7 +209,7 @@ export function CaseStudyEditor({
             <Button
               size="sm"
               variant="ghost"
-              className="self-start text-pin"
+              className="self-start text-pink-deep"
               onClick={() => onChange(null)}
             >
               Clear the case study

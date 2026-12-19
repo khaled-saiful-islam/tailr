@@ -175,7 +175,6 @@ export function PublicPageEditor() {
   const saved = settings.data;
   const onImage = (image: ImageOut) => images.current.set(image.id, image);
   const update = editor.update;
-  const projectImages = Object.keys(draft.settings.project_images ?? {}).length;
   const portfolio = portfolioOf(draft);
   const updatePortfolio = portfolioUpdater(update);
   const unread = inbox.data?.unread ?? 0;
@@ -192,14 +191,14 @@ export function PublicPageEditor() {
               onRetry={editor.retry}
               onReload={() => void editor.reload()}
             />
-            <span className="inline-flex items-center gap-2 text-[0.9375rem] font-semibold">
-              <span
-                className={cn(
-                  "size-2.5 rounded-full",
-                  saved.visibility === "off" ? "bg-ink-3" : "bg-fit-strong",
-                )}
-                aria-hidden
-              />
+            <span
+              className={cn(
+                "label-chip text-[0.875rem]",
+                saved.visibility === "off"
+                  ? "[--label-edge:var(--ink-3)] [--label-fg:var(--ink-2)]"
+                  : "[--label-bg:var(--teal-deep)] [--label-edge:var(--teal-deep)] [--label-fg:var(--on-deep)]",
+              )}
+            >
               {STATUS_LABEL[saved.visibility]}
             </span>
             {saved.visibility !== "off" && (
@@ -231,18 +230,19 @@ export function PublicPageEditor() {
           <Tabs.Root value={tab} onValueChange={setTab}>
             <Tabs.List
               aria-label="Website tools"
-              className="mb-8 flex flex-wrap gap-x-5 border-b border-line"
+              className="rule-dots mb-8 flex flex-wrap gap-x-6 pb-1"
             >
               {TABS.map((item) => (
                 <Tabs.Trigger
                   key={item.value}
                   value={item.value}
-                  className="relative -mb-px inline-flex h-11 items-center gap-1.5 border-b-2 border-transparent text-[0.9375rem] font-semibold text-ink-2 transition-colors hover:text-ink data-[state=active]:border-ink data-[state=active]:text-ink"
+                  className="relative inline-flex h-11 items-center gap-1.5 text-[1rem] font-semibold text-ink-2 transition-colors hover:text-ink data-[state=active]:text-ink data-[state=active]:shadow-[inset_0_-3px_0_var(--teal-deep)]"
                 >
                   {item.label}
                   {item.value === "inbox" && unread > 0 && (
-                    <span className="type-figure grid h-5 min-w-5 place-items-center rounded-[4px] bg-pin px-1 text-[0.75rem] text-white">
+                    <span className="sticker ml-0.5 h-6 min-w-6 text-[0.75rem]">
                       {unread}
+                      <span className="sr-only"> unread</span>
                     </span>
                   )}
                 </Tabs.Trigger>
@@ -290,11 +290,7 @@ export function PublicPageEditor() {
               </MoreOptions>
             </Tabs.Content>
             <Tabs.Content value="design" className={PANELS}>
-              <LookPanel
-                draft={draft}
-                update={update}
-                projectImages={projectImages}
-              />
+              <LookPanel draft={draft} update={update} />
               <MoreOptions hint="Pages, contact form, which sections show">
                 <SitePanel portfolio={portfolio} update={updatePortfolio} />
                 <SectionsPanel draft={draft} update={update} />

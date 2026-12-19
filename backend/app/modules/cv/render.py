@@ -16,11 +16,13 @@ from urllib.parse import urlsplit
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from app.assets.fonts import font_faces
+from app.core.clock import utcnow
+from app.modules.cv.figures import bold_figures
 from app.modules.cv.schemas import ACCENTS, CvOptions
 from app.modules.kits.render import DASH, MONTHS
 from app.modules.kits.schemas import TailoredResume
 from app.modules.matching.signals import canonical
-from app.modules.profile.document import ProfileDocument, YearMonth
+from app.modules.profile.document import ProfileDocument, YearMonth, role_line
 from app.modules.public_profile.privacy import safe_location
 
 _env = Environment(
@@ -29,13 +31,15 @@ _env = Environment(
     trim_blocks=True,
     lstrip_blocks=True,
 )
+_env.filters["figures"] = bold_figures
 
 FONTS = {
-    "meridian": ("newsreader", "schibsted"),
-    "ledger": ("archivo", "martian"),
-    "atelier": ("syne", "instrument"),
-    "monogram": ("figtree",),
-    "broadsheet": ("newsreader", "schibsted"),
+    "meridian": ("newsreader", "schibsted_static"),
+    "ledger": ("archivo_static", "martian_static"),
+    "recital": ("bodoni",),
+    "broadsheet": ("newsreader", "schibsted_static"),
+    "awesome": ("sourcesans",),
+    "pragmatic": ("inter",),
 }
 
 LABELS = {
@@ -53,11 +57,13 @@ LABELS = {
         "tool": "Tools",
         "domain": "Domain",
         "soft": "Ways of working",
+        "resume": "Résumé",
         "native": "Native",
         "fluent": "Fluent",
         "professional": "Professional",
         "conversational": "Conversational",
         "basic": "Basic",
+        "ongoing": "Ongoing",
     },
     "ms": {
         "summary": "Profil",
@@ -73,14 +79,26 @@ LABELS = {
         "tool": "Alatan",
         "domain": "Bidang",
         "soft": "Cara bekerja",
+        "resume": "Resume",
         "native": "Penutur asli",
         "fluent": "Fasih",
         "professional": "Profesional",
         "conversational": "Perbualan",
         "basic": "Asas",
+        "ongoing": "Sedang berjalan",
     },
 }
 
+FULL_MONTHS = {
+    "en": [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December",
+    ],
+    "ms": [
+        "Januari", "Februari", "Mac", "April", "Mei", "Jun",
+        "Julai", "Ogos", "September", "Oktober", "November", "Disember",
+    ],
+}  # fmt: skip
 SKILL_ORDER = ("technical", "tool", "domain", "soft")
 PAPER = {"A4": ("210mm", "297mm"), "Letter": ("8.5in", "11in")}
 
@@ -107,6 +125,12 @@ def _link_text(url: str) -> str:
     host = (parts.hostname or url).removeprefix("www.")
     path = parts.path.rstrip("/")
     return f"{host}{path}" if path and len(path) < 32 else host
+
+
+def _web_url(url: str) -> str | None:
+    """An http(s) link to put in href, or None for anything else (javascript:, mailto:...)."""
+    full = url if "://" in url else f"https://{url}"
+    return full if urlsplit(full).scheme in {"http", "https"} else None
 
 
 def _mix(hex_colour: str, amount: float) -> str:
@@ -146,9 +170,9 @@ def cv_context(
     if location:
         contact.append(Contact("location", location, None))
     for link in basics.links:
-        url = link.url if "://" in link.url else f"https://{link.url}"
-        if urlsplit(url).scheme in {"http", "https"}:
-            contact.append(Contact("link", _link_text(link.url), url))
+        href = _web_url(link.url)
+        if href:
+            contact.append(Contact("link", _link_text(link.url), href))
 
     roles_by_id = {role.id: role for role in document.experiences}
     roles = []
@@ -156,13 +180,16 @@ def cv_context(
         role = roles_by_id.get(tailored.experience_id)
         if role is None:
             continue
+        start = _month(role.start, lang)
         end = labels["present"] if role.current else _month(role.end, lang)
         roles.append(
             {
                 "title": role.title,
                 "company": role.company,
                 "location": role.location,
-                "dates": _range(_month(role.start, lang), end),
+                "dates": _range(start, end),
+                "start": start,
+                "end": end,
                 "start_year": str(role.start.year) if role.start else "",
                 "current": role.current,
                 "bullets": [b.text for b in tailored.bullets],
@@ -177,8 +204,9 @@ def cv_context(
             projects.append(
                 {
                     "name": project.name,
-                    "role": project.role,
+                    "role": role_line(project.role, project.ongoing, labels["ongoing"]),
                     "url": _link_text(project.url) if project.url else None,
+                    "href": _web_url(project.url) if project.url else None,
                     "bullets": [b.text for b in tailored_project.bullets],
                 }
             )
@@ -196,6 +224,7 @@ def cv_context(
     colour = ACCENTS.get(accent, ACCENTS["ink"])
     width, height = PAPER[options.paper]
     name = basics.full_name or ""
+    today = utcnow()
     return {
         "lang": lang,
         "labels": labels,
@@ -248,6 +277,7 @@ def cv_context(
         "page_width": width,
         "page_height": height,
         "font_faces": font_faces(FONTS.get(template, FONTS["meridian"])),
+        "generated": f"{FULL_MONTHS[lang][today.month - 1]} {today.year}",
     }
 
 

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
+import { HeroFigure } from "../components/PageHero";
 import { ProfileHeader } from "../components/ProfileHeader";
 import { PROFILE_PAGE, TEXT_ACTION } from "../layout";
 import { ResumePreview } from "../components/ResumePreview";
@@ -60,7 +61,11 @@ export function ProfilePage() {
   );
 
   if (editor.error) {
-    return <p className="p-10 text-pin">{editor.error.message}</p>;
+    return (
+      <p role="alert" className="page-wrap py-10 text-pink-deep">
+        {editor.error.message}
+      </p>
+    );
   }
   if (!doc || !strength) {
     return (
@@ -77,6 +82,14 @@ export function ProfilePage() {
     <div className={PROFILE_PAGE}>
       <ProfileHeader
         title="My profile"
+        figure={
+          <HeroFigure
+            above="Your profile is"
+            value={String(strength.score)}
+            unit="%"
+            below="complete"
+          />
+        }
         lede={
           isBlank
             ? "Have a CV? Upload it and Tailr fills in every section for you. No CV? Fill in what you can below: your name, the job you do or want and a few skills are enough to start."
@@ -84,11 +97,6 @@ export function ProfilePage() {
         }
         actions={
           <>
-            <SaveIndicator
-              status={editor.status}
-              onRetry={editor.retry}
-              onReload={() => void editor.reload()}
-            />
             {isBlank ? (
               <Button size="lg" icon={<FileUp className="size-4" />} asChild>
                 <Link to="/profile/import">Upload your CV</Link>
@@ -101,38 +109,46 @@ export function ProfilePage() {
                 </Link>
               </>
             )}
+            <SaveIndicator
+              status={editor.status}
+              onRetry={editor.retry}
+              onReload={() => void editor.reload()}
+            />
           </>
         }
+        aside={<StrengthPanel strength={strength} />}
       />
       <SetupNext />
 
-      <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14 xl:gap-20">
-        <aside className="lg:sticky lg:top-8 lg:self-start">
-          <StrengthPanel strength={strength} />
-          <nav aria-label="Profile sections" className="mt-8 hidden lg:block">
-            <p className="type-label text-ink-3">On this page</p>
-            <ul className="mt-2 border-t border-line">
-              {SECTIONS.map((section) => (
-                <li key={section.id} className="border-b border-line">
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection(section.id)}
-                    className="flex w-full items-baseline justify-between py-2 text-left text-[0.9375rem] text-ink-2 transition-colors hover:text-ink hover:underline"
-                  >
+      <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-14 xl:gap-20">
+        <nav
+          aria-label="Profile sections"
+          className="hidden lg:sticky lg:top-8 lg:block lg:self-start"
+        >
+          <p className="rule-top type-heading text-[1.375rem]">On this page</p>
+          <ul className="mt-2">
+            {SECTIONS.map((section) => (
+              <li key={section.id} className="rule-dots">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection(section.id)}
+                  className="group flex min-h-10 w-full items-baseline justify-between gap-3 py-2 text-left text-[0.9375rem] font-semibold text-ink-2 hover:text-ink"
+                >
+                  <span className="decoration-pink decoration-2 underline-offset-[0.3em] group-hover:underline">
                     {section.label}
-                    {section.count && (
-                      <span className="type-figure text-[0.875rem] text-ink-3">
-                        {section.count(doc)}
-                      </span>
-                    )}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </aside>
+                  </span>
+                  {section.count && (
+                    <span className="type-figure text-[1.125rem] text-teal-deep">
+                      {section.count(doc)}
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-        <div className="flex min-w-0 flex-col gap-14">
+        <div className="flex min-w-0 flex-col gap-16">
           <BasicsSection {...sectionProps} />
           <SummarySection {...sectionProps} />
           <ExperienceSection {...sectionProps} />
@@ -156,16 +172,18 @@ function PreviewDialog({ doc }: { doc: ProfileDoc }) {
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-overlay backdrop-blur-[2px]" />
-        <Dialog.Content className="fixed inset-y-0 right-0 bg-canvas z-50 flex w-full max-w-[44rem] flex-col border-l border-line shadow-sheet focus:outline-none">
-          <div className="flex items-center justify-between border-b border-line bg-surface px-5 py-3">
-            <Dialog.Title className="type-heading">Preview</Dialog.Title>
-            <Dialog.Close
-              className="grid size-9 place-items-center rounded-[9px] text-ink-3 hover:bg-surface-2 hover:text-ink"
-              aria-label="Close preview"
-            >
-              <X className="size-5" />
-            </Dialog.Close>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-overlay data-[state=open]:animate-[tailr-fade_160ms_ease-out]" />
+        <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[44rem] flex-col border-l-[1.5px] border-ink bg-canvas shadow-sheet focus:outline-none data-[state=open]:animate-[tailr-sheet-in_240ms_cubic-bezier(0.22,1,0.36,1)]">
+          <div className="px-5 pt-4 sm:px-8">
+            <div className="rule-top flex items-center justify-between gap-4">
+              <Dialog.Title className="type-heading">Preview</Dialog.Title>
+              <Dialog.Close
+                className="-mr-2 grid size-11 place-items-center rounded-full text-ink-2 hover:bg-teal-tint hover:text-ink"
+                aria-label="Close preview"
+              >
+                <X className="size-5" aria-hidden />
+              </Dialog.Close>
+            </div>
           </div>
           <Dialog.Description className="sr-only">
             How your profile looks as a one-column resume.

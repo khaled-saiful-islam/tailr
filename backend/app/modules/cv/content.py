@@ -10,7 +10,7 @@ from app.modules.kits.schemas import (
     TailoredResume,
     TailoredRole,
 )
-from app.modules.profile.document import Bullet, ProfileDocument
+from app.modules.profile.document import Bullet, ProfileDocument, Project
 
 PLACEHOLDER = re.compile(r"\[[^\]]{1,40}\]")
 MAX_SKILLS = 30
@@ -25,6 +25,10 @@ def _lines(bullets: list[Bullet]) -> list[TailoredBullet]:
     ]
 
 
+def tailored_project(project: Project) -> TailoredProject:
+    return TailoredProject(project_id=project.id, bullets=_lines(project.bullets))
+
+
 def content_from_profile(document: ProfileDocument) -> TailoredResume:
     return TailoredResume(
         headline=document.basics.headline or "",
@@ -33,9 +37,6 @@ def content_from_profile(document: ProfileDocument) -> TailoredResume:
             TailoredRole(experience_id=role.id, bullets=_lines(role.bullets))
             for role in document.experiences
         ],
-        projects=[
-            TailoredProject(project_id=project.id, bullets=_lines(project.bullets))
-            for project in document.projects
-        ],
+        projects=[tailored_project(project) for project in document.projects],
         skills=[skill.name for skill in document.skills][:MAX_SKILLS],
     )

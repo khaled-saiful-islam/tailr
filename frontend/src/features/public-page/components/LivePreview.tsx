@@ -67,7 +67,7 @@ function DesktopFrame({ page, mode }: { page: PublicPage; mode?: Mode }) {
   }, []);
 
   return (
-    <div className="min-h-0 flex-1 overflow-hidden rounded-[6px] border border-line-strong bg-surface">
+    <div className="min-h-0 flex-1 overflow-hidden rounded-doc border border-line-strong bg-surface">
       <div
         className="flex items-center gap-1.5 border-b border-line bg-surface-2 px-3 py-2"
         aria-hidden

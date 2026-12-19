@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.core.schemas import Schema
-from app.modules.profile.document import ProfileDocument
+from app.modules.profile.document import ProfileDocument, ProjectDraft
 from app.modules.profile.models import ImportStatus
 
 
@@ -36,6 +36,12 @@ class ProfileOut(Schema):
     version: int
     strength: StrengthOut
     updated_at: datetime | None
+
+
+class NewProject(ProjectDraft):
+    """One project added on its own, from My CV or My website."""
+
+    name: str = Field(min_length=1, max_length=160)
 
 
 class ProfileUpdate(Schema):

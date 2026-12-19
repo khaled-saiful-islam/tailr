@@ -44,7 +44,7 @@ export function CvViewer({ cv }: { cv: SharedCv }) {
 
   return (
     <div
-      data-template="broadsheet"
+      data-template="plain"
       data-mode="light"
       className="min-h-dvh bg-[#e6e8ec] font-pg-mono text-pg-ink"
     >
