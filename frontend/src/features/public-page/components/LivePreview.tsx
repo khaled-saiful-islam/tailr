@@ -49,20 +49,18 @@ export function LivePreview({ page }: { page: PublicPage }) {
 
 function DesktopFrame({ page, mode }: { page: PublicPage; mode?: Mode }) {
   const box = useRef<HTMLDivElement>(null);
-  const inner = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.5);
-  const [height, setHeight] = useState(800);
+  const [frame, setFrame] = useState({ scale: 0.5, height: 800 });
 
   useLayoutEffect(() => {
     const outer = box.current;
-    const content = inner.current;
-    if (!outer || !content) return;
-    const observer = new ResizeObserver(() => {
-      setScale(Math.min(1, outer.clientWidth / DESKTOP_WIDTH));
-      setHeight(content.scrollHeight);
-    });
+    if (!outer) return;
+    const observer = new ResizeObserver(() =>
+      setFrame({
+        scale: Math.min(1, outer.clientWidth / DESKTOP_WIDTH),
+        height: outer.clientHeight,
+      }),
+    );
     observer.observe(outer);
-    observer.observe(content);
     return () => observer.disconnect();
   }, []);
 
@@ -79,21 +77,19 @@ function DesktopFrame({ page, mode }: { page: PublicPage; mode?: Mode }) {
           {page.url.replace(/^https?:\/\//, "")}
         </span>
       </div>
-      <div
-        ref={box}
-        className="h-[min(72vh,52rem)] overflow-y-auto overflow-x-hidden"
-      >
-        <div style={{ height: height * scale }}>
-          <div
-            ref={inner}
-            style={{
-              width: DESKTOP_WIDTH,
-              transform: `scale(${scale})`,
-              transformOrigin: "top left",
-            }}
-          >
-            <PageView page={page} preview mode={mode} />
-          </div>
+      <div ref={box} className="h-[min(72vh,52rem)] overflow-hidden">
+        {/* The page scrolls inside the shrunken box, as in the phone frame: sticky headers
+            and scroll effects then work in one set of measurements, as on the real site. */}
+        <div
+          className="overflow-y-auto overflow-x-hidden"
+          style={{
+            width: DESKTOP_WIDTH,
+            height: frame.height / frame.scale,
+            transform: `scale(${frame.scale})`,
+            transformOrigin: "top left",
+          }}
+        >
+          <PageView page={page} preview mode={mode} />
         </div>
       </div>
     </div>

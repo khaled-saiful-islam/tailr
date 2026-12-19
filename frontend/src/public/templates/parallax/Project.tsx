@@ -37,7 +37,11 @@ function Facts({ project }: { project: PageProject }) {
         <div>
           <dt className="plx-label">Live</dt>
           <dd>
-            <a href={project.url} target="_blank" rel="noreferrer">
+            <a
+              href={project.url}
+              target="_blank"
+              rel="nofollow ugc noopener noreferrer"
+            >
               {host(project.url)} <span aria-hidden>↗</span>
             </a>
           </dd>

@@ -133,7 +133,7 @@ function Footer({ page }: KitProps) {
                   key={link.url}
                   href={link.url}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="me nofollow ugc noopener noreferrer"
                 >
                   {link.label}
                 </a>

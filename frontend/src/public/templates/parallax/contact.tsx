@@ -94,7 +94,7 @@ export function Contact({ page, preview }: KitProps) {
               <a
                 href={page.whatsapp_url}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="plx-pill"
               >
                 WhatsApp
@@ -106,7 +106,7 @@ export function Contact({ page, preview }: KitProps) {
                 key={link.url}
                 href={link.url}
                 target="_blank"
-                rel="noreferrer"
+                rel="me nofollow ugc noopener noreferrer"
                 className="plx-pill"
               >
                 {link.label}

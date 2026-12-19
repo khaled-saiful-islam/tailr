@@ -15,7 +15,7 @@
   --pg-line: #e0d9cb;
   --pg-accent: #9a5a00;
   --pg-accent-2: #1c6a8e;
-  --pg-accent-3: #2f7d3a;
+  --pg-accent-3: #276b31;
   --pg-accent-ink: #fffaf0;
   --pg-grid: rgb(31 29 25 / 0.1);
   --pg-display:
@@ -51,8 +51,8 @@
   --tm-t: #7344bb;
   --tm-f: #85610a;
   --tm-punc: #756d5f;
-  --tm-ok: #2f7d3a;
-  --tm-ok-soft: rgb(47 125 58 / 0.1);
+  --tm-ok: #276b31; /* 4.6:1 even on its own tint */
+  --tm-ok-soft: rgb(39 107 49 / 0.1);
   --tm-del: #b3412a;
   --tm-del-soft: rgb(179 65 42 / 0.07);
   --tm-add-soft: rgb(47 125 58 / 0.075);

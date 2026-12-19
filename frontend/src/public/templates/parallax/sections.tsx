@@ -168,7 +168,11 @@ export function Achievements({ page }: KitProps) {
                 <span className="plx-row-year">{item.year ?? "Cert."}</span>
                 <span className="plx-row-title">
                   {item.url ? (
-                    <a href={item.url} target="_blank" rel="noreferrer">
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="nofollow ugc noopener noreferrer"
+                    >
                       {item.name}
                     </a>
                   ) : (
