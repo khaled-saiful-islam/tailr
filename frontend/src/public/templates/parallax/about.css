@@ -1,0 +1,255 @@
+/* About: a pinned run of chapters that slides sideways, one chapter at a time. `--s` is the
+   stepped progress (scenes.ts), `--last` the number of slides, `--j` a panel's place and `--k`
+   how far it is from the middle of the screen (0 while it is the one in view). */
+.plx-ab {
+  --s: 0;
+  position: relative;
+  z-index: 1;
+  height: calc(var(--vh) * (100 * var(--np) + 20));
+  background: var(--pg);
+}
+.plx-ab-pin {
+  --pin-top: 0px;
+  position: sticky;
+  top: var(--pin-top);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  height: calc(var(--vh) * 100);
+  overflow: clip;
+}
+.plx-ab-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: calc(var(--vh) * 12);
+}
+.plx-ab-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  font-family: var(--pg-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--pg-ink-3);
+}
+/* The current chapter's number rolls past like a reel. */
+.plx-ab-reel {
+  display: inline-block;
+  height: 1.2em;
+  overflow: clip;
+  line-height: 1.2em;
+  color: var(--pg-ink);
+}
+.plx-ab-reel > span {
+  display: block;
+  transform: translate3d(0, calc(var(--s) * var(--last) * -100%), 0);
+}
+
+.plx-ab-track {
+  display: flex;
+  width: calc(var(--np) * 100cqi);
+  height: 100%;
+  transform: translate3d(calc(var(--s) * var(--last) * -100cqi), 0, 0);
+  will-change: transform;
+}
+.plx-ab-panel {
+  --k: calc(var(--s) * var(--last) - var(--j));
+  --away: max(var(--k), calc(var(--k) * -1));
+  position: relative;
+  flex: none;
+  display: grid;
+  align-content: end;
+  width: 100cqi;
+  height: 100%;
+  padding: 0 var(--g) calc(var(--vh) * 6);
+  overflow: clip;
+}
+/* The giant outlined number drifts at its own speed as the chapters slide. */
+.plx-ab-num {
+  position: absolute;
+  top: 30%;
+  right: var(--g);
+  font-family: var(--pg-display);
+  font-size: 70cqi;
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.08em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--pg-ink) 24%, transparent);
+  transform: translate3d(calc(var(--k) * -22cqi), -50%, 0);
+  pointer-events: none;
+}
+.plx-ab-kicker {
+  position: relative;
+  margin-bottom: 22px;
+  font-family: var(--pg-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pg-accent);
+}
+.plx-ab-text {
+  position: relative;
+  max-width: 22ch;
+  font-size: min(clamp(30px, 4.1cqi, 68px), calc(var(--vh) * 7.4));
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  font-weight: 450;
+  text-wrap: balance;
+}
+.plx-ab-m {
+  max-width: 28ch;
+  font-size: min(clamp(25px, 3.1cqi, 50px), calc(var(--vh) * 5.6));
+  line-height: 1.1;
+}
+.plx-ab-s {
+  max-width: 38ch;
+  font-size: min(clamp(20px, 2.2cqi, 34px), calc(var(--vh) * 4));
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+}
+.plx-ab-text em {
+  font-family: var(--plx-serif);
+  font-style: italic;
+  color: var(--pg-accent);
+  letter-spacing: -0.01em;
+}
+/* Words light up as their chapter arrives, and dim as it leaves. */
+.plx-ab-w {
+  opacity: clamp(
+    0.14,
+    calc(((1 - var(--away)) * 1.6 * (var(--n) + 6) - var(--i)) / 6),
+    1
+  );
+}
+/* Chips and facts trail behind as they come in and rush ahead as they leave. */
+.plx-ab-chips {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+}
+.plx-ab-chips li {
+  padding: 9px 16px;
+  border: 1px solid var(--pg-line);
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--pg-ink-2);
+  transform: translate3d(calc(var(--k) * -60px * (var(--c) + 1)), 0, 0);
+}
+.plx-ab-chips li.is-live {
+  border-color: var(--pg-accent);
+  color: var(--pg-ink);
+}
+.plx-ab-chips li.is-live::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: #3ddc84;
+  vertical-align: 1px;
+  animation: plx-ab-live 2.4s ease-out infinite;
+}
+@keyframes plx-ab-live {
+  from {
+    box-shadow: 0 0 0 0 rgb(61 220 132 / 0.45);
+  }
+  to {
+    box-shadow: 0 0 0 9px rgb(61 220 132 / 0);
+  }
+}
+.plx-ab-facts {
+  position: relative;
+  display: grid;
+  max-width: 60rem;
+}
+.plx-ab-facts > div {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--pg-line);
+  transform: translate3d(calc(var(--k) * -80px * (var(--c) + 1)), 0, 0);
+}
+.plx-ab-facts dt {
+  font-family: var(--pg-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pg-ink-3);
+}
+.plx-ab-facts dd {
+  font-size: min(clamp(20px, 2.6cqi, 42px), calc(var(--vh) * 4.4));
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.plx-ab-bar {
+  height: 2px;
+  margin: 0 var(--g) calc(var(--vh) * 7);
+  background: var(--pg-line);
+}
+.plx-ab-bar i {
+  display: block;
+  width: calc(var(--s) * 100%);
+  height: 100%;
+  background: var(--pg-accent);
+}
+
+@container (min-width: 48rem) {
+  .plx-ab-panel {
+    align-content: center;
+    padding: 0 calc(var(--g) + 18cqi) 0 calc(var(--g) + 8.33cqi);
+  }
+  .plx-ab-num {
+    top: 50%;
+    right: calc(var(--g) + 2cqi);
+    font-size: min(46cqi, calc(var(--vh) * 62));
+  }
+  .plx-ab-kicker {
+    margin-bottom: 26px;
+  }
+  .plx-ab-chips {
+    margin-top: 34px;
+  }
+  .plx-ab-facts > div {
+    grid-template-columns: 9rem 1fr;
+    align-items: baseline;
+    gap: 24px;
+    padding: 18px 0;
+  }
+}
+
+/* Still: the chapters stack, every word lit, nothing pinned or sliding. */
+.plx.is-still .plx-ab {
+  height: auto;
+}
+.plx.is-still .plx-ab-pin {
+  position: relative;
+  display: block;
+  height: auto;
+}
+.plx.is-still .plx-ab-track {
+  display: block;
+  width: auto;
+  transform: none;
+}
+.plx.is-still .plx-ab-panel {
+  --k: 0;
+  width: auto;
+  height: auto;
+  padding-block: calc(var(--vh) * 10);
+}
+.plx.is-still .plx-ab-count,
+.plx.is-still .plx-ab-bar {
+  display: none;
+}
+.plx.is-still .plx-ab-w {
+  opacity: 1;
+}
+.plx.is-still .plx-ab-chips li.is-live::before {
+  animation: none;
+}

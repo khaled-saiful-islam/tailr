@@ -31,7 +31,7 @@ export function useStill(): boolean {
   );
 }
 
-export type SceneMode = "exit" | "cover" | "entry" | "read";
+export type SceneMode = "exit" | "cover" | "entry" | "read" | "pin";
 
 export interface Viewport {
   /** Top of the visible area, in screen pixels. */
@@ -62,9 +62,26 @@ export function progress(
       return clamp((vh - top) / short);
     case "read":
       return clamp((vh / 2 - top) / h);
+    case "pin":
+      return clamp(-top / Math.max(h - vh, 1));
     default:
       return bottom > 0 ? 0 : 1;
   }
+}
+
+/** Share of each step spent still, at either end, before sliding on to the next. */
+const STEP_HOLD = 0.2;
+
+/**
+ * Progress in steps: across a pinned run of `steps` slides, each panel holds still for a
+ * while, then eases on to the next, so a chapter is read at rest rather than mid-slide.
+ */
+export function stepped(value: number, steps: number): number {
+  if (steps < 1) return 0;
+  const at = clamp(value) * steps;
+  const index = Math.min(steps - 1, Math.floor(at));
+  const slide = clamp((at - index - STEP_HOLD) / (1 - 2 * STEP_HOLD));
+  return (index + slide * slide * (3 - 2 * slide)) / steps;
 }
 
 /** The nearest ancestor that scrolls (the preview's box), or null for the window. */
@@ -95,6 +112,10 @@ function paint(root: HTMLElement, view: Viewport): void {
     const mode = el.dataset.plx as SceneMode;
     const value = progress(mode, { top: rect.top, height: rect.height }, view);
     el.style.setProperty("--p", value.toFixed(4));
+    if (mode === "pin") {
+      const steps = Number(el.dataset.steps ?? 0);
+      el.style.setProperty("--s", stepped(value, steps).toFixed(4));
+    }
   });
   // Stacked cards: each one sinks back as the next one slides over it.
   root.querySelectorAll<HTMLElement>("[data-plx-stack]").forEach((stack) => {

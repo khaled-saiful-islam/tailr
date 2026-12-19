@@ -1,4 +1,4 @@
-/* About, the chili band, achievements, kind words and the experience rail. */
+/* The About teaser, the chili band, achievements, kind words and the experience rail. */
 
 /* Words that light up as they pass: `--p` is the paragraph's progress. */
 .plx-lit {
@@ -28,51 +28,11 @@
   font-weight: 450;
   text-wrap: pretty;
 }
-.plx-about-grid {
-  display: grid;
-  gap: 40px;
-  margin-top: clamp(56px, calc(var(--vh) * 10), 120px);
-  padding-top: 28px;
-  border-top: 1px solid var(--pg-line);
-}
-.plx-about-copy {
-  display: grid;
-  gap: 16px;
-  max-width: 56ch;
-  font-size: 18px;
-  color: var(--pg-ink-2);
-}
-.plx-now .plx-label {
-  margin-right: 8px;
-  color: var(--pg-accent);
-}
-.plx-facts {
-  display: grid;
-  gap: 18px;
-  align-content: start;
-}
-.plx-facts dd {
-  margin-top: 4px;
-  font-size: 16px;
-}
-.plx-about-tags {
-  display: grid;
-  gap: 12px;
-  align-content: start;
-}
-.plx-about-tags .plx-tags + .plx-label {
-  margin-top: 14px;
-}
 @container (min-width: 48rem) {
   .plx-statement {
     margin-left: 16.66%;
   }
-  .plx-about-grid {
-    grid-template-columns: 5fr 3fr 4fr;
-    margin-left: 16.66%;
-  }
 }
-
 /* The chili band: what they do, running across in two directions. */
 .plx-skills {
   position: relative;
