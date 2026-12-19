@@ -10,7 +10,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import type { Task } from "@/features/tasks/api";
 import { useResumableTask } from "@/features/tasks/useResumableTask";
@@ -22,7 +22,6 @@ import type {
   LearnSettings,
   LearnSettingsUpdate,
   Piece,
-  PieceKind,
   Post,
   ProfessionGroup,
   RefreshResult,
@@ -56,9 +55,8 @@ export const postAudioUrl = (postId: string) =>
 /** A ready explainer read aloud. */
 export const pieceAudioUrl = (pieceId: string) =>
   `${BASE}/pieces/${pieceId}/audio?${AUDIO_VERSION}`;
-/** An explainer's or lab's own page. */
-export const piecePath = (postId: string, kind: PieceKind) =>
-  `/learn/${postId}/${kind}`;
+/** A post's explainer, on its own page. */
+export const piecePath = (postId: string) => `/learn/${postId}/explainer`;
 
 interface ErrorBody {
   error?: { code?: string; message?: string; details?: unknown };
@@ -103,7 +101,7 @@ export function todayPollMs(edition: Edition | undefined): number | false {
   return edition?.state === "building" ? TODAY_POLL_MS : false;
 }
 
-/** Poll every 1.5 s while an explainer or lab is being written; otherwise stop. */
+/** Poll every 1.5 s while an explainer is being written; otherwise stop. */
 export function piecePollMs(piece: Piece | undefined): number | false {
   return piece?.status === "writing" ? PIECE_POLL_MS : false;
 }
@@ -116,6 +114,33 @@ export function withoutPost(edition: Edition, postId: string): Edition {
 /** A post's Saved mark, changed wherever it appears in a list. */
 export function markSaved(posts: Post[], postId: string, saved: boolean) {
   return posts.map((p) => (p.id === postId ? { ...p, saved } : p));
+}
+
+/** A post's Read mark, set wherever it appears in a list. */
+export function markRead(posts: Post[], postId: string): Post[] {
+  return posts.map((p) => (p.id === postId ? { ...p, read: true } : p));
+}
+
+export function markUnread(posts: Post[], postId: string): Post[] {
+  return posts.map((p) => (p.id === postId ? { ...p, read: false } : p));
+}
+
+/**
+ * Today in brief after reading a post: one fewer unread when it's today's and wasn't read.
+ * `todays` is the post as today's edition has it (Home lists only three of them).
+ */
+export function newsAfterRead(
+  news: LearnNews,
+  postId: string,
+  todays: Post | undefined,
+): LearnNews {
+  const post = todays ?? news.posts.find((p) => p.id === postId);
+  const counted = post !== undefined && !post.read;
+  return {
+    ...news,
+    unread: counted ? Math.max(0, news.unread - 1) : news.unread,
+    posts: markRead(news.posts, postId),
+  };
 }
 
 /** Saved posts after saving (newest first) or un-saving one. Un-saved posts stay, marked,
@@ -261,20 +286,91 @@ export function useNotForMe() {
   });
 }
 
-/** Ask for an explainer or lab: ready at once if someone already has it, else written now. */
+/**
+ * A post is read once its explainer opens, its original opens, or it's heard. The mark
+ * shows at once wherever the post is listed (today, Saved, Home) and comes back off if the
+ * server says no. That undo is the only sign: the person didn't ask for the mark, so a
+ * failure isn't worth an alert.
+ */
+export function useMarkRead() {
+  const client = useQueryClient();
+  const mutation = useMutation({
+    mutationFn: (postId: string) =>
+      learnFetch<void>(`/posts/${postId}/read`, { method: "POST" }),
+    onMutate: (postId) => {
+      const todays = client
+        .getQueryData<Edition>(learnKeys.today)
+        ?.posts.find((p) => p.id === postId);
+      client.setQueryData<Edition>(learnKeys.today, (edition) =>
+        edition
+          ? { ...edition, posts: markRead(edition.posts, postId) }
+          : edition,
+      );
+      client.setQueryData<SavedPosts>(learnKeys.saved, (list) =>
+        list ? { posts: markRead(list.posts, postId) } : list,
+      );
+      client.setQueryData<LearnNews>(learnKeys.news, (news) =>
+        news ? newsAfterRead(news, postId, todays) : news,
+      );
+    },
+    // Take back only the read mark: a save or a removal made meanwhile stays.
+    onError: (_error, postId) => {
+      client.setQueryData<Edition>(learnKeys.today, (edition) =>
+        edition
+          ? { ...edition, posts: markUnread(edition.posts, postId) }
+          : edition,
+      );
+      client.setQueryData<SavedPosts>(learnKeys.saved, (list) =>
+        list ? { posts: markUnread(list.posts, postId) } : list,
+      );
+    },
+    onSettled: () =>
+      void client.invalidateQueries({ queryKey: learnKeys.news }),
+  });
+  const { mutate } = mutation;
+  /** Mark it, unless this page already knows it's read. */
+  const read = useCallback(
+    (postId: string) => {
+      if (!isRead(client, postId)) mutate(postId);
+    },
+    [client, mutate],
+  );
+  return { ...mutation, mutate: read };
+}
+
+function isRead(client: QueryClient, postId: string): boolean {
+  const lists = [
+    client.getQueryData<Edition>(learnKeys.today)?.posts,
+    client.getQueryData<SavedPosts>(learnKeys.saved)?.posts,
+  ];
+  return lists.some((posts) => posts?.some((p) => p.id === postId && p.read));
+}
+
+/** Opening a post's explainer reads it: marked once per post this page shows. */
+export function useMarkReadOnOpen(postId: string) {
+  const { mutate } = useMarkRead();
+  const done = useRef<string | null>(null);
+  useEffect(() => {
+    if (done.current === postId) return;
+    done.current = postId;
+    mutate(postId);
+  }, [postId, mutate]);
+}
+
+/** Ask for an explainer: ready at once if someone already has it, else written now. */
 export function useStartPiece() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ postId, kind }: { postId: string; kind: PieceKind }) =>
+    mutationFn: ({ postId }: { postId: string }) =>
       learnFetch<Piece>(`/posts/${postId}/pieces`, {
         method: "POST",
-        body: { kind },
+        body: { kind: "explainer" },
       }),
     onSuccess: (piece) => client.setQueryData(learnKeys.piece(piece.id), piece),
   });
 }
 
-/** One explainer or lab, followed every 1.5 s while it's being written. */
+/** One explainer, followed every 1.5 s while it's being written. */
 export function usePiece(id: string | undefined) {
   return useQuery({
     queryKey: learnKeys.piece(id ?? ""),
@@ -361,28 +457,24 @@ export function useCheckForPosts() {
 }
 
 /**
- * The explainer or lab for one post, on its own page: asked for once when the page opens
- * (ready at once if someone already has it, else written now), then followed.
+ * The explainer for one post, on its own page: asked for once when the page opens (ready
+ * at once if someone already has it, else written now), then followed.
  */
-export function usePieceFor(postId: string, kind: PieceKind) {
+export function usePieceFor(postId: string) {
   const start = useStartPiece();
   const asked = useRef<string | null>(null);
-  const key = `${postId}:${kind}`;
   const { mutate } = start;
   useEffect(() => {
-    if (asked.current === key) return;
-    asked.current = key;
-    mutate({ postId, kind });
-  }, [key, postId, kind, mutate]);
-  const started =
-    start.data?.post_id === postId && start.data.kind === kind
-      ? start.data
-      : undefined;
+    if (asked.current === postId) return;
+    asked.current = postId;
+    mutate({ postId });
+  }, [postId, mutate]);
+  const started = start.data?.post_id === postId ? start.data : undefined;
   const query = usePiece(started?.id);
   return {
     piece: query.data ?? started,
     start,
     query,
-    retry: () => mutate({ postId, kind }),
+    retry: () => mutate({ postId }),
   };
 }

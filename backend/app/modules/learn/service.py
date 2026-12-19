@@ -1,4 +1,4 @@
-"""Learn for one person: today's edition, saved posts, settings, and explainers and labs."""
+"""Learn for one person: today's edition, saved posts, read marks, settings, explainers."""
 
 from __future__ import annotations
 
@@ -41,11 +41,9 @@ from app.modules.learn.schemas import (
     EditionOut,
     EditionState,
     ExplainerContent,
-    LabContent,
     LearnNewsOut,
     LearnSettingsOut,
     LearnSettingsUpdate,
-    PieceKind,
     PieceOut,
     PostOut,
     ProfessionGroupOut,
@@ -59,9 +57,10 @@ REBUILD_EMPTY_AFTER = timedelta(hours=1)
 STALE_WRITING = timedelta(minutes=10)
 PIECES_PER_HOUR = 30
 NEWS_POSTS = 3
-MINUTES = {"explainer": 5, "lab": 30}
+EXPLAINER = "explainer"  # the only kind of piece since the 30-minute lab was removed
+EXPLAINER_MINUTES = 5
 WRITE_FAILED = "Something went wrong while writing this. Please try again."
-TASK_TITLE = {"explainer": "Writing a 5-min explainer", "lab": "Writing a 30-min lab"}
+TASK_TITLE = "Writing a 5-min explainer"
 
 
 def is_new(mark: LearnUserPost, seen_at: datetime | None) -> bool:
@@ -76,6 +75,8 @@ def post_out(row: PostRow, *, new: bool = False) -> PostOut:
         title=post.title,
         url=post.url,
         source_name=post.source_name,
+        source_kind=post.source_kind,
+        official=bool(post.official),
         published_at=post.published_at,
         found_at=post.found_at,
         label=post.label or "worth_learning",
@@ -84,15 +85,15 @@ def post_out(row: PostRow, *, new: bool = False) -> PostOut:
         big=mark.big,
         saved=mark.saved_at is not None,
         new=new,
+        read=mark.read_at is not None,
         other_sources=[SourceLinkOut(**item) for item in post.other_sources or []],
     )
 
 
 def piece_out(piece: LearnPiece) -> PieceOut:
-    content: ExplainerContent | LabContent | None = None
+    content: ExplainerContent | None = None
     if piece.status == PieceStatus.READY and piece.content:
-        model = ExplainerContent if piece.kind == "explainer" else LabContent
-        content = model.model_validate(piece.content)
+        content = ExplainerContent.model_validate(piece.content)
     return PieceOut(
         id=piece.id,
         post_id=piece.post_id,
@@ -212,10 +213,10 @@ class LearnService:
         """Today's edition at a glance. Never starts a build."""
         row = await self.repo.settings(user.id)
         if row is None:
-            return LearnNewsOut(state="needs_setup", total=0, unseen=0, posts=[])
+            return LearnNewsOut(state="needs_setup", total=0, unseen=0, unread=0, posts=[])
         edition = await self.repo.edition(user.id, local_today(user.timezone))
         if edition is None or edition.status not in (EditionStatus.READY, EditionStatus.EMPTY):
-            return LearnNewsOut(state="building", total=0, unseen=0, posts=[])
+            return LearnNewsOut(state="building", total=0, unseen=0, unread=0, posts=[])
         rows = await self.repo.edition_posts(user.id, edition.id, edition.built_at)
         fresh = [r for r in rows if is_new(r[0], row.seen_at)]
         fresh.sort(key=lambda r: r[0].added_at, reverse=True)
@@ -225,6 +226,7 @@ class LearnService:
             state=state,
             total=len(rows),
             unseen=len(fresh),
+            unread=sum(1 for r in rows if r[0].read_at is None),
             posts=[post_out(r, new=is_new(r[0], row.seen_at)) for r in top],
         )
 
@@ -233,6 +235,12 @@ class LearnService:
         row = await self.repo.settings(user.id, lock=True)
         if row is not None:
             row.seen_at = utcnow()
+
+    async def mark_read(self, user: User, post_id: uuid.UUID) -> None:
+        """They read it (opened its explainer or the original, or listened). The first time
+        is kept. Only a post they were shown, so also one they saved."""
+        mark = await self._mark(user, post_id)
+        mark.read_at = mark.read_at or utcnow()
 
     async def post_audio(self, user: User, post_id: uuid.UUID) -> bytes:
         """ "{title}. {summary}" read aloud, in the depth and language they were shown it."""
@@ -252,9 +260,9 @@ class LearnService:
         return await audio.speak(self.db, user.id, key=key, post_id=post_id, text=text)
 
     async def piece_audio(self, user: User, piece_id: uuid.UUID) -> bytes:
-        """A ready explainer read aloud. Labs and unfinished pieces have nothing to read."""
+        """A ready explainer read aloud. Unfinished pieces have nothing to read."""
         piece = await self._visible_piece(user, piece_id)
-        if piece.kind != "explainer" or piece.status != PieceStatus.READY or not piece.content:
+        if piece.status != PieceStatus.READY or not piece.content:
             raise NotFoundError("There's nothing to read aloud for this one yet.")
         text = audio.explainer_text(piece.title, ExplainerContent.model_validate(piece.content))
         key = audio.piece_key(piece.id)
@@ -335,16 +343,14 @@ class LearnService:
         cleaned = " ".join((note or "").split())[:500] or None
         await self.repo.report(piece.id, user.id, cleaned)
 
-    async def request_piece(
-        self, user: User, post_id: uuid.UUID, kind: PieceKind
-    ) -> tuple[PieceOut, bool]:
+    async def request_piece(self, user: User, post_id: uuid.UUID) -> tuple[PieceOut, bool]:
         """The shared piece and whether it was already ready (else it is being written)."""
         await self._mark(user, post_id)
         row, _ = await self._settings(user)
         if row is None:
             raise NotFoundError("We couldn't find that post.")
         group, depth, language = row.groups[0], row.depth, row.language
-        piece = await self.repo.piece(post_id, kind, group, depth, language)
+        piece = await self.repo.piece(post_id, EXPLAINER, group, depth, language)
         if piece is not None:
             await self._settle(piece)
         if piece is not None and await self.repo.reported(piece.id, user.id):
@@ -362,7 +368,7 @@ class LearnService:
             f"learn-pieces:{user.id}",
             limit=PIECES_PER_HOUR,
             window_seconds=3600,
-            message="That's a lot of explainers and labs for one hour. Try again a little later.",
+            message="That's a lot of explainers for one hour. Try again a little later.",
         )
         post = await self.db.get(LearnPost, post_id)
         assert post is not None
@@ -372,28 +378,28 @@ class LearnService:
                 .values(
                     id=uuid.uuid4(),
                     post_id=post_id,
-                    kind=kind,
+                    kind=EXPLAINER,
                     group_key=group,
                     depth=depth,
                     language=language,
                     status=PieceStatus.WRITING,
                     title=post.title,
-                    minutes=MINUTES[kind],
+                    minutes=EXPLAINER_MINUTES,
                     sources=[],
                     created_by=user.id,
                 )
                 .on_conflict_do_nothing(constraint="uq_learn_pieces_key")
             )
-            piece = await self.repo.piece(post_id, kind, group, depth, language)
+            piece = await self.repo.piece(post_id, EXPLAINER, group, depth, language)
             assert piece is not None
         else:
             piece.status, piece.error, piece.updated_at = PieceStatus.WRITING, None, now
         await BackgroundService(self.db).start(
             user,
-            f"learn.{kind}",
-            f"{TASK_TITLE[kind]}: {post.title}",
+            f"learn.{EXPLAINER}",
+            f"{TASK_TITLE}: {post.title}",
             {"piece_id": str(piece.id)},
-            link=f"/learn/{post_id}/{kind}",
+            link=f"/learn/{post_id}/{EXPLAINER}",
         )
         await self.db.refresh(piece)
         return piece_out(piece), False

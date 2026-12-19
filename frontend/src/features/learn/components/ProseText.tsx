@@ -1,5 +1,5 @@
 /**
- * Text Tailr wrote for an explainer or lab. The writer marks code with backticks and cites
+ * Text Tailr wrote for an explainer. The writer marks code with backticks and cites
  * sources as [1] or [2, 3]; the code shows as code, and the marks are left out because the
  * piece lists its sources at the foot.
  */

@@ -170,15 +170,6 @@ async def learn_explainer(
     return Outcome(result={"piece_id": data["piece_id"]}, link=link)
 
 
-async def learn_lab(db: AsyncSession, user: User, data: dict[str, Any], stage: Stage) -> Outcome:
-    link = await _written_piece(db, user, data, stage)
-    return Outcome(
-        result={"piece_id": data["piece_id"]},
-        link=link,
-        note=("Your 30-min lab is ready", "Open Learn to start it."),
-    )
-
-
 async def learn_refresh(
     db: AsyncSession, user: User, data: dict[str, Any], stage: Stage
 ) -> Outcome:
@@ -198,7 +189,6 @@ HANDLERS: dict[str, Handler] = {
     "interview.plan": interview_plan,
     "interview.feedback": interview_feedback,
     "learn.explainer": learn_explainer,
-    "learn.lab": learn_lab,
     "learn.refresh": learn_refresh,
 }
 
@@ -208,5 +198,4 @@ FAILED_TITLE = {
     "website.draft": "Your website draft didn't finish",
     "applications.follow_up": "Your follow-up email didn't finish",
     "interview.plan": "Your interview plan didn't finish",
-    "learn.lab": "Your 30-min lab didn't finish",
 }

@@ -13,7 +13,7 @@ test("learn: today's edition, saving a post and the Saved tab", async ({ page })
   const heading = page.getByRole("heading", { level: 1 });
   // A first visit may still be putting the edition together.
   await expect(heading).toContainText(
-    /things? for you today|Nothing worth your time today|Putting today's edition together|Get started|set up/i,
+    /Today's edition|been through today's edition|Nothing worth your time today|Putting today's edition together|what you do first/i,
     { timeout: 30_000 },
   );
   await expect(page.getByRole("tab", { name: "Today" })).toBeVisible();
@@ -40,7 +40,7 @@ test("learn: today's edition, saving a post and the Saved tab", async ({ page })
 
 test("learn: what you see can be changed on the page", async ({ page }) => {
   await page.goto("/learn");
-  const change = page.getByRole("button", { name: /change what you see/i });
+  const change = page.getByRole("button", { name: /learn settings/i });
   if (await change.isVisible({ timeout: 30_000 }).catch(() => false)) {
     await change.click();
     await expect(page.getByText("Using AI at work").first()).toBeVisible();
@@ -48,7 +48,7 @@ test("learn: what you see can be changed on the page", async ({ page }) => {
   }
 });
 
-test("learn: an explainer opens on its own page and back", async ({ page }) => {
+test("learn: an explainer opens on its own page, and its post is read after", async ({ page }) => {
   await page.goto("/learn");
   // Checking runs the real collection; here it only has to be there.
   await expect(page.getByRole("button", { name: /Check for new posts|Checking the sources/ })).toBeVisible({
@@ -56,18 +56,32 @@ test("learn: an explainer opens on its own page and back", async ({ page }) => {
   });
   const explainer = page.getByRole("link", { name: /^5-min explainer/ }).first();
   if (!(await explainer.isVisible().catch(() => false))) return;
+  const title = await page.getByRole("article").first().getByRole("heading").first().innerText();
 
   await explainer.click();
   await expect(page).toHaveURL(/\/learn\/[^/]+\/explainer$/);
-  // Written now if nobody has it yet: about 15 seconds.
-  await expect(page.getByRole("region", { name: "Key points" })).toBeVisible({ timeout: 90_000 });
+  // Written now if nobody has it yet: about 20 seconds.
+  await expect(page.getByRole("region", { name: "The gist" })).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByRole("region", { name: "Example" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Key points" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).not.toBeEmpty();
-  await expect(page.getByRole("link", { name: "Try the 30-min lab" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /min lab/i })).toHaveCount(0);
   await fitsTheScreen(page);
   await accessible(page);
 
   await page.getByRole("link", { name: "Learn", exact: true }).first().click();
   await expect(page).toHaveURL(/\/learn$/);
+  const read = page.getByRole("article").filter({ hasText: title });
+  await expect(read.getByText("Read", { exact: true })).toBeVisible();
+});
+
+test("learn: an old lab link opens the explainer", async ({ page }) => {
+  await page.goto("/learn");
+  const explainer = page.getByRole("link", { name: /^5-min explainer/ }).first();
+  if (!(await explainer.isVisible({ timeout: 30_000 }).catch(() => false))) return;
+  const href = await explainer.getAttribute("href");
+  await page.goto(href!.replace(/explainer$/, "lab"));
+  await expect(page).toHaveURL(/\/learn\/[^/]+\/explainer$/);
 });
 
 test("home: shows what's in Learn", async ({ page }) => {

@@ -16,10 +16,9 @@ Label = Literal["just_released", "worth_learning", "hot", "becoming_standard", "
 Depth = Literal["new", "using", "building"]
 Language = Literal["en", "ms"]
 NotForMeReason = Literal["not_my_field", "too_basic", "too_advanced", "already_know"]
-PieceKind = Literal["explainer", "lab"]
+PieceKind = Literal["explainer"]
 PieceStatusOut = Literal["writing", "ready", "failed"]
 EditionState = Literal["ready", "building", "empty", "needs_setup"]
-ToolCost = Literal["free", "free_tier", "paid"]
 
 LABELS: tuple[str, ...] = (
     "just_released",
@@ -89,6 +88,10 @@ class PostOut(BaseModel):
     title: str
     url: str
     source_name: str
+    # Where it was found: feed, hn, github, hf, arxiv or web (more may come).
+    source_kind: str
+    # From the vendor's own blog, changelog, release or paper (not a report about it).
+    official: bool
     published_at: datetime | None
     found_at: datetime
     label: Label
@@ -97,6 +100,7 @@ class PostOut(BaseModel):
     big: bool
     saved: bool
     new: bool  # added after the person last opened Learn; never true in Saved
+    read: bool  # they opened its explainer or the original, or listened to it
     other_sources: list[SourceLinkOut]
 
 
@@ -115,6 +119,7 @@ class LearnNewsOut(BaseModel):
     state: EditionState
     total: int
     unseen: int
+    unread: int  # of today's posts, those not read yet
     posts: list[PostOut]
 
 
@@ -127,7 +132,10 @@ class NotForMeIn(BaseModel):
 
 
 class PieceRequest(BaseModel):
-    kind: PieceKind
+    """The explainer is the only kind. The web app still names it, so `kind` stays, optional
+    and checked; the body itself may be left out."""
+
+    kind: PieceKind = "explainer"
 
 
 class ReportIn(BaseModel):
@@ -135,35 +143,26 @@ class ReportIn(BaseModel):
 
 
 class ExampleOut(BaseModel):
+    """A worked example from the reader's field. An illustration, always shown as one."""
+
     field: str
-    text: str
+    situation: str
+    before: str
+    after: str
+
+
+class TermOut(BaseModel):
+    term: str
+    meaning: str
 
 
 class ExplainerContent(BaseModel):
-    what_it_is: str
-    why_it_matters: str
+    gist: str
+    how_it_works: str
     example: ExampleOut
+    why_it_matters: str
     key_points: list[str]
-
-
-class ToolOut(BaseModel):
-    tool: str
-    cost: ToolCost
-    note: str | None
-
-
-class StepOut(BaseModel):
-    title: str
-    detail: str
-    code: str | None
-
-
-class LabContent(BaseModel):
-    goal: str
-    you_need: list[ToolOut]
-    steps: list[StepOut]
-    check: list[str]
-    interview: str
+    terms: list[TermOut]
 
 
 class PieceOut(BaseModel):
@@ -174,7 +173,7 @@ class PieceOut(BaseModel):
     error: str | None
     title: str
     minutes: int
-    content: ExplainerContent | LabContent | None
+    content: ExplainerContent | None
     sources: list[SourceLinkOut]
     checked_on: date | None
     group_label: str

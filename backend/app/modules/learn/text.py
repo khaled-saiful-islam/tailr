@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
-from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from selectolax.lexbor import LexborHTMLParser
 
@@ -51,15 +52,13 @@ _STOPWORDS = frozenset(
     ]
 )
 _AI_WORDS = re.compile(
-    r"(?<![\w-])(ai|a\.i\.|genai|llms?|gpt[\w.-]*|chatgpt|copilot|gemini|claude|openai|"
-    r"anthropic|deepmind|mistral|llama|machine learning|deep learning|neural|chatbots?|"
-    r"agents?|agentic|generative|artificial intelligence|automation|prompts?|"
-    r"language models?|transformers?|embeddings?|rag)(?![\w-])",
-    re.I,
-)
-_DOC_LINK = re.compile(
-    r"(/docs?/|/documentation|quickstart|quick-start|getting-started|get-started|/guides?/|"
-    r"/tutorials?/|/learn/|/cookbook|readme|developers?\.|docs\.|/api-reference|/reference/)",
+    r"(?<![\w-])(ai|a\.i\.|genai|llms?|gpt[\w.-]*|chatgpt|copilot|gemini|gemma|claude|openai|"
+    r"anthropic|deepmind|mistral|mixtral|llama|qwen\w*|deepseek|grok|kimi|hugging ?face|"
+    r"ollama|vllm|mcp|nlp|machine learning|deep learning|neural|chatbots?|agents?|agentic|"
+    r"generative|artificial intelligence|automation|prompts?|language models?|"
+    r"foundation models?|frontier models?|open[- ]weights?|open models?|reasoning models?|"
+    r"multimodal|inference|fine-?tun(?:e|es|ed|ing)|next-token|interpretability|"
+    r"transformers?|embeddings?|rag)(?![\w-])",
     re.I,
 )
 _DROP_TAGS = "script, style, noscript, nav, header, footer, aside, form, svg, iframe, button"
@@ -86,6 +85,16 @@ def canonical_url(url: str) -> str:
 
 def hostname(url: str) -> str:
     return (urlsplit(url).hostname or "").lower().removeprefix("www.")
+
+
+def site_key(prefix: str, host: str, limit: int = 48) -> str:
+    """`prefix:host` in at most `limit` characters. A name too long to fit is cut and ends
+    with a short hash of the whole name, so two long names never share a key."""
+    key = f"{prefix}:{host}"
+    if len(key) <= limit:
+        return key
+    digest = hashlib.blake2s(host.encode(), digest_size=4).hexdigest()
+    return f"{key[: limit - len(digest) - 1]}~{digest}"
 
 
 def fingerprint(title: str) -> str:
@@ -130,14 +139,14 @@ def strip_front_matter(markdown: str) -> str:
     return text
 
 
-def readable(html: str, base_url: str, limit: int) -> tuple[str, list[dict[str, str]]]:
-    """The article's main text, and links that look like official docs or quickstarts."""
+def readable(html: str, limit: int) -> str:
+    """The article's main text, bounded."""
     tree = LexborHTMLParser(html)
     for node in tree.css(_DROP_TAGS):
         node.decompose()
     root = tree.css_first("article") or tree.css_first("main") or tree.body
     if root is None:
-        return "", []
+        return ""
     blocks: list[str] = []
     for node in root.css("h1, h2, h3, h4, p, li, pre, blockquote, td"):
         text = re.sub(r"\s+", " ", node.text(separator=" ")).strip()
@@ -146,24 +155,7 @@ def readable(html: str, base_url: str, limit: int) -> tuple[str, list[dict[str, 
             blocks.append(line)
         if sum(len(b) for b in blocks) > limit:
             break
-    links: list[dict[str, str]] = []
-    seen: set[str] = set()
-    for anchor in root.css("a[href]"):
-        href = urljoin(base_url, anchor.attributes.get("href") or "")
-        if not href.startswith(("http://", "https://")) or not _DOC_LINK.search(href):
-            continue
-        key = canonical_url(href)
-        if key in seen or key == canonical_url(base_url):
-            continue
-        seen.add(key)
-        links.append({"url": href[:1000], "text": re.sub(r"\s+", " ", anchor.text()).strip()[:120]})
-        if len(links) >= 20:
-            break
-    return bounded("\n".join(blocks), limit), links
-
-
-def is_doc_link(url: str) -> bool:
-    return bool(_DOC_LINK.search(url))
+    return bounded("\n".join(blocks), limit)
 
 
 def tidy(values: list[str], *, limit: int, max_length: int = 40) -> list[str]:

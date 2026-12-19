@@ -4,12 +4,12 @@
 * Known paywalled sites and anything behind a login are not read; a page with too little
   readable text counts as unreadable.
 * Pages go through `core.safe_http`, which refuses private addresses and caps the size.
-* Only the readable text needed to summarise (bounded) and a few doc links are kept.
+* Only the readable text needed to summarise (bounded) is kept.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Protocol
 from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
@@ -55,7 +55,6 @@ PAYWALLED = frozenset(
 @dataclass(frozen=True)
 class Article:
     text: str
-    links: list[dict[str, str]] = field(default_factory=list)
 
 
 class Reader(Protocol):
@@ -119,8 +118,7 @@ class WebReader:
             return Article(
                 text=bounded(strip_front_matter(page.text), settings.learn_text_max_chars)
             )
-        text, links = readable(page.text, page.url, settings.learn_text_max_chars)
-        return Article(text=text, links=links)
+        return Article(text=readable(page.text, settings.learn_text_max_chars))
 
 
 _reader: Reader | None = None

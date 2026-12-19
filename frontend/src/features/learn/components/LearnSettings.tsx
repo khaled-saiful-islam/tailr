@@ -24,7 +24,7 @@ const sameList = (a: string[], b: string[]) =>
   a.length === b.length && a.every((item, index) => item === b[index]);
 
 /**
- * "Change what you see": how deep, which topics, which language, which fields. Opens on
+ * "Learn settings": how deep, which topics, which language, which fields. Opens on
  * the page under the headline; changes apply from the next edition.
  */
 export function LearnSettingsPanel({
@@ -142,7 +142,7 @@ export function LearnSettingsPanel({
 
       <Row
         label="Language"
-        hint="For summaries, explainers, labs and reading aloud. Tailr's own buttons stay in English."
+        hint="For summaries, explainers and reading aloud. Tailr's own buttons stay in English."
       >
         <Segmented
           label="Language"

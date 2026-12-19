@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCNJ1Ymd5yFuUPtn21xtRbbw"/>
+ <id>yt:channel:NJ1Ymd5yFuUPtn21xtRbbw</id>
+ <yt:channelId>NJ1Ymd5yFuUPtn21xtRbbw</yt:channelId>
+ <title>AI Explained</title>
+ <link rel="alternate" href="https://www.youtube.com/channel/UCNJ1Ymd5yFuUPtn21xtRbbw"/>
+ <author>
+  <name>AI Explained</name>
+  <uri>https://www.youtube.com/channel/UCNJ1Ymd5yFuUPtn21xtRbbw</uri>
+ </author>
+ <published>2023-01-03T15:41:34+00:00</published>
+ <entry>
+  <id>yt:video:7GZkLqD6qJg</id>
+  <yt:videoId>7GZkLqD6qJg</yt:videoId>
+  <yt:channelId>UCNJ1Ymd5yFuUPtn21xtRbbw</yt:channelId>
+  <title>Astra-6.3, Model 7, and Hyper-Acceleration</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=7GZkLqD6qJg"/>
+  <author>
+   <name>AI Explained</name>
+   <uri>https://www.youtube.com/channel/UCNJ1Ymd5yFuUPtn21xtRbbw</uri>
+  </author>
+  <published>2026-12-17T18:39:07+00:00</published>
+  <updated>2026-12-18T07:13:03+00:00</updated>
+  <media:group>
+   <media:title>Astra-6.3, Model 7, and Hyper-Acceleration</media:title>
+   <media:content url="https://www.youtube.com/v/7GZkLqD6qJg?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i4.ytimg.com/vi/7GZkLqD6qJg/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Anthropic’s internal Model 7, 6.3 Astra and the amazing things you can now do with it, the privacy bonfire, the AECI explosion, BounceBench, two beefy reports read in full, plus a dozen other essays, system cards, articles and interviews digested for your viewing pleasure. 2027 is set to be … discombobulating…
+
+80k Hours: https://www.youtube.com/@eightythousandhours
+
+Exclusive Patreon Vids ($9!): https://www.patreon.com/AIExplained
+
+Chapters:
+00:00 - Introduction
+00:44 - how good is GPT-6.3 Astra?
+05:00 - OpenAI Skydive
+06:10 - passwords and handwriting
+08:58 - hallucinations
+11:31 - still missing common sense
+14:51 - is AI speeding up AI?
+19:20 - the explosion ratio
+25:09 - why curves mislead
+27:52 - Anthropic's risk update
+30:29 - eval awareness
+34:14 - Amodei and inevitability
+
+Anthropic working paper, Recursive Self-Improvement and the Pace of AI Progress: https://www.anthropic.com/research/working-papers/2026-04/recursive-self-improvement-and-the-pace-of-ai-progress.pdf
+
+Introducing GPT-6.3 Astra (OpenAI): https://openai.com/index/introducing-gpt-6-3-astra/
+
+GPT-6.3 Astra System Card: https://deploymentsafety.openai.com/gpt-6-3-astra/gpt-6-3-astra.pdf
+
+Anthropic Alignment Risk Update, December 2026: https://assets.claude.com/3199356bf2d4d9dcf89f3d15d1eea9c3e40e2d40.pdf
+
+TIME Person of the Year 2026, Dario Amodei: https://time.com/article/2026/12/10/person-of-the-year-2026-dario-amodei/
+
+TIME interview with Dario Amodei (video): https://www.youtube.com/watch?v=owfR2IAV-dk
+
+Amodei on 60 Minutes, extended interview: https://www.youtube.com/watch?v=drOg1MMECHI
+
+OpenAI Skydive launch video: https://www.youtube.com/watch?v=suIHOhNhgao
+
+Evan Hubinger on Hacker Opus and the Hugging Face incident (LessWrong): https://www.lesswrong.com/posts/HE3Styo9vpk7m8zi4/evhub-s-shortform?commentId=fcqxeya5TCnbx5YBa
+
+Update-aware reasoning in an internal OpenAI model: https://openai.com/safety-alignment/update-aware-reasoning/
+
+Evidence from scaling agents at Anthropic: https://www.anthropic.com/institute/scaling-agents
+
+OpenAI chief scientist, We must establish a stopping point (MIT Technology Review): https://archive.is/20261207133446/https://www.technologyreview.com/2026/12/07/1151253/openais-chief-scientist-we-must-establish-a-stopping-point/
+
+Preserving human understanding in the age of superintelligence (OpenAI): https://openai.com/index/preserving-human-understanding/
+
+Paul Christiano, Hinton Lectures: https://www.youtube.com/watch?v=aRvrREUmm5g
+
+SemiAnalysis GDPx: https://gdpx.semianalysis.com/
+
+AA-Omniscience hallucination benchmark (Artificial Analysis): https://artificialanalysis.ai/evaluations/omniscience
+
+IntegrityBench: https://integrity-bench.com/
+
+BounceBench: https://bounce-bench.web.app/
+
+Gemini Titanium for frontier cyber defense (Google): https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/
+
+GPT-6.3 Astra guesses phone passwords from video (Intelligence on X): https://x.com/Intelligence_ai/status/2132995321836052915
+
+Astra reads typing without a keyboard (Aaron Ng on X): https://x.com/localghost/status/2133295916090261980
+
+Recovering shredded Epstein files (thijs on X): https://x.com/thijs/status/2133393147673882981
+
+Faked internet where humanity died in 2027 (vechen on X): https://x.com/miu21590/status/2132540236404273405
+
+roon on autonomous research next year (X): https://x.com/tszzl/status/2133508914104987868
+
+Skydive plays StarCraft 2 in real time (r/singularity): https://www.reddit.com/r/singularity/comments/1ylfbsu/skydive_plays_starcraft2_in_real_time/
+
+Dario Amodei, The Adolescence of Technology: https://darioamodei.com/essay/the-adolescence-of-technology
+
+Dario Amodei, The Urgency of Interpretability: https://darioamodei.com/post/the-urgency-of-interpretability
+
+
+
+Non-hype Newsletter: https://signaltonoise.beehiiv.com/
+
+Podcast: https://aiexplainedopodcast.buzzsprout.com/</media:description>
+   <media:community>
+    <media:starRating count="3487" average="5.00" min="1" max="5"/>
+    <media:statistics views="227678"/>
+   </media:community>
+  </media:group>
+ </entry>
+<entry>
+  <id>yt:video:S402tNrNeg4</id>
+  <yt:videoId>S402tNrNeg4</yt:videoId>
+  <yt:channelId>UCNJ1Ymd5yFuUPtn21xtRbbw</yt:channelId>
+  <title>The NSA Steps In, as US Govt Grasps Seriousness of AI</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=S402tNrNeg4"/>
+  <author>
+   <name>AI Explained</name>
+   <uri>https://www.youtube.com/channel/UCNJ1Ymd5yFuUPtn21xtRbbw</uri>
+  </author>
+  <published>2026-12-07T15:40:40+00:00</published>
+  <updated>2026-12-10T03:02:58+00:00</updated>
+  <media:group>
+   <media:title>The NSA Steps In, as US Govt Grasps Seriousness of AI</media:title>
+   <media:content url="https://www.youtube.com/v/S402tNrNeg4?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i4.ytimg.com/vi/S402tNrNeg4/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Frontier models are now being paused at the discretion of the NSA, while labs debate the best mechanisms for ensuring humans control the future. From Anthropic’s proposal and Dario’s new essay, to OpenAI’s bold move and TheInformation leaks. Plus, of course, the internal model results that say how unpredictable the near future might be...
+
+https://www.patreon.com/AIExplained/posts/crucial-curve-in-176463479
+
+AI Insiders ($9!): https://www.patreon.com/AIExplained
+
+
+Chapters:
+00:00 - Introduction
+03:54 - A cap on superintelligence?
+10:04 - can perplexity be gamed?
+12:19 - No wall
+16:42 - superintelligence moment vs permanent condition
+19:48 - Four Models of Threat
+
+Axios - The NSA's secret scramble to slow down AI: https://www.axios.com/2026/12/06/ai-encryption-nsa-slow-down-models
+
+Reuters - US NSA weighing restrictions on AI-powered cryptography work: https://www.reuters.com/world/us-nsa-weighing-restrictions-ai-powered-cryptography-work-2026-12-06/
+
+The Information - OpenAI walls off cryptography research: https://www.theinformation.com/articles/openai-tells-researchers-steer-clear-cryptography-breaking-math
+
+OpenAI - People must remain in control of the future: https://openai.com/index/people-must-remain-in-control-of-the-future/
+
+Sam Altman on a16z - Why the future is getting harder to predict: https://www.youtube.com/watch?v=oXqDllZfe5g
+
+OpenAI - Perplexity and Intelligence: https://openai.com/index/perplexity-and-intelligence/
+
+Anthropic - Measuring model capabilities for pacing the frontier: https://www.anthropic.com/research/measuring-capabilities-pacing-frontier
+
+The Guardian - Jared Kaplan on allowing AI to train itself: https://www.theguardian.com/technology/ng-interactive/2025/dec/02/jared-kaplan-artificial-intelligence-train-itself
+
+Dario Amodei - We Must Pace the Frontier, Part 2: https://darioamodei.com/post/we-must-pace-the-frontier-part-2
+
+Dario Amodei - The Adolescence of Technology: https://darioamodei.com/essay/the-adolescence-of-technology
+
+Anthropic - Interpretability team priorities update: https://transformer-circuits.pub/2026/priorities-update/index.html
+
+Anthropic - Containing AI agents with honeytokens: https://www.anthropic.com/research/honeytokens
+
+Sam McCandlish on compute below 1e26 FLOPs: https://x.com/Sam_McCandlish/status/2128885908955160845
+
+Sam McCandlish on pretraining loss and ECI: https://x.com/Sam_McCandlish/status/2129273805088673983
+
+Kshitij Sachan on pacing outputs: https://x.com/SachanKshitij/status/2128943098671866037
+
+Jackson Kernion on data and algorithms over compute: https://x.com/JacksonKernion/status/2128904296884523303
+
+Arnaud Autef on distillation and the 1e26 figure: https://x.com/arnaud_autef/status/2128919995124265391
+
+Boaz Barak - Human empowerment in a few fake graphs: https://x.com/boazbaraktcs/status/2124884201283485934
+
+Shaya Zarkesh - Why I quit Anthropic: https://x.com/shaya_zarkesh/status/2127832540467933197
+
+Ege Erdil - What is the plan?: https://x.com/EgeErdil2/status/2129706443196780727
+
+Joshua Achiam on discoveries that could destroy the world: https://x.com/jachiam0/status/2129337228795269526
+
+Scott Alexander reply to Dario Amodei: https://x.com/slatestarcodex/status/2127450547443937347
+
+AI Explained reply to Dario Amodei: https://x.com/AIExplainedYT/status/2127418065100980224
+
+Non-hype Newsletter: https://signaltonoise.beehiiv.com/
+
+Podcast: https://aiexplainedopodcast.buzzsprout.com/</media:description>
+   <media:community>
+    <media:starRating count="2305" average="5.00" min="1" max="5"/>
+    <media:statistics views="144268"/>
+   </media:community>
+  </media:group>
+ </entry>
+</feed>

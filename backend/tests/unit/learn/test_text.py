@@ -6,7 +6,6 @@ from app.modules.learn.text import (
     canonical_url,
     fingerprint,
     hostname,
-    is_doc_link,
     mentions_ai,
     plain,
     readable,
@@ -45,7 +44,7 @@ def test_mentions_ai() -> None:
     assert not mentions_ai("A brain-drain story")  # "ai" inside a word doesn't count
 
 
-def test_readable_keeps_the_article_and_its_doc_links() -> None:
+def test_readable_keeps_the_article_text_only() -> None:
     html = """
     <html><body>
       <nav><a href="/docs/nav">Docs in the menu</a> Menu text</nav>
@@ -55,19 +54,16 @@ def test_readable_keeps_the_article_and_its_doc_links() -> None:
         <ul><li>Open a sheet</li><li>Open a sheet</li></ul>
         <script>tracking()</script>
         <a href="/docs/sheets/gemini">Read the guide</a>
-        <a href="https://example.com/pricing">Pricing</a>
-        <a href="https://example.com/post">This page</a>
       </article>
     </body></html>
     """
-    text, links = readable(html, "https://example.com/post", 2_000)
+    text = readable(html, 2_000)
     assert "Gemini in Sheets" in text
     assert "• Open a sheet" in text
     assert text.count("Open a sheet") == 1
     assert "tracking" not in text
     assert "Menu text" not in text
-    assert links == [{"url": "https://example.com/docs/sheets/gemini", "text": "Read the guide"}]
-    assert readable("<html></html>", "https://example.com", 100)[0] == ""
+    assert readable("<html></html>", 100) == ""
 
 
 def test_small_text_helpers() -> None:
@@ -75,8 +71,6 @@ def test_small_text_helpers() -> None:
     assert bounded("a\u00a0\u00a0b\n\n\n\nc", 100) == "a b\n\nc"
     readme = "---\nlicense: mit\n---\n# Model\n![badge](x.png) <img src='x'> Use it."
     assert strip_front_matter(readme).split() == ["#", "Model", "Use", "it."]
-    assert is_doc_link("https://ai.google.dev/gemini-api/docs/quickstart")
-    assert not is_doc_link("https://example.com/blog/hello")
     assert tidy([" Python ", "python", "", "x" * 60, "SQL"], limit=2) == ["Python", "x" * 40]
 
 
@@ -93,7 +87,7 @@ def test_checks_leave_out_what_the_sources_dont_say() -> None:
     )
     assert checks.problem("Read https://ollama.com/blog/tools.", sources, []) is None
     assert checks.problem("Ask [your manager] first.", sources, []) is not None
-    assert checks.problem("x = [1, 2]", sources, [], prose=False) is None
+    assert checks.problem("Set `x = [1, 2]` first.", sources, []) is None
     text, removed = checks.keep_supported(
         "Ollama adds tool calling. It is used by 4,000 teams. It took 3 weeks.", sources, []
     )

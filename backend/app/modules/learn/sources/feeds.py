@@ -2,10 +2,14 @@
 
 `parse_feed` is pure and tested against real recorded feeds. The XML parser never resolves
 entities or touches the network, so a hostile feed can't make it read files or call out.
+A YouTube channel feed's description (`media:group/media:description`) is its summary. An
+aggregator's item (`Feed.via`, e.g. Techmeme) becomes the story it links to, with the
+aggregator's own page listed as another source.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
@@ -16,10 +20,12 @@ from app.core.config import get_settings
 from app.modules.learn.sources import http
 from app.modules.learn.sources.base import LearnSourceError, RawPost
 from app.modules.learn.sources.catalog import Feed
-from app.modules.learn.text import bounded, mentions_ai, plain
+from app.modules.learn.text import bounded, hostname, mentions_ai, plain
 
 EXCERPT_CHARS = 600
 CONTENT_CHARS = 12_000
+_HREF = re.compile(r"""href\s*=\s*["'](https?://[^"'\s]+)["']""", re.I)
+_PUBLICATION = re.compile(r"\s*\(([^()]{2,60})\)\s*$")
 
 
 @dataclass(frozen=True)
@@ -29,6 +35,7 @@ class FeedItem:
     published_at: datetime | None
     summary: str  # plain text (bounded like the content; cut to an excerpt where shown)
     content: str  # plain text of the full content, when the feed carries it
+    origin: str = ""  # the first link in the summary to another site (an aggregator's story)
 
 
 def _parser() -> etree.XMLParser:
@@ -120,6 +127,9 @@ def _item(element: etree._Element) -> FeedItem | None:
         return None
     when = _text(_child(element, "published", "pubDate", "date", "updated", "issued"))
     summary = _text(_child(element, "summary", "description"))
+    if not summary:  # YouTube keeps the description under media:group
+        group = _child(element, "group")
+        summary = _text(_child(group, "description")) if group is not None else ""
     content = _text(_child(element, "encoded", "content"))
     return FeedItem(
         title=title,
@@ -127,7 +137,18 @@ def _item(element: etree._Element) -> FeedItem | None:
         published_at=parse_date(when),
         summary=plain(summary, CONTENT_CHARS),
         content=plain(content, CONTENT_CHARS),
+        origin=_origin(summary, url),
     )
+
+
+def _origin(markup: str, url: str) -> str:
+    """The first link in an item's summary that leads to another site."""
+    own = hostname(url)
+    for link in _HREF.findall(markup):
+        host = hostname(link)
+        if host and host != own and not host.endswith(f".{own}"):
+            return link
+    return ""
 
 
 def parse_feed(body: bytes) -> list[FeedItem]:
@@ -158,22 +179,31 @@ class FeedSource:
     async def fetch(self, now: datetime) -> list[RawPost]:
         body = await http.get_bytes(self.feed.url)
         items = parse_feed(body)[: get_settings().learn_items_per_feed]
-        posts = []
-        for item in items:
-            if self.feed.ai_filter and not mentions_ai(item.title, item.summary):
-                continue
-            posts.append(
-                RawPost(
-                    url=item.url,
-                    title=item.title,
-                    source_key=self.key,
-                    source_name=self.feed.name,
-                    source_kind="feed",
-                    official=self.feed.official,
-                    published_at=item.published_at,
-                    excerpt=item.summary[:EXCERPT_CHARS] or None,
-                    text=bounded(item.content, CONTENT_CHARS) or None,
-                    hint_groups=self.feed.groups,
-                )
-            )
-        return posts
+        return [
+            self._post(item)
+            for item in items
+            if not self.feed.ai_filter or mentions_ai(item.title, item.summary)
+        ]
+
+    def _post(self, item: FeedItem) -> RawPost:
+        url, title, name = item.url, item.title, self.feed.name
+        extra: tuple[tuple[str, str], ...] = ()
+        if self.feed.via and item.origin:
+            # "Headline (Publication)": the story is the publication's; ours is the listing.
+            found = _PUBLICATION.search(title)
+            url, extra = item.origin, ((self.feed.name, item.url),)
+            name = found.group(1).strip() if found else hostname(item.origin)
+            title = _PUBLICATION.sub("", title) if found else title
+        return RawPost(
+            url=url,
+            title=title,
+            source_key=self.key,
+            source_name=name[:120],
+            source_kind="feed",
+            official=self.feed.official,
+            published_at=item.published_at,
+            excerpt=item.summary[:EXCERPT_CHARS] or None,
+            text=bounded(item.content, CONTENT_CHARS) or None,
+            hint_groups=self.feed.groups,
+            extra_sources=extra,
+        )

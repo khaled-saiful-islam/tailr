@@ -1,0 +1,77 @@
+{
+ "hits": [
+  {
+   "objectID": "50953587",
+   "title": "Gemini Helium",
+   "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+   "points": 644,
+   "num_comments": 537,
+   "created_at_i": 1797611592,
+   "author": "_hmj"
+  },
+  {
+   "objectID": "50953345",
+   "title": "Anthropic's Rattle Language",
+   "url": "https://github.com/anthropics/rattle",
+   "points": 614,
+   "num_comments": 371,
+   "created_at_i": 1797610501,
+   "author": "guybedo"
+  },
+  {
+   "objectID": "50948647",
+   "title": "Lies, damned lies, and AI benchmarks",
+   "url": "https://hamel.dev/blog/posts/benchmarks/",
+   "points": 513,
+   "num_comments": 182,
+   "created_at_i": 1797583447,
+   "author": "matt_d"
+  },
+  {
+   "objectID": "50957517",
+   "title": "Muse Glimmer 1.5",
+   "url": "https://dev.meta.ai/models/muse-glimmer",
+   "points": 423,
+   "num_comments": 131,
+   "created_at_i": 1797629094,
+   "author": "giancarlostoro"
+  },
+  {
+   "objectID": "50951237",
+   "title": "Long Live Anna's Archive",
+   "url": "https://murugappan.com/long-live-annas-archive/",
+   "points": 1186,
+   "num_comments": 316,
+   "created_at_i": 1797600812,
+   "author": "illo"
+  },
+  {
+   "objectID": "50954030",
+   "title": "Ask HN: What is the point of LICENCE in the AI age?",
+   "url": null,
+   "points": 160,
+   "num_comments": 233,
+   "created_at_i": 1797613172,
+   "author": "p-o"
+  },
+  {
+   "objectID": "50949692",
+   "title": "\"Using AI is mandatory. Refusing has consequences\". Paradox employees speak out",
+   "url": "https://www.verticalslice.news/using-ai-is-mandatory-refusing-has-consequences-exasperated-employees-speak-out-after-paradox-finally-shows-its-hand/",
+   "points": 46,
+   "num_comments": 40,
+   "created_at_i": 1797591122,
+   "author": "latexr"
+  },
+  {
+   "objectID": "50952346",
+   "title": "Run Gemma 4 faster on desktop with new LiteRT accelerators",
+   "url": "https://developers.googleblog.com/run-gemma-4-faster-on-desktop-with-new-litert-accelerators/",
+   "points": 191,
+   "num_comments": 40,
+   "created_at_i": 1797605867,
+   "author": "xnx"
+  }
+ ],
+ "nbHits": 8
+}

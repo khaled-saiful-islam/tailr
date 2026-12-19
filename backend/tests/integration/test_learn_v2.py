@@ -85,7 +85,13 @@ async def _refresh(client: httpx.AsyncClient) -> dict[str, Any]:
 
 
 async def test_news_needs_setup_without_settings(signed_in: httpx.AsyncClient) -> None:
-    assert await _news(signed_in) == {"state": "needs_setup", "total": 0, "unseen": 0, "posts": []}
+    assert await _news(signed_in) == {
+        "state": "needs_setup",
+        "total": 0,
+        "unseen": 0,
+        "unread": 0,
+        "posts": [],
+    }
     assert (await signed_in.post(f"{API}/seen")).status_code == 204  # no row: a no-op
 
 
@@ -154,7 +160,7 @@ async def test_news_before_todays_edition_reads_as_building(
             )
         )
     news = await _news(signed_in)
-    assert news == {"state": "building", "total": 0, "unseen": 0, "posts": []}
+    assert news == {"state": "building", "total": 0, "unseen": 0, "unread": 0, "posts": []}
 
 
 # ── "Not for me" and Saved ───────────────────────────────────────────────────
@@ -463,12 +469,11 @@ async def test_piece_work_links_to_the_pieces_own_page(
     signed_in: httpx.AsyncClient, sources: list[FakeLearnSource], web: FakeWeb, ai: FakeAIClient
 ) -> None:
     post_id = await _lora_post(signed_in)
-    for kind in ("explainer", "lab"):
-        started = await signed_in.post(f"{API}/posts/{post_id}/pieces", json={"kind": kind})
-        assert started.status_code == 202, started.text
-        stored = (await signed_in.get(f"/api/v1/tasks/latest/learn.{kind}")).json()
-        assert stored["link"] == f"/learn/{post_id}/{kind}"
-        assert stored["status"] == "done"
+    started = await signed_in.post(f"{API}/posts/{post_id}/pieces", json={"kind": "explainer"})
+    assert started.status_code == 202, started.text
+    stored = (await signed_in.get("/api/v1/tasks/latest/learn.explainer")).json()
+    assert stored["link"] == f"/learn/{post_id}/explainer"
+    assert stored["status"] == "done"
 
 
 # ── read aloud ───────────────────────────────────────────────────────────────
@@ -600,11 +605,17 @@ async def test_explainer_audio_reads_the_explainer_and_is_cached(
     assert audio.status_code == 200, audio.text
     assert audio.headers["content-type"] == "audio/mpeg"
     text = ai.calls_for("learn.audio")[0].messages[0]["input"]
-    # Read as words: "fine-tune" is said "fine tune".
+    # Read as words: "fine-tune" is said "fine tune". The gist first, the terms last.
     assert text.startswith("What a LoRA adapter is.\n\nLoRA lets you fine tune a small model")
-    assert "You can adapt a model to your team's own writing." in text
-    assert "A data scientist could adapt a model to their company's tickets." in text
-    assert text.endswith("Training needs one GPU.")
+    parts = [
+        "LoRA trains small adapters, not the whole model.",
+        "Say you're a data scientist who answers support tickets.",
+        "With a LoRA adapter, you could tune a small model on your own replies.",
+        "You can adapt a model to your team's own writing.",
+        "Training needs one GPU.",
+    ]
+    assert [text.index(part) for part in parts] == sorted(text.index(part) for part in parts)
+    assert text.endswith("LoRA: a way to fine tune a model by training small adapters.")
     again = await signed_in.get(f"{API}/pieces/{piece['id']}/audio")
     assert again.content == audio.content
     assert len(ai.calls_for("learn.audio")) == 1
@@ -614,13 +625,10 @@ async def test_explainer_audio_reads_the_explainer_and_is_cached(
     assert row.key == f"piece:{piece['id']}:{READING}:x0.8"
 
 
-async def test_piece_audio_is_not_found_for_a_lab_an_unfinished_or_reported_piece(
+async def test_piece_audio_is_not_found_for_an_unfinished_or_reported_piece(
     signed_in: httpx.AsyncClient, sources: list[FakeLearnSource], web: FakeWeb, ai: FakeAIClient
 ) -> None:
     post_id = await _lora_post(signed_in)
-    lab = (await signed_in.post(f"{API}/posts/{post_id}/pieces", json={"kind": "lab"})).json()
-    assert (await signed_in.get(f"{API}/pieces/{lab['id']}/audio")).status_code == 404
-
     explainer = (
         await signed_in.post(f"{API}/posts/{post_id}/pieces", json={"kind": "explainer"})
     ).json()

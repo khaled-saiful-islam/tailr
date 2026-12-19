@@ -1,134 +1,267 @@
-"""Web search (Brave Search API), on only when `WEB_SEARCH_API_KEY` is set.
+"""Web search through SerpAPI's Google News engine, on only when `SERPAPI_KEY` is set.
 
-Budget "Mixed": once a day a deep set of searches per profession group, and every hour one
-light search per group to catch big updates. A daily cap across all of it keeps the bill
-inside the budget.
+What is searched, and how often:
+* Core AI news, the heart of the AI world: `CORE_LIGHT` every hour (a big release shows up
+  within the hour) and `CORE_DEEP` once a day.
+* Each profession group's own searches (`professions.py`), once a day:
+  `LEARN_SEARCH_QUERIES_PER_GROUP` of them per group.
+Google News gives dated results (`iso_date`); `when:1d` / `when:2d` keeps them fresh.
 
-Privacy: every query comes from the fixed profession-group list (`professions.py`). Nothing
-from anyone's CV, settings or topics is ever sent to the search service.
+Budget. The SerpAPI plan is 30,000 searches a month, shared with two other apps:
+    core light    3 queries x 24 runs  =  72 a day
+    core deep    15 queries x 1 run    =  15 a day
+    professions  43 groups x 2 queries =  86 a day
+    total                              ~ 173 a day ~ 5,200 a month (about 17% of the plan)
+`LEARN_SEARCH_DAILY_CAP` (300 a day: at most 9,000 a month, 30% of the plan) is the hard
+stop. When it bites, the order above is the order of priority.
+
+Each run reserves its searches against the cap up front and gives back what it didn't run.
+A daily search is marked done for the day only once it has run (answered or not), so a run
+that fails before searching, or that the cap cuts short, leaves the rest for the next hour.
+
+Privacy: every query comes from the fixed lists here and in `professions.py`. Nothing from
+anyone's CV, settings or topics is ever sent to the search service.
 """
 
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timedelta
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from app.core.config import get_settings
 from app.core.logging import get_logger
 from app.core.redis import get_redis
-from app.modules.learn.professions import GROUPS, ProfessionGroup
+from app.modules.learn.professions import GROUPS
 from app.modules.learn.sources import http
 from app.modules.learn.sources.base import LearnSourceError, RawPost
-from app.modules.learn.text import hostname
+from app.modules.learn.sources.feeds import parse_date
+from app.modules.learn.text import hostname, site_key
 
 log = get_logger(__name__)
 
+API = "https://serpapi.com/search.json"
 CONCURRENCY = 4
-RESULTS_PER_QUERY = 10
-DEEP_SUFFIXES = ("", "how to use", "tutorial")
+CORE_RESULTS = 10  # Google News answers about 60 per query, most relevant first
+GROUP_RESULTS = 5
+NO_RESULTS = "hasn't returned any results"
+TWO_DAYS = int(timedelta(days=2).total_seconds())
+
+# Hourly: the queries that catch the biggest news first.
+CORE_LIGHT: tuple[str, ...] = (
+    "new AI model released",
+    'OpenAI OR Anthropic OR "Google DeepMind" announces',
+    "open-weight AI model release",
+)
+# Daily: the rest of the AI world.
+CORE_DEEP: tuple[str, ...] = (
+    "frontier AI model launch",
+    "Meta OR xAI OR Mistral OR DeepSeek OR Qwen new AI model",
+    "AI agents launch",
+    "AI coding assistant update",
+    'Claude Code OR Codex OR Cursor OR "GitHub Copilot" new feature',
+    "ChatGPT OR Gemini OR Claude new feature",
+    "AI benchmark results new model",
+    "AI evaluation research",
+    "AI research breakthrough",
+    "AI safety research findings",
+    "AI regulation takes effect",
+    "EU AI Act obligations",
+    "AI video OR image generation model release",
+    "AI inference chips announcement",
+    "Hugging Face open source AI release",
+)
+
+# Press-release wires: vendor marketing, never the heart of a story.
+PRESS_WIRES = frozenset(
+    {
+        "prnewswire.com",
+        "globenewswire.com",
+        "businesswire.com",
+        "einpresswire.com",
+        "accessnewswire.com",
+        "newswire.com",
+        "prweb.com",
+        "openpr.com",
+        "newsfilecorp.com",
+    }
+)
+
+
+@dataclass(frozen=True)
+class Search:
+    query: str
+    window: str  # Google News `when:` operator: 1d or 2d
+    hint: tuple[str, ...]  # profession groups the results likely serve
+    limit: int
+    daily: bool = False  # once a day, else every hour
+
+    @property
+    def key(self) -> str:
+        """Names a daily search in the day's set of searches done."""
+        return f"{','.join(self.hint)}|{self.query}"
 
 
 def enabled() -> bool:
-    return bool(get_settings().web_search_api_key)
+    return bool(get_settings().serpapi_key)
 
 
-def light_query(group: ProfessionGroup) -> str:
-    return group.searches[0]
+def _when(row: dict[str, Any]) -> datetime | None:
+    """`iso_date` when given, else Google News's "12/18/2026, 08:10 PM, +0000 UTC"."""
+    found = parse_date(row.get("iso_date"))
+    if found is not None:
+        return found
+    raw = str(row.get("date") or "").removesuffix(" UTC").strip()
+    try:
+        return datetime.strptime(raw, "%m/%d/%Y, %I:%M %p, %z").astimezone(UTC)
+    except ValueError:
+        return None
 
 
-def deep_queries(group: ProfessionGroup, limit: int) -> list[str]:
-    queries = [
-        f"{search} {suffix}".strip() for suffix in DEEP_SUFFIXES for search in group.searches
-    ]
-    return list(dict.fromkeys(queries))[:limit]
-
-
-def _age(value: Any, now: datetime) -> datetime | None:
-    """Brave gives `page_age` (ISO) on most results, and a relative `age` otherwise."""
-    if isinstance(value, str) and value[:4].isdigit():
-        try:
-            moment = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        except ValueError:
-            return None
-        return moment if moment.tzinfo else moment.replace(tzinfo=now.tzinfo)
-    return None
-
-
-def parse_results(data: Any, group: ProfessionGroup, now: datetime) -> list[RawPost]:
-    if not isinstance(data, dict):
-        raise LearnSourceError("unexpected search answer")
-    results = data.get("results")
-    if results is None:
-        results = (data.get("web") or {}).get("results")
-    posts = []
-    for result in results or []:
+def _rows(results: list[Any]) -> list[dict[str, Any]]:
+    """News rows, with story clusters (a highlight and its stories) opened up."""
+    rows: list[dict[str, Any]] = []
+    for result in results:
         if not isinstance(result, dict):
             continue
-        url, title = str(result.get("url") or ""), str(result.get("title") or "").strip()
-        if not url.startswith(("http://", "https://")) or not title:
-            continue
-        posts.append(
-            RawPost(
-                url=url,
-                title=title[:300],
-                source_key="web",
-                source_name=hostname(url),
-                source_kind="web",
-                published_at=_age(result.get("page_age"), now),
-                excerpt=str(result.get("description") or "")[:600] or None,
-                hint_groups=(group.key,),
-            )
-        )
-    return posts
+        if "highlight" in result or "stories" in result:
+            highlight = result.get("highlight")
+            rows += [highlight] if isinstance(highlight, dict) else []
+            rows += [s for s in result.get("stories") or [] if isinstance(s, dict)]
+        else:
+            rows.append(result)
+    return rows
 
 
-async def _take_call(now: datetime) -> bool:
-    """Count one search against today's cap; False once the cap is reached."""
-    redis = get_redis()
-    key = f"learn:search:calls:{now.date().isoformat()}"
-    used = int(await redis.incr(key))
-    await redis.expire(key, int(timedelta(days=2).total_seconds()))
-    return used <= get_settings().learn_search_daily_cap
+def _post(row: dict[str, Any], hint: tuple[str, ...]) -> RawPost | None:
+    url, title = str(row.get("link") or ""), str(row.get("title") or "").strip()
+    host = hostname(url)
+    if not url.startswith(("http://", "https://")) or not title or host in PRESS_WIRES:
+        return None
+    source = row.get("source")
+    name = str(source.get("name") or "").strip() if isinstance(source, dict) else ""
+    return RawPost(
+        url=url,
+        title=title[:300],
+        source_key=site_key("web", host),
+        source_name=(name or host)[:120],
+        source_kind="web",
+        published_at=_when(row),
+        hint_groups=hint,
+    )
 
 
-async def _deep_due(group: ProfessionGroup, now: datetime) -> bool:
-    key = f"learn:search:deep:{group.key}:{now.date().isoformat()}"
-    return bool(await get_redis().set(key, "1", nx=True, ex=int(timedelta(days=2).total_seconds())))
+def parse_results(data: Any, hint: tuple[str, ...], *, limit: int) -> list[RawPost]:
+    if not isinstance(data, dict):
+        raise LearnSourceError("unexpected search answer")
+    error = str(data.get("error") or "")
+    if error and NO_RESULTS not in error:
+        raise LearnSourceError(error[:200])
+    posts = [post for row in _rows(data.get("news_results") or []) if (post := _post(row, hint))]
+    return posts[:limit]
+
+
+def _calls_key(now: datetime) -> str:
+    return f"learn:search:calls:{now.date().isoformat()}"
+
+
+def _done_key(now: datetime) -> str:
+    return f"learn:search:daily_done:{now.date().isoformat()}"
+
+
+async def _daily_done(now: datetime) -> set[str]:
+    """The daily searches that already ran today."""
+    members = await get_redis().smembers(_done_key(now))
+    return {key.decode() if isinstance(key, bytes) else key for key in members}
+
+
+async def _reserve(now: datetime, wanted: int) -> int:
+    """Count this run's searches against today's cap, up front so the cap is spent in order
+    of priority; how many of them fit. `_settle` gives back what didn't run."""
+    key = _calls_key(now)
+    async with get_redis().pipeline(transaction=True) as pipe:
+        pipe.incrby(key, wanted)
+        pipe.expire(key, TWO_DAYS)
+        used, _ = await pipe.execute()
+    used_before = int(used) - wanted
+    return max(0, min(wanted, get_settings().learn_search_daily_cap - used_before))
+
+
+async def _settle(now: datetime, reserved: int, ran: list[Search]) -> None:
+    """Give back the searches reserved but not run, and mark the daily ones that ran done."""
+    done = [search.key for search in ran if search.daily]
+    async with get_redis().pipeline(transaction=True) as pipe:
+        if reserved > len(ran):
+            pipe.decrby(_calls_key(now), reserved - len(ran))
+        if done:
+            pipe.sadd(_done_key(now), *done)
+            pipe.expire(_done_key(now), TWO_DAYS)
+        await pipe.execute()
+
+
+def plan(done: set[str]) -> list[Search]:
+    """This run's searches, in order of priority: the hourly ones, then the day's searches
+    that haven't run yet today."""
+    searches = [Search(query, "1d", (), CORE_RESULTS) for query in CORE_LIGHT]
+    daily = [Search(query, "2d", (), CORE_RESULTS, daily=True) for query in CORE_DEEP]
+    per_group = get_settings().learn_search_queries_per_group
+    for group in GROUPS:
+        daily += [
+            Search(query, "2d", (group.key,), GROUP_RESULTS, daily=True)
+            for query in group.searches[:per_group]
+        ]
+    return searches + [search for search in daily if search.key not in done]
 
 
 class WebSearchSource:
     key = "web"
     label = "Web search"
 
-    async def search(self, query: str, freshness: str) -> Any:
-        settings = get_settings()
+    async def search(self, search: Search) -> Any:
         return await http.get_json(
-            settings.web_search_url,
-            params={"q": query, "count": RESULTS_PER_QUERY, "freshness": freshness},
-            headers={"X-Subscription-Token": settings.web_search_api_key},
+            API,
+            params={
+                "engine": "google_news",
+                "q": f"{search.query} when:{search.window}",
+                "gl": "us",
+                "hl": "en",
+                "api_key": get_settings().serpapi_key,
+            },
         )
 
     async def fetch(self, now: datetime) -> list[RawPost]:
         if not enabled():
             return []
-        limit = get_settings().learn_deep_queries_per_group
-        plan: list[tuple[ProfessionGroup, str, str]] = []
-        for group in GROUPS:
-            plan.append((group, light_query(group), "pd"))
-            if await _deep_due(group, now):
-                plan += [(group, query, "pw") for query in deep_queries(group, limit)]
+        searches = plan(await _daily_done(now))
+        allowed = await _reserve(now, len(searches))
+        ran: list[Search] = []
+        try:
+            return await self._run(searches[:allowed], ran)
+        finally:
+            await _settle(now, len(searches), ran)
+
+    async def _run(self, searches: list[Search], ran: list[Search]) -> list[RawPost]:
+        """Every search, a few at a time; each one that starts is added to `ran`."""
         gate = asyncio.Semaphore(CONCURRENCY)
 
-        async def one(group: ProfessionGroup, query: str, freshness: str) -> list[RawPost]:
+        async def one(search: Search) -> list[RawPost]:
             async with gate:
-                if not await _take_call(now):
-                    return []
+                ran.append(search)
                 try:
-                    return parse_results(await self.search(query, freshness), group, now)
+                    data = await self.search(search)
+                    return parse_results(data, search.hint, limit=search.limit)
                 except LearnSourceError as error:
-                    log.info("learn_search_failed", group=group.key, error=str(error))
+                    log.info("learn_search_failed", query=search.query, error=str(error))
                     return []
 
-        batches = await asyncio.gather(*(one(*step) for step in plan))
-        return [post for batch in batches for post in batch]
+        # All of them finish before an unexpected error is raised, so `ran` is complete.
+        batches = await asyncio.gather(
+            *(one(search) for search in searches), return_exceptions=True
+        )
+        posts: list[RawPost] = []
+        for batch in batches:
+            if isinstance(batch, BaseException):
+                raise batch
+            posts += batch
+        return posts

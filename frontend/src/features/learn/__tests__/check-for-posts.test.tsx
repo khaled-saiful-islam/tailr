@@ -67,9 +67,10 @@ describe("checking for new posts", () => {
     );
     expect(work.dismiss).toHaveBeenCalled();
     // Anything that re-draws the page must not say it again.
-    await user.click(
-      await screen.findByRole("button", { name: /Change what you see/ }),
-    );
+    const [change] = await screen.findAllByRole("button", {
+      name: /Learn settings/,
+    });
+    await user.click(change!);
     expect(toasts.toast).toHaveBeenCalledTimes(1);
   });
 });

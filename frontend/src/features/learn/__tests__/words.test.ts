@@ -1,25 +1,28 @@
 import {
   editionDate,
+  editionDay,
+  explainerFor,
+  explainerText,
   fullDate,
   headline,
   ledeLine,
   listenTime,
   localDate,
   nextEditionLabel,
+  postDay,
   postWhen,
   refreshLine,
+  sourceKindWord,
   sourcesLine,
+  unreadLine,
 } from "../words";
-import { edition, post } from "./fixtures";
+import { edition, explainer, post } from "./fixtures";
 
 const now = new Date(2026, 11, 16, 9, 0);
 
 describe("Learn's headline", () => {
-  it("counts today's posts, one or many", () => {
-    expect(headline(edition())).toBe("2 things for you today.");
-    expect(headline(edition({ posts: [post("a")] }))).toBe(
-      "1 thing for you today.",
-    );
+  it("names today's edition", () => {
+    expect(headline(edition())).toBe("Today's edition");
   });
 
   it("says plainly when the edition is being made, empty or waiting on setup", () => {
@@ -42,31 +45,46 @@ describe("Learn's headline", () => {
 });
 
 describe("the line under the headline", () => {
-  it("says who it's picked for and when the next edition comes", () => {
-    expect(ledeLine(edition(), now)).toBe(
-      "Picked for a Staff Nurse who uses AI at work. Next edition tomorrow 7:00 am.",
+  const line = (parts: ReturnType<typeof ledeLine>) =>
+    `${parts.text}${parts.stress ?? ""}${parts.end}`;
+
+  it("says who it's picked for, how many posts from how many sources, and stresses what's unread", () => {
+    const parts = ledeLine(
+      edition({ posts: [post("a"), post("b", { read: true })] }),
+      2,
+    );
+    expect(parts.stress).toBe("1 you haven't read yet");
+    expect(line(parts)).toBe(
+      "Picked for a Staff Nurse who uses AI at work. 2 posts from 2 sources, and 1 you haven't read yet.",
+    );
+  });
+
+  it("counts one post and one source plainly, and notices when all are read", () => {
+    const parts = ledeLine(edition({ posts: [post("a", { read: true })] }), 1);
+    expect(parts.stress).toBeNull();
+    expect(line(parts)).toBe(
+      "Picked for a Staff Nurse who uses AI at work. 1 post from 1 source, and you've read every one.",
     );
   });
 
   it("gives the reason for an empty edition", () => {
-    expect(ledeLine(edition({ state: "empty", posts: [] }), now)).toMatch(
-      /^Tailr only keeps news with something you can learn or try.*Next edition tomorrow 7:00 am\.$/,
+    expect(line(ledeLine(edition({ state: "empty", posts: [] })))).toMatch(
+      /^Tailr only keeps news with something you can learn or try/,
     );
   });
 
-  it("works without a next time or a name", () => {
-    const plain = edition({ picked_for: "", next_edition_at: null });
-    expect(ledeLine(plain, now)).toBe("Picked for you.");
-    expect(ledeLine({ ...plain, posts: [] }, now)).toBe(
-      "Saved posts wait under Saved.",
+  it("works without a name, and points to Saved once the edition is done", () => {
+    const plain = edition({ picked_for: "", posts: [] });
+    expect(line(ledeLine(plain))).toBe(
+      "Picked for you. Saved posts wait under Saved.",
     );
   });
 
   it("explains the wait and the setup", () => {
-    expect(ledeLine(edition({ state: "building" }), now)).toMatch(
+    expect(line(ledeLine(edition({ state: "building" })))).toMatch(
       /keep using Tailr\.$/,
     );
-    expect(ledeLine(edition({ state: "needs_setup" }), now)).toMatch(
+    expect(line(ledeLine(edition({ state: "needs_setup" })))).toMatch(
       /Add your CV or set up your job search/,
     );
   });
@@ -94,6 +112,34 @@ describe("dates", () => {
     expect(fullDate("2026-12-16")).toBe("16 December 2026");
   });
 
+  it("prints the edition's day for the date block", () => {
+    expect(editionDay(edition(), now)).toEqual({
+      weekday: "Wednesday",
+      day: "16",
+      month: "December 2026",
+      full: "Wednesday, 16 December",
+    });
+  });
+
+  it("says in a post's margin when it came out, or when Tailr found it", () => {
+    const at = new Date(2026, 11, 16, 20, 0);
+    expect(
+      postDay(post("a", { published_at: "2026-12-16T03:00:00" }), at),
+    ).toBe("Published today");
+    expect(
+      postDay(post("a", { published_at: "2026-12-15T09:00:00" }), at),
+    ).toBe("Published yesterday");
+    expect(
+      postDay(post("a", { published_at: "2026-12-12T09:00:00" }), at),
+    ).toBe("Published 12 Dec");
+    expect(
+      postDay(
+        post("a", { published_at: null, found_at: "2026-12-16T09:00:00" }),
+        at,
+      ),
+    ).toBe("Found today");
+  });
+
   it("dates a post by when it came out, or when Tailr found it", () => {
     const at = new Date("2026-12-16T08:00:00Z");
     expect(postWhen(post("a"), at)).toBe("2 hours ago");
@@ -101,7 +147,18 @@ describe("dates", () => {
   });
 });
 
-describe("the foot of an explainer or lab", () => {
+describe("the head of an explainer", () => {
+  it("says who it was written for and how deep, without separators", () => {
+    expect(explainerFor(explainer())).toBe(
+      "A 5-min explainer for Nursing. How deep: Using AI at work.",
+    );
+    expect(explainerFor(explainer({ language: "ms" }))).toBe(
+      "A 5-min explainer for Nursing. How deep: Using AI at work. In Bahasa Malaysia.",
+    );
+  });
+});
+
+describe("the foot of an explainer", () => {
   it("names its sources and the day it was checked, on one line", () => {
     const line = sourcesLine({
       sources: [{ name: "Docs", url: "https://x" }],
@@ -123,11 +180,35 @@ describe("the foot of an explainer or lab", () => {
   });
 });
 
+describe("source kinds and read marks", () => {
+  it("names the kinds of source it knows, and nothing for the rest", () => {
+    expect(sourceKindWord("arxiv")).toBe("Research paper");
+    expect(sourceKindWord("github")).toBe("GitHub");
+    expect(sourceKindWord("hn")).toBe("Via Hacker News");
+    expect(sourceKindWord("feed", true)).toBe("Company blog");
+    expect(sourceKindWord("pigeon")).toBeNull();
+  });
+
+  it("says how much of today's edition is still unread", () => {
+    expect(unreadLine(12, 10)).toBe("10 of 12 unread in today's edition.");
+    expect(unreadLine(3, 0)).toBe("You've read all 3 in today's edition.");
+    expect(unreadLine(1, 0)).toBe("You've read today's edition.");
+  });
+});
+
 describe("listening and checking", () => {
   it("says about how long a reading lasts, at an easy pace", () => {
     expect(listenTime("one two three")).toBe("0:05");
     expect(listenTime(Array(50).fill("word").join(" "))).toBe("0:20");
     expect(listenTime(Array(300).fill("word").join(" "))).toBe("2:00");
+  });
+
+  it("reads an explainer from the gist to the words to know", () => {
+    const content = explainer().content!;
+    const text = explainerText(content);
+    expect(text.startsWith(content.gist)).toBe(true);
+    expect(text).toContain(content.example.after);
+    expect(text.endsWith("Prompt: what you type to ask the AI")).toBe(true);
   });
 
   it("says what a check for new posts found", () => {

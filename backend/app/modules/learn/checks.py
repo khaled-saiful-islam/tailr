@@ -1,15 +1,12 @@
 """Deterministic checks for Learn's writing, in the spirit of ADR 0003 (truth-locked).
 
-Applied before anyone sees a summary, explainer or lab:
+Applied before anyone sees a summary or an explainer:
 1. Every number (versions, prices, percentages) must appear in the sources. Small counting
    numbers (0 to 10) are allowed: "open 2 tabs" is instruction, not a claim.
 2. Every web address must appear in the sources.
-3. No unfilled [placeholders] in prose (citations like [1] are fine). Numbers inside code
-   are instructions, not claims; versions are checked everywhere.
-4. Lab steps are checked against the sources they cite (all of them when they cite none);
-   a tool must be in the sources or an everyday tool (Python, a text editor, a spreadsheet).
-Prose that fails loses the sentence; a step that fails is left out. The AI judge then
-catches claims the rules can't see.
+3. No unfilled [placeholders] (citations like [1] are fine). Numbers inside `code` are
+   instructions, not claims; versions are checked everywhere.
+Prose that fails loses the sentence. The AI judge then catches claims the rules can't see.
 """
 
 from __future__ import annotations
@@ -65,10 +62,10 @@ def has_placeholder(text: str) -> bool:
     return bool(_PLACEHOLDER.search(text))
 
 
-def problem(text: str, sources: str, source_urls: list[str], *, prose: bool = True) -> str | None:
+def problem(text: str, sources: str, source_urls: list[str]) -> str | None:
     """Why this text can't be shown as written, or None when it passes. Plain numbers count
-    as claims only in prose; a version is a claim anywhere, code included."""
-    words = without_code(text) if prose else ""
+    as claims only outside code; a version is a claim anywhere, code included."""
+    words = without_code(text)
     if has_placeholder(words):
         return "had an unfilled placeholder"
     numbers = unsupported_numbers(words, sources) | (versions_in(text) - versions_in(sources))

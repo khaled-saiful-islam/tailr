@@ -32,10 +32,17 @@ async function openSettings(
     ...routes,
   });
   renderWithClient(<LearnPage />);
-  const toggle = await screen.findByRole("button", {
-    name: /Change what you see/,
+  // The edition's ticket and the side both offer it; both open the same panel.
+  const [toggle, side] = await screen.findAllByRole("button", {
+    name: /Learn settings/,
   });
+  if (!toggle || !side)
+    throw new Error("Expected two ways into Learn settings");
   expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(side).toHaveAttribute(
+    "aria-controls",
+    toggle.getAttribute("aria-controls"),
+  );
   await user.click(toggle);
   expect(toggle).toHaveAttribute("aria-expanded", "true");
   const panel = screen.getByRole("region", { name: "What you see" });
@@ -188,9 +195,10 @@ describe("changing what you see", () => {
       "GET /saved": { body: { posts: [] } },
     });
     renderWithClient(<LearnPage />);
-    await user.click(
-      await screen.findByRole("button", { name: /Change what you see/ }),
-    );
+    const [toggle] = await screen.findAllByRole("button", {
+      name: /Learn settings/,
+    });
+    await user.click(toggle!);
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Couldn't load the list of fields.",
     );

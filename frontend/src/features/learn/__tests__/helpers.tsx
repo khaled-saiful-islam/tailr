@@ -60,10 +60,14 @@ export function fakeServer(routes: Record<string, Answer>) {
   };
 }
 
-export function renderWithClient(node: ReactNode) {
-  const client = new QueryClient({
+/** A query client for tests: nothing is retried. */
+export function testClient() {
+  return new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
+}
+
+export function renderWithClient(node: ReactNode, client = testClient()) {
   return {
     client,
     ...render(
@@ -75,10 +79,12 @@ export function renderWithClient(node: ReactNode) {
 }
 
 /** Render `element` at `path`, matched by `pattern` (for pages that read the URL). */
-export function renderAt(path: string, pattern: string, element: ReactNode) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+export function renderAt(
+  path: string,
+  pattern: string,
+  element: ReactNode,
+  client = testClient(),
+) {
   return {
     client,
     ...render(

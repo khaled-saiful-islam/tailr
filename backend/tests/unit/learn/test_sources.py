@@ -14,14 +14,26 @@ import respx
 
 from app.core.config import get_settings
 from app.modules.learn.professions import BY_KEY
-from app.modules.learn.sources import http, registry, websearch
+from app.modules.learn.sources import hackernews, http, registry
 from app.modules.learn.sources.arxiv import ArxivSource, to_posts
 from app.modules.learn.sources.base import LearnSourceError
 from app.modules.learn.sources.catalog import FEEDS, Feed
 from app.modules.learn.sources.feeds import FeedSource, parse_date, parse_feed
-from app.modules.learn.sources.github import GitHubReleasesSource, parse_releases
-from app.modules.learn.sources.hackernews import HackerNewsSource, parse_story
-from app.modules.learn.sources.huggingface import HuggingFaceSource, parse_models
+from app.modules.learn.sources.github import (
+    GitHubReleasesSource,
+    is_patch_release,
+    parse_releases,
+)
+from app.modules.learn.sources.hackernews import API as HN_API
+from app.modules.learn.sources.hackernews import HackerNewsSource, parse_hits
+from app.modules.learn.sources.huggingface import (
+    HuggingFacePapersSource,
+    HuggingFaceSource,
+    parse_models,
+    parse_papers,
+)
+from app.modules.learn.text import mentions_ai
+from tests.fakes import FakeLog
 
 FIXTURES = Path(__file__).parents[2] / "fixtures" / "learn"
 NOW = datetime(2026, 12, 16, 9, 0, tzinfo=UTC)
@@ -99,6 +111,38 @@ async def test_a_feed_source_keeps_only_ai_posts_when_asked() -> None:
     assert posts[0].source_key == "feed:n"
     assert posts[0].hint_groups == ("nursing",)
     assert posts[0].excerpt == "Ward trial"
+    assert posts[0].extra_sources == ()
+
+
+def test_youtube_feeds_carry_the_video_description() -> None:
+    [first, second] = parse_feed((FIXTURES / "youtube.xml").read_bytes())
+    assert first.title == "Astra-6.3, Model 7, and Hyper-Acceleration"
+    assert first.url.startswith("https://www.youtube.com/watch?v=")
+    assert first.summary.startswith("Anthropic\u2019s internal Model 7")
+    assert len(first.summary) > 1_200
+    assert second.summary
+
+
+async def test_an_aggregator_feed_links_the_story_itself() -> None:
+    """Techmeme's items point at its own page: the post is the original story instead."""
+    feed = Feed(
+        "techmeme", "Techmeme", "https://www.techmeme.com/feed.xml", (), False, True, via=True
+    )
+    with respx.mock() as mock:
+        mock.get(feed.url).respond(200, content=(FIXTURES / "techmeme.xml").read_bytes())
+        posts = await FeedSource(feed).fetch(NOW)
+    assert [p.url for p in posts] == [
+        "https://www.nytimes.com/2026/12/18/business/air-traffic-controllers-artificial-"
+        "intelligence.html?unlocked_article_code=1.ZFE.kJH1.BmbvHsGkeM42&smid=url-share",
+        "https://openai.com/index/human-oversight-of-ai-research",
+    ]  # the Polymarket story isn't about AI
+    faa, openai = posts
+    assert faa.title.startswith("Sources: FAA officials push for AI")
+    assert not faa.title.endswith("(New York Times)")
+    assert faa.source_name == "New York Times"
+    assert faa.source_key == "feed:techmeme"
+    assert faa.extra_sources == (("Techmeme", "https://www.techmeme.com/261218/p48#a261218p48"),)
+    assert openai.source_name == "OpenAI"
 
 
 async def test_http_errors_become_source_errors() -> None:
@@ -117,45 +161,57 @@ async def test_http_errors_become_source_errors() -> None:
             await http.get_bytes("https://bad.dev/big", max_bytes=10)
 
 
-def test_hacker_news_keeps_popular_ai_stories() -> None:
-    story = {
-        "id": 7,
-        "type": "story",
-        "url": "https://blog.dev/agents",
-        "title": "Claude agents in practice",
-        "score": 300,
-        "time": 1765800000,
-    }
-    post = parse_story(story, 60)
-    assert post is not None
-    assert post.source_name == "blog.dev"
-    assert post.extra_sources == (
-        ("Hacker News discussion", "https://news.ycombinator.com/item?id=7"),
-    )
-    assert parse_story({**story, "score": 10}, 60) is None
-    assert parse_story({**story, "title": "Rust 2.0 is out"}, 60) is None
-    assert parse_story({**story, "type": "job"}, 60) is None
-    assert parse_story({**story, "url": ""}, 60) is None
-    assert parse_story(None, 60) is None
+def test_hacker_news_keeps_the_days_well_voted_ai_stories() -> None:
+    data = json.loads((FIXTURES / "hn_algolia.json").read_text())
+    posts = parse_hits(data, 50)
+    assert [p.title for p in posts] == [
+        "Gemini Helium",
+        "Anthropic's Rattle Language",
+        "Lies, damned lies, and AI benchmarks",
+        "Muse Glimmer 1.5",  # no AI word, but voted so high it is read anyway
+        "Long Live Anna's Archive",  # the same; the AI then drops it as not about AI
+        "Run Gemma 4 faster on desktop with new LiteRT accelerators",
+    ]
+    # Left out: an Ask HN without a link, and an AI story under the points threshold.
+    gemini = posts[0]
+    assert gemini.url.startswith("https://blog.google/")
+    assert gemini.source_key == "hn:blog.google"
+    assert gemini.source_name == "blog.google"
+    assert gemini.source_kind == "hn"
+    assert gemini.published_at is not None
+    assert gemini.extra_sources[0][0] == "Hacker News discussion"
+    assert gemini.extra_sources[0][1].startswith("https://news.ycombinator.com/item?id=")
+    assert len(parse_hits(data, 1_000)) == 1  # only Anna's Archive clears 1,000
+    with pytest.raises(LearnSourceError):
+        parse_hits(["not", "hits"], 50)
 
 
-async def test_hacker_news_fetch() -> None:
-    api = "https://hacker-news.firebaseio.com/v0"
+async def test_hacker_news_asks_algolia_for_the_last_day() -> None:
+    data = json.loads((FIXTURES / "hn_algolia.json").read_text())
     with respx.mock() as mock:
-        mock.get(f"{api}/topstories.json").respond(200, json=[1, 2])
-        mock.get(f"{api}/item/1.json").respond(
-            200,
-            json={
-                "id": 1,
-                "type": "story",
-                "url": "https://a.dev",
-                "title": "New LLM",
-                "score": 99,
-            },
-        )
-        mock.get(f"{api}/item/2.json").respond(500)
+        route = mock.get(HN_API).respond(200, json=data)
         posts = await HackerNewsSource().fetch(NOW)
-    assert [p.title for p in posts] == ["New LLM"]
+    assert len(posts) == 6
+    params = route.calls.last.request.url.params
+    assert params["tags"] == "story"
+    since = int(NOW.timestamp()) - 24 * 3600
+    assert params["numericFilters"] == f"created_at_i>{since},points>=50"
+
+
+async def test_a_full_page_from_algolia_is_logged(monkeypatch: pytest.MonkeyPatch) -> None:
+    data = json.loads((FIXTURES / "hn_algolia.json").read_text())
+    log = FakeLog()
+    monkeypatch.setattr(hackernews, "log", log, raising=False)
+    with respx.mock() as mock:
+        mock.get(HN_API).respond(200, json=data)
+        await HackerNewsSource().fetch(NOW)
+        assert log.lines == []  # 8 stories, a page holds 200
+
+        monkeypatch.setattr(hackernews, "PAGE_SIZE", len(data["hits"]))
+        await HackerNewsSource().fetch(NOW)
+    [(level, event, fields)] = log.lines
+    assert (level, event) == ("warning", "learn_hn_page_full")
+    assert fields["hits"] == len(data["hits"])
 
 
 async def test_github_releases() -> None:
@@ -168,7 +224,6 @@ async def test_github_releases() -> None:
     assert [p.title for p in posts] == ["tool v2.0.0", "tool 1.9"]
     assert posts[0].official
     assert posts[0].text == "Notes"
-    assert posts[0].links[0][0] == "https://raw.githubusercontent.com/o/tool/HEAD/README.md"
     with pytest.raises(LearnSourceError):
         parse_releases("o/tool", {"message": "rate limited"})
 
@@ -178,6 +233,17 @@ async def test_github_releases() -> None:
         assert len(await GitHubReleasesSource(("o/tool", "o/gone")).fetch(NOW)) == 2
         with pytest.raises(LearnSourceError):
             await GitHubReleasesSource(("o/gone",)).fetch(NOW)
+
+
+def test_patch_releases_are_spotted() -> None:
+    assert is_patch_release("openai-python v3.73.1")
+    assert is_patch_release("claude-code v2.0.71")
+    assert is_patch_release("llama.cpp b7445")
+    assert is_patch_release("Patch release v4.57.3")
+    assert not is_patch_release("openai-python v3.73.0")
+    assert not is_patch_release("vllm v0.12.0")
+    assert not is_patch_release("ollama v1.0")
+    assert not is_patch_release("A new model, Muse Glimmer 1.5")
 
 
 async def test_hugging_face_and_arxiv() -> None:
@@ -204,68 +270,81 @@ async def test_hugging_face_and_arxiv() -> None:
         assert len(await ArxivSource().fetch(NOW)) == 3
 
 
-async def test_web_search_uses_only_the_catalog_and_its_caps(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    group = BY_KEY["nursing"]
-    assert websearch.light_query(group) == group.searches[0]
-    deep = websearch.deep_queries(group, 4)
-    assert len(deep) == 4
-    assert len(set(deep)) == 4
-    found = websearch.parse_results(
-        {
-            "results": [
-                {
-                    "url": "https://n.dev/a",
-                    "title": "AI in wards",
-                    "page_age": "2026-12-15T08:00:00",
-                    "description": "x",
-                },
-                {"url": "ftp://n.dev/b", "title": "Skip"},
-                "junk",
-            ]
-        },
-        group,
-        NOW,
+async def test_hugging_face_daily_papers_keep_the_most_upvoted() -> None:
+    data = json.loads((FIXTURES / "hf_papers.json").read_text())
+    papers = parse_papers(data, limit=3, min_upvotes=10)
+    assert [p.url for p in papers] == [
+        "https://arxiv.org/abs/2612.23279",
+        "https://arxiv.org/abs/2612.28817",
+        "https://arxiv.org/abs/2612.29160",
+    ]
+    top = papers[0]
+    assert top.title.startswith("AASIST4")
+    assert top.source_kind == "arxiv"  # papers: shown only to people who build with AI
+    assert top.source_key == "hf_papers"
+    assert top.official
+    assert len(top.text or "") > 400
+    assert top.published_at == datetime(2026, 12, 18, tzinfo=UTC)
+    assert top.extra_sources == (
+        ("Hugging Face Papers", "https://huggingface.co/papers/2612.23279"),
     )
-    assert [p.url for p in found] == ["https://n.dev/a"]
-    assert found[0].hint_groups == ("nursing",)
-    assert found[0].published_at is not None
-    assert websearch.parse_results({"web": {"results": []}}, group, NOW) == []
+    assert "340 upvotes" in (top.excerpt or "")
+    assert len(parse_papers(data, limit=10, min_upvotes=10)) == 4  # the 0-vote one is left out
     with pytest.raises(LearnSourceError):
-        websearch.parse_results([], group, NOW)
-
-    source = websearch.WebSearchSource()
-    monkeypatch.setattr(get_settings(), "web_search_api_key", "")
-    assert not websearch.enabled()
-    assert await source.fetch(NOW) == []
-
-    monkeypatch.setattr(get_settings(), "web_search_api_key", "test-key")
-    monkeypatch.setattr(get_settings(), "learn_deep_queries_per_group", 2)
-    monkeypatch.setattr(get_settings(), "learn_search_daily_cap", 50)
-    asked: list[str] = []
-
-    def answer(request: httpx.Request) -> httpx.Response:
-        assert request.headers["X-Subscription-Token"] == "test-key"
-        asked.append(request.url.params["q"])
-        return httpx.Response(200, json={"results": []})
+        parse_papers({"error": "x"}, limit=3, min_upvotes=10)
 
     with respx.mock() as mock:
-        mock.get(get_settings().web_search_url).mock(side_effect=answer)
-        await source.fetch(NOW)
-        assert len(asked) == 50  # stopped at the daily cap
-        searches = {q for g in BY_KEY.values() for q in websearch.deep_queries(g, 12)}
-        assert set(asked) <= searches  # never anything but the fixed catalog
+        mock.get("https://huggingface.co/api/daily_papers").respond(200, json=data)
+        assert len(await HuggingFacePapersSource().fetch(NOW)) == 4
+
+
+def test_ai_words_include_model_families_and_practice() -> None:
+    for title in (
+        "Run Gemma 4 faster on desktop",
+        "Qwen4 goes local",
+        "DeepSeek ships a new flagship",
+        "How can one help improve open models?",
+        "Next-token prediction in 0.76 milliseconds",
+        "Fine-tuning on one GPU",
+        "Open-weight releases this week",
+    ):
+        assert mentions_ai(title), title
+    assert not mentions_ai("Long Live Anna's Archive")
 
 
 def test_registry_and_catalog(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert len(FEEDS) >= 60
+    assert len(FEEDS) >= 80
     assert len({feed.key for feed in FEEDS}) == len(FEEDS)
     assert all(feed.url.startswith("https://") for feed in FEEDS)
     assert all(set(feed.groups) <= set(BY_KEY) for feed in FEEDS)
+    by_key = {feed.key: feed for feed in FEEDS}
+    assert {
+        "ainews",
+        "simonw",
+        "hamel",
+        "latent_space",
+        "ahead_of_ai",
+        "msr",
+        "meta_ai",
+        "techmeme",
+        "last_week_in_ai",
+        "tldr_ai",
+        "ai_explained",
+        "oneusefulthing",
+    } <= set(by_key)
+    assert by_key["techmeme"].via
+    assert by_key["techmeme"].ai_filter
+    assert by_key["msr"].official
+
     monkeypatch.setattr(get_settings(), "learn_sources_enabled", ["hn", "web", "arxiv"])
-    monkeypatch.setattr(get_settings(), "web_search_api_key", "")
+    monkeypatch.setattr(get_settings(), "serpapi_key", "")
     assert [s.key for s in registry.enabled_sources()] == ["hn", "arxiv"]
+    monkeypatch.setattr(get_settings(), "serpapi_key", "test-key")
+    assert [s.key for s in registry.enabled_sources()] == ["hn", "arxiv", "web"]
+    monkeypatch.setattr(get_settings(), "learn_sources_enabled", ["pages", "hf"])
+    keys = [s.key for s in registry.enabled_sources()]
+    assert "page:anthropic_news" in keys
+    assert {"hf", "hf_papers"} <= set(keys)
     registry.override([])
     assert registry.enabled_sources() == []
     registry.override(None)

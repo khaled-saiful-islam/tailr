@@ -1,14 +1,23 @@
-"""The curated feeds, each checked by hand to return valid RSS or Atom (2026-12-16).
+"""The curated feeds, each checked by hand to return valid RSS or Atom (2026-12-16; the
+"heart of AI" additions marked below on 2026-12-19).
 
 `official`: the vendor's own blog or changelog, shown first when several sites tell a story.
 `ai_filter`: a general publication; only items that mention AI are kept, to save AI work.
+`via`: an aggregator; each item becomes the story it links to (see `feeds.py`).
 `groups`: profession groups the feed mostly serves (a hint; the AI decides per post).
 Removing a feed is a one-line change; a dead feed only logs a failed run.
+
+Checked and left out (2026-12-19): Reddit (r/LocalLLaMA, r/MachineLearning) refuses
+anonymous JSON and RSS from servers (403/429; it needs an OAuth app), though AI News below
+recaps it daily; Meta AI's blog refuses non-browser clients (400), so Engineering at Meta's
+AI feed stands in; Two Minute Papers' video descriptions are sponsor notes and links, too
+thin to learn from; Chip Huyen's and Qwen's feeds haven't changed in a year.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 
 @dataclass(frozen=True)
@@ -19,6 +28,7 @@ class Feed:
     groups: tuple[str, ...] = ()
     official: bool = False
     ai_filter: bool = False
+    via: bool = False
 
 
 def _f(
@@ -29,6 +39,7 @@ def _f(
     *,
     official: bool = False,
     ai_filter: bool = False,
+    via: bool = False,
 ) -> Feed:
     return Feed(
         key=key,
@@ -37,6 +48,7 @@ def _f(
         groups=tuple(g.strip() for g in groups.split(",") if g.strip()),
         official=official,
         ai_filter=ai_filter,
+        via=via,
     )
 
 
@@ -181,6 +193,38 @@ FEEDS: tuple[Feed, ...] = (
         official=True,
         ai_filter=True,
     ),
+    # Checked 2026-12-19.
+    _f(
+        "msr",
+        "Microsoft Research",
+        "https://www.microsoft.com/en-us/research/feed/",
+        "data_ai",
+        official=True,
+        ai_filter=True,
+    ),
+    _f(
+        "meta_ai",
+        "Engineering at Meta",
+        "https://engineering.fb.com/category/ai-research/feed/",
+        DEV,
+        official=True,
+        ai_filter=True,
+    ),
+    # ── The heart of the AI world: daily recaps and leading practitioners (2026-12-19) ──
+    _f("ainews", "AI News", "https://latent.space/feeds/news.xml", DEV),
+    _f("hamel", "Hamel Husain", "https://hamel.dev/index.xml", DEV),
+    _f("ahead_of_ai", "Ahead of AI", "https://magazine.sebastianraschka.com/feed", "data_ai"),
+    _f("last_week_in_ai", "Last Week in AI", "https://lastweekin.ai/feed"),
+    _f("tldr_ai", "TLDR AI", "https://tldr.tech/api/rss/ai", DEV),
+    _f("techmeme", "Techmeme", "https://www.techmeme.com/feed.xml", ai_filter=True, via=True),
+    _f(
+        "ai_explained",
+        "AI Explained",
+        "https://www.youtube.com/feeds/videos.xml?channel_id=UCNJ1Ymd5yFuUPtn21xtRbbw",
+    ),
+    _f("lilian_weng", "Lil'Log", "https://lilianweng.github.io/index.xml", "data_ai"),
+    _f("eugene_yan", "Eugene Yan", "https://eugeneyan.com/rss/", DEV, ai_filter=True),
+    _f("karpathy", "Andrej Karpathy", "https://karpathy.bearblog.dev/feed/", DEV, ai_filter=True),
     # ── Practitioners and AI publications ────────────────────────────────
     _f(
         "simonw",
@@ -500,3 +544,51 @@ FEEDS: tuple[Feed, ...] = (
         ai_filter=True,
     ),
 )
+
+
+# Vendors' own sites. A post found anywhere else (web search, Hacker News) that lives on one
+# of these is the vendor speaking, so it leads its story like an official feed does.
+_VENDOR_HOSTS = frozenset(
+    {
+        "openai.com",
+        "anthropic.com",
+        "blog.google",
+        "deepmind.google",
+        "research.google",
+        "ai.google.dev",
+        "developers.googleblog.com",
+        "ai.meta.com",
+        "engineering.fb.com",
+        "mistral.ai",
+        "x.ai",
+        "microsoft.ai",
+        "blogs.microsoft.com",
+        "nvidia.com",
+        "blogs.nvidia.com",
+        "cohere.com",
+        "deepseek.com",
+        "qwenlm.github.io",
+        "machinelearning.apple.com",
+    }
+)
+
+
+def _host(url: str) -> str:
+    return (urlsplit(url).hostname or "").lower().removeprefix("www.")
+
+
+# Sites where anyone can publish: an official feed may live there, but a page found there
+# by other means is not the vendor speaking.
+_SHARED_HOSTS = frozenset({"huggingface.co", "github.com", "medium.com", "substack.com"})
+
+OFFICIAL_HOSTS = (
+    _VENDOR_HOSTS | {_host(feed.url) for feed in FEEDS if feed.official}
+) - _SHARED_HOSTS
+
+
+def is_official_url(url: str) -> bool:
+    """Whether `url` is on a vendor's own site (or a subdomain of one)."""
+    host = _host(url) if "://" in url else ""
+    return bool(host) and any(
+        host == known or host.endswith(f".{known}") for known in OFFICIAL_HOSTS
+    )

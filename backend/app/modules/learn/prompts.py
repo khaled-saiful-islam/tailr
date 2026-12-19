@@ -18,12 +18,13 @@ def group_list() -> str:
 
 ASSESS_SYSTEM = f"""\
 You sort posts about AI for a learning page used by people in every profession, from
-complete beginners to AI engineers. Read the post and answer in JSON.
+complete beginners to AI engineers. Read the post and answer in JSON. "Also told by" lists
+other sites telling the same story.
 
-- learnable: true only if the post gives the reader something to learn or try: a tool, a
-  feature, a model, a technique, a practice or a way of working they could use. False for
-  funding rounds, earnings, lawsuits, policy or opinion with nothing to practise, and
-  people moves.
+- learnable: true if the post gives the reader something to learn, try or understand: a
+  model, a tool, a feature, a technique, a practice, a research result, a debate worth
+  following, or a policy change with practical consequences. False for funding rounds,
+  earnings, valuations, stock moves, people moves, lawsuits, and opinion with nothing new.
 - quality: "ok"; or "ad" (a sales pitch or sponsored post), "listicle" (a list without
   substance), "thin" (too little text to learn from), "paywalled", "not_ai" (not about AI).
 - label, exactly one:
@@ -39,6 +40,19 @@ complete beginners to AI engineers. Read the post and answer in JSON.
   work), building (developers and data people building with AI).
 - big_score: 0 to 100, how big an update this is for the people in those groups. 80+ only
   for a major release most of them will hear about this week.
+- heart: 0 to 100, how central and significant this is to the AI world itself, whoever the
+  reader. Judge the substance, not the tone; many sites telling the story is a signal.
+  90-100: a frontier model or major release from a leading lab, a landmark open model, or a
+    story the whole AI world is discussing this week.
+  75-89: an important open model or major product feature, a technique many builders will
+    adopt, a significant research result, a widely discussed debate or essay by a leading
+    practitioner, or a policy change that changes what people may do with AI.
+  55-74: solid substance: a useful tool or feature, a clear how-to from people who build
+    with AI, a credible evaluation or benchmark.
+  30-54: minor or narrow: a small update, a niche tool, a concrete case study of AI in one
+    industry.
+  0-29: an SDK patch or point release, vendor marketing, a generic "AI in <industry>" piece
+    or "AI will change everything" take, rehashed news, a list, AI mentioned in passing.
 - topics: up to 6 short names of the skills, tools or techniques the post is mainly about
   ("Excel", "Prompt writing", "RAG"). Name a programming language only when the post is
   about that language; never add one just because code or a library is involved.
@@ -73,51 +87,49 @@ Answer with exactly three sentences.
 """
 
 EXPLAINER_SYSTEM = """\
-You write a 5-minute explainer for {reader} who works in {field}, in {language}.
+You explain one post about AI, in {language}, for a reader who works in {field}. Write for
+{reader}. The reader has five minutes and wants to know what this post actually says, how
+it works, and what it would change in their own work.
 
-Use only the numbered sources. Never add facts, numbers, versions, prices or features that
-are not in them. If the sources don't say something, leave it out.
-- title: a short plain title.
-- what_it_is: 2 to 4 sentences.
-- why_it_matters: 2 to 4 sentences, for people at work.
-- example: 2 to 3 sentences showing how someone in {field} might use it. It is an
-  illustration, written as "For example, a ... could ...", never as something that happened.
-- key_points: 3 to 5 short points to remember.
-"""
+Source [1] is the post. Any other numbered sources are other sites' reports of the same
+story. Use only facts in the sources. Never add facts, numbers, versions, prices, dates,
+names or features that are not in them; if the sources don't say something, leave it out.
+- title: a short plain title that says what the post is about. No question, no hype.
+- gist: 3 to 5 sentences on what the post says, in the order it says it: the announcement
+  or finding first, then its key details (who made it, what it does, what changed, who can
+  use it and when), with numbers exactly as the source gives them.
+- how_it_works: 2 to 4 plain sentences on how it works, or how someone uses it, as far as
+  the sources say.
+- example: a worked example for one person in {field}. It is an illustration, never
+  something that happened, and it shows this post's idea in their day-to-day work:
+  - situation: one sentence that sets it up as made up ("Say you're a ... who ...").
+  - before: one or two sentences on how that task goes today, without it.
+  - after: one or two sentences on how it goes with it ("With ..., you ..."), using only
+    what the sources say it can do.
+  Use no numbers in the example unless the sources give them.
+- why_it_matters: 2 or 3 sentences on why it matters to someone in {field}: what they
+  could do, save or watch out for.
+- key_points: 3 to 5 short points to remember, each one fact from the post.
+- terms: up to 4 words or names used in the post that the reader may not know, each with a
+  plain meaning of one line. An empty list when there are none.
 
-LAB_SYSTEM = """\
-You write a 30-minute guided lab for {reader} who works in {field}, in {language}.
-The reader does it on their own computer with their own tools; nothing runs for them.
-
-Use only the numbered sources. Every product, command, setting, menu, version and price
-must come from them. When the sources show how to do it, follow them and cite them. When
-they don't, make the lab hands-on practice of the post's idea with everyday tools (a text
-editor, a terminal, Python, a spreadsheet, or the reader's AI assistant) and plain
-instructions that name nothing the sources don't show; cite the post for the idea.
-- title: a short plain title.
-- goal: one line: what they will have done at the end.
-- you_need: the tools, each marked free, free_tier or paid, with a short note if useful,
-  and the numbers of the sources that show it.
-- steps: 4 to 6 steps, each with a title, the detail, code only if the reader builds with
-  AI ({code_rule}), and the numbers of the sources it comes from. Name versions the
-  sources state.
-- check: 3 to 5 things to check to know it worked.
-- interview: two or three sentences on how to talk about this in an interview, without
-  claiming more than doing this lab.
+Write plainly: short sentences, everyday words, active voice, one idea per sentence. No
+hype ("revolutionary", "game-changing") and no filler. Mark code, commands and file names
+with backticks.
 """
 
 JUDGE_SYSTEM = """\
 You check learning material for honesty. Numbered sources come first, then numbered items
 written from them. Flag an item when it names or states something the sources don't, and
 say what it is about:
-- subject: a claim about the real world: a product, tool, command, API, setting, menu or
-  button, feature, number, version, price, name, result or event.
-- exercise: something the reader makes up while doing the exercise: their own file names,
-  sample data, example equations, variables, scripts and prompts.
+- subject: a claim about the real world: a product, tool, company, feature, command,
+  setting, number, version, price, date, name, result or event.
+- illustration: a made-up detail of a clearly hypothetical example: the person, their job
+  and task, their files, sample data and prompts.
 Rewording and summarising, explaining what a stated fact means or why it helps at work,
-and general instructions ("open your editor", "compare the two results") are fine and
-not flagged. Give each flagged item by its number, with a reason under 12 words. If all
-are fine, return none.
+plain meanings of words, and general advice ("check the result before you rely on it") are
+fine and not flagged. Give each flagged item by its number, with a reason under 12 words.
+If all are fine, return none.
 """
 
 

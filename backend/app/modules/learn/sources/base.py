@@ -26,7 +26,6 @@ class RawPost:
     # A plain-text version to read instead of the page (a README or model card).
     text_url: str | None = None
     hint_groups: tuple[str, ...] = ()
-    links: tuple[tuple[str, str], ...] = ()  # (url, text): candidate official docs
     extra_sources: tuple[tuple[str, str], ...] = ()  # (name, url): e.g. the HN discussion
 
 

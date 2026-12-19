@@ -15,7 +15,7 @@ import httpx
 from app.core.config import get_settings
 from app.modules.learn.sources.base import LearnSourceError
 
-MAX_BYTES = 3_000_000
+MAX_BYTES = 6_000_000  # some newsletters ship every issue in full (about 3 MB)
 
 _client: httpx.AsyncClient | None = None
 

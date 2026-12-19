@@ -1,4 +1,4 @@
-"""Fake job sources for tests."""
+"""Fakes for tests: job sources, and a log that keeps its lines."""
 
 from __future__ import annotations
 
@@ -37,3 +37,25 @@ class FakeSource:
             external_id=ref.external_id,
             description_text=self.details_text.get(ref.external_id, DEFAULT_AD),
         )
+
+
+class FakeLog:
+    """Stands in for a module's structlog logger; keeps (level, event, fields) per line."""
+
+    def __init__(self) -> None:
+        self.lines: list[tuple[str, str, dict[str, object]]] = []
+
+    def _keep(self, level: str, event: str, **fields: object) -> None:
+        self.lines.append((level, event, fields))
+
+    def info(self, event: str, **fields: object) -> None:
+        self._keep("info", event, **fields)
+
+    def warning(self, event: str, **fields: object) -> None:
+        self._keep("warning", event, **fields)
+
+    def exception(self, event: str, **fields: object) -> None:
+        self._keep("exception", event, **fields)
+
+    def events(self) -> list[str]:
+        return [event for _, event, _ in self.lines]

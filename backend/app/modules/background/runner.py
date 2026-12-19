@@ -23,6 +23,8 @@ from app.modules.notifications.service import notify
 
 log = get_logger(__name__)
 GENERIC_FAILURE = "Something went wrong. Please try again."
+# Work queued before an update removed its kind (the 30-minute lab).
+RETIRED_KIND = "This was stopped: an update removed this kind of work."
 
 
 async def _update(task_id: uuid.UUID, **changes: Any) -> BackgroundTask | None:
@@ -51,7 +53,10 @@ async def run(task_id: uuid.UUID) -> None:
         await _update(task_id, stage=text[:160])
 
     try:
-        handler = HANDLERS[kind]
+        handler = HANDLERS.get(kind)
+        if handler is None:
+            log.info("background_task_retired_kind", task=str(task_id), kind=kind)
+            raise AppError(RETIRED_KIND, code="retired_kind")
         async with session_scope() as db:
             user = await db.get(User, user_id)
             if user is None or not user.is_active:

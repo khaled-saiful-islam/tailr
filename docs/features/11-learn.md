@@ -9,23 +9,38 @@ API: [`2026-12-16-learn-api-contract.md`](../superpowers/specs/2026-12-16-learn-
 ## What people see (`/learn`)
 
 - **Learn** is the fifth area of the menu, in teal.
-- A fact headline ("8 things for you today.", the same title size as every area), who it was
-  picked for ("Picked for a Staff Nurse who uses AI at work") and when the next edition comes.
+- The edition's date printed large, the headline **Today's edition**, and a line saying who it
+  was picked for, how many posts from how many sources, and how many are still unread
+  ("Picked for a Staff Nurse who uses AI at work. 12 posts from 9 sources, and 9 you haven't
+  read yet."). Beside it, a teal panel with **Check for new posts** and when the next edition
+  comes.
 - **Check for new posts** checks every source now (about a minute; `learn.refresh`, shown in
   **Working on it**) and adds what's new at the top, then says how many ("2 new posts, at the
   top."). It shares a lock with the hourly collect, at most 6 times an hour.
-- **Today** and **Saved** tabs, and **Today's mix**: each label with its colour, icon and count;
-  pressing one shows only those posts. **Change what you see** opens, on the page:
+- **Today** and **Saved** tabs, and the label filters: **All** and each of the five labels with
+  its icon and count (a label no post carries today can't be pressed); pressing one shows only
+  those posts, and the line on the right says how many show and how many are read. **Change
+  what you see** (in the panel and the side) opens, on the page:
   - **How deep**: New to AI, Using AI at work or Building with AI.
   - **Topics**: chips.
   - **Language**: English or Bahasa Malaysia; this changes the content, not the page.
   - **Fields**: one or two profession groups, the job you want first.
   - The first values are guessed from your CV and Search settings, and say so.
-- Each post sits under a 2px rule in its label's colour:
-  - its label hangs from the rule (own colour and icon), **Big update** in ink for additions
-    during the day, and **New** for posts added since Learn was last opened
-  - the title, linking to the original; the first post of the day reads larger
-  - source and date
+- Posts are printed in sections, each under a teal rule with its heading. First, on a pink
+  panel and larger: **Big updates** (added during the day), or else **Top stories** (the first
+  two of an unfiltered edition of more than four). Then **New releases** (GitHub, model hubs,
+  or labelled Just released), **From company and lab blogs** (a vendor's own blog),
+  **From blogs and publications** (when the server doesn't say whether it's official),
+  **In the news** (web articles), **From the community** (publications, Hacker News) and
+  **Research** (papers, or labelled Cutting edge). Empty sections don't show.
+- Each post sits on a dotted rule, with a margin on the left:
+  - the source's name, the kind of source (Company blog, Publication, GitHub, Model hub,
+    Research paper, Via Hacker News, Web article, or Article when unknown), the day
+    ("Published today", "Found yesterday") and its label (own colour and icon)
+  - **New** for posts added since Learn was last opened (not when every post is new)
+  - once read: the title printed lighter with a teal check, the label gone quiet, and a
+    **Read** stamp in the margin (it replaces **New**)
+  - the title, linking to the original
   - a three-sentence summary with **Listen**: Tailr's server reads it aloud with ILMU's
     warm female voice, the one Mentora uses (`LEARN_TTS_VOICE`, default voice_1), at a calm
     pace (`LEARN_TTS_SPEED`, 0.8, about 155 words a minute) with a breath between
@@ -36,73 +51,199 @@ API: [`2026-12-16-learn-api-contract.md`](../superpowers/specs/2026-12-16-learn-
   - a **why** line ("7 of the jobs you want ask for LLM APIs"): a skill counts only when
     the post is about it (its topics or title), and no two posts in an edition give the
     same skill or topic as their reason
-  - the actions **5-min explainer**, **30-min lab**, **Save** and **Not for me**
-- **5-min explainer** and **30-min lab** open on their own page, `/learn/{post}/explainer` or
-  `/learn/{post}/lab`, with **Read the original** and a link to the other one beside it:
-  - While Tailr writes one, it shows the three steps of the work and which one it's on; the
-    work also shows in **Working on it**, and you can leave the page.
-  - The explainer has: what it is, why it matters, an **Example** from your field (an
-    illustration), and key points, and can be heard in the same voice.
-  - The lab has: the goal, what you need (each tool marked Free, Free plan or Paid),
-    numbered steps with copyable code, **Check your result**, and how to talk about it in an
-    interview.
-  - Both end with their sources, **Checked on** and **Report a mistake**.
+  - **Also covered by** the other sites that reported it, each name once
+  - the actions **5-min explainer**, **Save** and **Not for me**
+- Beside the list (below it on smaller screens): **Sources today** (each source with its
+  kind and how many posts it gave, the first eight then **Show more sources**), **Picked
+  from** (how deep, your fields and topics, **Learn settings**) and **Saved** (how many,
+  and a way to the Saved tab).
+- **A post is read** once its explainer opens, its original (the title, **Read the
+  original**, or another site under "Also covered by") opens, or listening starts. The mark shows at
+  once in Today, Saved and Home, per person (`learn_user_posts.read_at`, the first time).
+- **5-min explainer** opens on its own page, `/learn/{post}/explainer`: the post's title,
+  who it was written for ("A 5-min explainer for Nursing. How deep: Using AI at work."),
+  **Listen** and **Read the original** up front, and the post itself (source, kind, label,
+  day, why you) on a pink card beside it. Old lab links (`/learn/{post}/lab`) open the
+  explainer.
+  - While Tailr writes it, it shows the three steps of the work and which one it's on; the
+    work also shows in **Working on it**, and you can leave the page. The post's summary
+    shows below while you wait.
+  - It explains that one post: **The gist** (what the post says, in its order, with its key
+    details and numbers), **How it works**, an **Example** from your field (an illustration:
+    the situation, then **Before** and **After** printed side by side), **Why it matters to you**, **Key points**,
+    and **Words to know** for jargon (when there is any). It can be heard in the same voice,
+    in that order.
+  - It ends with its sources, **Checked on** and **Report a mistake**.
 - **Not for me** removes the post for good with one press (it is also taken out of Saved);
   similar posts rank lower.
 - **Home** shows **New in Learn** (or **Today in Learn** once everything's been seen) with up
-  to three posts, and the Learn tab carries a count of new posts.
+  to three posts, each marked **Read** once read, and how much of today's edition is left
+  ("9 of 12 unread in today's edition."); the Learn tab carries a count of new posts.
 - A person with neither a CV nor Search settings is pointed to Home's **Get started**.
 
 ## How editions are made
 
-1. **Collect** (`learn.collect`, hourly at :07): plug-ins in `modules/learn/sources/`:
-   - about 85 checked RSS/Atom feeds (AI labs, vendors, and publications for non-tech fields)
-   - Hacker News
+1. **Collect** (`learn.collect`, hourly at :07): plug-ins in `modules/learn/sources/`, each
+   checked by hand (dates in the files):
+   - about 95 RSS/Atom feeds (`catalog.py`): AI labs and vendors (OpenAI, Google DeepMind,
+     Microsoft Research, Engineering at Meta, Hugging Face...), the daily recaps (AI News by
+     smol.ai, now on Latent Space, which also recaps r/LocalLLaMA; TLDR AI; Last Week in
+     AI), leading practitioners (Simon Willison, Hamel Husain, Ahead of AI, Latent Space,
+     One Useful Thing, Lil'Log, Eugene Yan, Karpathy), AI Explained on YouTube, Techmeme
+     (each item becomes the story it links to), and publications for non-tech fields
+   - pages without a feed, read for their newest dated articles (`pages.py`): Anthropic news,
+     Anthropic Engineering, Microsoft AI and The Batch. A page is read up to
+     `LEARN_FETCH_MAX_BYTES` (1.5 MB), like an article
+   - Hacker News (Algolia): stories of the last 24 hours with 50+ points about AI, or 300+
+     whatever the title says; the site is the source, the discussion another source. One
+     page of 200 is asked for; a full page is logged (`learn_hn_page_full`), as stories may
+     have been left out
    - GitHub releases
-   - Hugging Face trending
-   - arXiv (shown only to people who build with AI)
-   - Brave web search, off until `WEB_SEARCH_API_KEY` is set
-   Posts older than 7 days are skipped.
-2. **Process**: duplicates are merged, so the same story from several sites is one post with
-   the official source first. Readable text is fetched (respecting robots.txt, never behind
+   - Hugging Face trending models, and Daily Papers with 10+ upvotes (as arXiv papers)
+   - arXiv (papers are shown only to people who build with AI)
+   - web search (SerpAPI, Google News), off until `SERPAPI_KEY` is set: core AI news (3
+     queries hourly, 15 daily) and 2 searches per profession group daily. About 173 searches
+     a day; `LEARN_SEARCH_DAILY_CAP` (300) is the hard stop, spent in that order. The budget
+     is in `websearch.py`. A run counts its searches against the cap up front and gives back
+     what it didn't run; a daily search is done for the day only once it has run, so a run
+     that fails before searching, or that the cap cuts short, leaves the rest for the next
+     hour.
+   Posts older than 7 days are skipped. Reddit is left out: it refuses servers without an
+   OAuth app.
+2. **Process**: duplicates are merged, so the same story from several sites is one post told
+   by its best source, the others listed under it (see **One story, one post** below).
+   Readable text is fetched (respecting robots.txt, never behind
    logins or paywalls). One AI pass gives:
    - the label
    - profession groups
    - depth
    - a big-update score
-   - whether there is **something to learn or try**; posts without it never enter an edition
+   - the **AI heart** (0-100): how central the post is to the AI world, on an anchored
+     rubric in `prompts.ASSESS_SYSTEM` (90+: a frontier release; under 30: an SDK patch,
+     vendor marketing or a generic "AI in <industry>" piece). Under `LEARN_HEART_FLOOR` (50)
+     a post never enters an edition; a post only for non-tech fields needs
+     `LEARN_HEART_FLOOR_PROFESSION` (35), and a GitHub patch release `LEARN_HEART_PATCH_MIN`
+     (75)
+   - whether there is **something to learn, try or understand**; posts without it never
+     enter an edition
    This shared work has its own daily token cap (`LEARN_AI_DAILY_TOKENS`), apart from each
    person's allowance.
 3. **Editions** (`learn.dispatch_due`, every 5 minutes): built at the person's morning, the same
    time as their daily job update, or 07:00 when that is off.
-   - **Ranking** uses: the profile's match vector, the fields, depth, topics, freshness, the
-     skills employers ask for in the jobs you want, and "Not for me" history.
-   - Up to 10 posts above the quality bar; a post is never shown to the same person twice.
+   - **Ranking** (`ranking.py`): the AI heart weighs most (.42), then how many other sites
+     tell the story (.08) and freshness (.08); personal fit decides between posts of like
+     weight: fields (.14), the profile's match vector (.08), topics (.06), the skills
+     employers ask for in the jobs you want (.05), depth (.05) and the big-update score
+     (.04), less "Not for me" history. A post with a heart of 70+ reaches everyone whose
+     depth it suits. At most 3 posts from one source, and one label at most 40% of an
+     edition unless nothing else is left.
+   - The pool ranked for each person (the 400 most important ready posts of the week) is
+     taken heart first; a post scored before the heart existed counts as average (40) there
+     too, so it isn't always the first left out.
+   - Up to `LEARN_EDITION_SIZE` (20) posts above the quality bar, counting what **Check for
+     new posts** adds; a post is never shown to the same person twice.
    - Summaries are written when a post first enters someone's edition, then shared per depth
      and language.
    - A first visit with no edition yet builds one in the background.
 4. **Big updates** (`learn.big_updates`, hourly at :37): at most 2 a day per person, each with a
    bell notification (`learn.big_update`).
-5. **Explainers and labs**: written on first request as background work (`learn.explainer`,
-   `learn.lab`), from the post's text plus fetched official docs for labs, then shared per
-   post, field, depth and language. A reported piece is hidden for that person and kept for
-   review.
-   - A lab follows the sources' own steps when they show them. Otherwise it is hands-on
-     practice of the post's idea with everyday tools (Python, a text editor, a spreadsheet,
-     the reader's AI assistant) that names nothing the sources don't show.
+5. **Explainers** (`pieces.py`): written on first request as background work
+   (`learn.explainer`), then shared per post, field, depth and language. A reported one is
+   hidden for that person and kept for review.
+   - Written from the post's whole text (up to `LEARN_TEXT_MAX_CHARS`, 12,000 characters)
+     plus up to two other sites' reports of the same story (4,000 characters each), read at
+     writing time and cited as sources. Discussion threads (Hacker News) are never sources.
    - Checks, in the spirit of ADR 0003:
      - **Rules** (`checks.py`): numbers, versions and links must be in the sources, and no
-       blanks may be left.
-     - **AI judge**: checks each sentence, step and tool, and sorts each flag as being about
-       the subject (a product, command, feature, number or event) or about the exercise
-       (a file name or sample data the reader makes up). Only subject flags remove text.
-   - A draft that ends up too thin is written once more with what the check found. If it
+       blanks may be left. A term must be one the sources use.
+     - **AI judge**: checks each sentence, key point and term, and sorts each flag as being
+       about the subject (a product, feature, number or event) or about the illustration
+       (the made-up person, their files or sample data in the example). Only subject flags
+       remove text.
+   - A draft that ends up missing a part (the gist, how it works, why it matters, any part
+     of the example, or 3 key points) is written once more with what the check found. If it
      still fails, the reader sees an honest "couldn't check it" with **Try again**.
+   - The 30-minute lab was removed (migration `c7d2f4a8e915` deleted stored labs, and the
+     old-shape explainers, which are written again when next opened; `bf7f574ae1f9` drops
+     the doc links posts kept for it, `learn_posts.links`).
+   - An explainer deleted before or while it is written (by that migration, or its post
+     leaving) is logged (`learn_piece_missing`, `learn_piece_gone`) and the work ends
+     quietly. Queued work of a kind that no longer exists (`learn.lab`) fails with a plain
+     reason.
+   - **Deploy order** for these migrations: the backend, worker and scheduler ship with the
+     frontend, together. An older worker still writes `learn_posts.links` and the lab, so
+     stop it (and any `learn_reassess` run from the older code) before migrating.
 6. **Clean-up** (`learn.clear_old`, daily): unsaved posts leave after `LEARN_RETENTION_DAYS`
    (14).
 
-Nothing from anyone's CV is sent to a search service: queries come only from the fixed list of
-profession groups (`modules/learn/professions.py`).
+Nothing from anyone's CV, settings or topics is sent to a search service: queries come only
+from fixed lists in code (core AI news in `sources/websearch.py`, profession groups in
+`modules/learn/professions.py`).
+
+Posts assessed before the AI heart existed rank as average (40). To score recent ones after
+deploying: `docker compose exec backend python -m app.scripts.learn_reassess --days 3` (one
+AI call per post on the shared budget; safe to run again).
+- A post that enters editions only now (one the older rule dropped) is embedded if it has
+  no embedding and checked for a twin, as live processing does; a twin is listed under the
+  post telling the same story.
+- It stops before less than `--reserve` (default 0.5) of today's shared AI budget is left,
+  so live processing keeps that share, and says how many posts are left. `--max N` takes at
+  most the newest N in one run.
+- `--repair` (no assessing) gives ready posts found in the last `--days` days an embedding
+  when they have none, then folds each story told by several of them into its best telling
+  (the keeper below). For posts an older reassess made ready without either, and for a pool
+  filled under the older twin rule (near-identical text only). It checks every post again
+  while a pass still folds something (up to 3 passes), as one fold can bring two stories'
+  posts within reach. To fold the whole editions' pool:
+  `docker compose exec backend python -m app.scripts.learn_reassess --repair --days 7`
+  (no AI call for posts that have an embedding; safe to run again). Editions built before
+  keep what they show.
+
+### One story, one post
+
+A story told by several sites is one post, everywhere: in the shared pool, in each edition,
+in **Check for new posts** and in big updates. The post comes from its best source; the
+others are listed under it as "also covered by" (`other_sources`, at most 6).
+
+- **At collect** (`collect.py`): a link already stored, or a title with nearly the same
+  words (`text.same_story`), is merged into the post found earlier; an official source
+  takes over its link.
+- **At processing** (`process.py`, after the embedding): the closest post found within 3
+  days that tells the same story is its twin (`stories.same_story`); a twin folded already
+  stands for the post it was folded into, so a report close to another report but not to
+  the official post still joins the official post. Two posts tell one story when the
+  cosine similarity of their embeddings is
+  - at least **0.88** (`STRONG`), whatever their titles say; or
+  - at least **0.78** (`NEAR`), they come from different sites, and both titles carry the
+    same distinctive name: one with a version (GPT-6.3, Lyria 4, Glimmer 1.5; unicode
+    hyphens count as hyphens), or a capitalised word that is neither a common word nor a
+    name many stories carry (Astra, Helium, Skydive; not Gemini, OpenAI, Workspace, Copilot:
+    `stories.PLATFORMS`).
+- **The keeper**: official first, then the higher AI heart, then the one people have been
+  shown, then the older (`stories.keeper_rank`). The other is listed under it and dropped as
+  a "duplicate". A new post is checked before its assessment (saving that AI call), so it
+  has no heart yet and folds into the story's post, unless it is official: then it is
+  assessed first and, once ready, takes the story over, and the earlier post (with
+  everything listed under it) folds into it. An official post that fails the bar is listed
+  under the earlier post instead.
+- **Editions** (`edition.one_per_story`): of candidates telling one story only the best is
+  picked, and none is picked that tells a story the person was shown in the last 3 days (by
+  the same rule, or because it lists a post they saw). So whoever saw the earlier telling
+  keeps it in their edition and isn't shown the official one again.
+
+Calibrated on the dev pool (December 2026: 800 ready posts, 203 pairs found within 3 days
+of each other at 0.78 or more). All 22 pairs at 0.88+ told one story. Same story from two
+sites ran 0.78-0.95 (OpenAI and SD Times on GPT-6.3 Astra 0.833, SD Times and AI Magazine
+0.810, the AINews recap and SD Times 0.798, blog.google and CNBC on Gemini Helium 0.833,
+Meta AI and dev.meta.ai on Muse Glimmer 1.5 0.892), while different stories came as close:
+a weekly roundup and Gemini Helium 0.853, two AWS posts on Bedrock AgentCore 0.856, Zapier's
+Google Workspace explainer and Workspace's Gemini Helium post 0.785. Of the 181 pairs from
+0.78 to 0.88, the rule folds 81, all one story but three: a roundup naming a launch
+("OpenAI Skydive, Mistral 5 and All the Other AI Releases") with two posts it names, and an
+Antigravity explainer with an Antigravity admin update (0.816). Tellings that share no name
+and sit under 0.88 stay two posts (Lyria 4 told as "Google gives music its own Nano Banana",
+0.857). When a new platform name starts folding different stories, add it to
+`stories.PLATFORMS`.
 
 ## Settings
 
@@ -112,10 +253,10 @@ See `.env.example`, which documents each setting:
 - `LEARN_EDITION_SIZE`
 - `LEARN_BIG_UPDATES_PER_DAY`
 - `LEARN_RETENTION_DAYS`
+- `LEARN_HEART_FLOOR`, `LEARN_HEART_FLOOR_PROFESSION`, `LEARN_HEART_PATCH_MIN`
 - `GITHUB_TOKEN`
-- `WEB_SEARCH_API_KEY`
-- `LEARN_SEARCH_DAILY_CAP`
-- `LEARN_DEEP_QUERIES_PER_GROUP`
+- `SERPAPI_KEY`
+- `LEARN_SEARCH_DAILY_CAP`, `LEARN_SEARCH_QUERIES_PER_GROUP`
 - `LEARN_TTS_MODEL`, `LEARN_TTS_VOICE`, `LEARN_TTS_SPEED`
 - `LEARN_REFRESH_MIN_MINUTES`, `LEARN_REFRESH_MAX`
 
@@ -125,14 +266,19 @@ editions for everyone, using the real sources and AI.
 ## Tests
 
 - Backend:
-  - unit tests in `tests/unit/learn/`: ranking, deduplication, sources, checks, schedule
-  - integration tests in `tests/integration/test_learn.py` and `test_learn_v2.py`: every
-    route, editions, pieces, reports, audio, refresh, news and privacy between users
+  - unit tests in `tests/unit/learn/`: ranking, deduplication (`test_stories.py`: the
+    same-story rule and the keeper), sources (feeds, pages, Hacker News, Daily Papers, web
+    search and its budget), the AI heart, checks, schedule
+  - integration tests in `tests/integration/test_learn.py`, `test_learn_v2.py`,
+    `test_learn_v3.py`, `test_learn_heart.py` and `test_learn_stories.py`: every route,
+    editions, explainers, reports, audio, refresh, news, read marks, privacy between users,
+    the heart's floors and ranking, the edition size and re-scoring, and one post per story
+    (folding, an official post taking a story over, the repair, one story per edition)
   - fixtures in `tests/fixtures/learn/`
 - Frontend: `src/features/learn/__tests__/`. `src/features/learn/contract.ts` fails to compile
   if the generated API schema stops matching Learn's types.
 - E2E: `e2e/tests/learn.spec.ts` covers the edition, Save, the Saved tab, the settings, the
-  explainer page, Home's Learn panel and axe checks.
+  explainer page and its post's read mark, old lab links, Home's Learn panel and axe checks.
 
 ## Not yet
 

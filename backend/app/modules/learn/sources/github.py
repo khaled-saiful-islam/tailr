@@ -7,6 +7,7 @@ lab may cite. Drafts and pre-releases are skipped.
 from __future__ import annotations
 
 import asyncio
+import re
 from datetime import datetime
 from typing import Any
 
@@ -46,6 +47,17 @@ REPOS: tuple[str, ...] = (
 )
 
 DEV_GROUPS = ("software_engineering", "data_ai")
+_VERSION = re.compile(r"(?<![\w.])v?(\d+)\.(\d+)\.(\d+)(?![\w.])")
+_BUILD = re.compile(r"(?<![\w.])b\d{3,}$")  # llama.cpp names every build "b7445"
+
+
+def is_patch_release(title: str) -> bool:
+    """A bug-fix release (1.2.3 with 3 > 0) or a numbered build: rarely news on its own."""
+    title = title.strip()
+    if _BUILD.search(title):
+        return True
+    found = _VERSION.search(title)
+    return found is not None and int(found.group(3)) > 0
 
 
 def parse_releases(repo: str, releases: Any) -> list[RawPost]:
@@ -72,7 +84,6 @@ def parse_releases(repo: str, releases: Any) -> list[RawPost]:
                 published_at=parse_date(release.get("published_at")),
                 text=bounded(str(release.get("body") or ""), NOTES_CHARS) or None,
                 hint_groups=DEV_GROUPS,
-                links=((f"https://raw.githubusercontent.com/{repo}/HEAD/README.md", "README"),),
             )
         )
     return posts

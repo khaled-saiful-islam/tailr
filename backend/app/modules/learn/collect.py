@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 
 from sqlalchemy import select
@@ -21,6 +21,7 @@ from app.core.logging import get_logger
 from app.modules.learn.models import LearnPost
 from app.modules.learn.sources import registry
 from app.modules.learn.sources.base import LearnSource, RawPost, SourceResult
+from app.modules.learn.sources.catalog import is_official_url
 from app.modules.learn.text import canonical_url, fingerprint, same_story
 from app.modules.sources.models import SourceRun
 
@@ -40,6 +41,7 @@ class CollectStats:
     new: int = 0
     merged: int = 0
     skipped_old: int = 0
+    skipped_links: int = 0
     errors: dict[str, str] = field(default_factory=dict)
 
 
@@ -85,7 +87,7 @@ def _add_other(post: LearnPost, name: str, url: str) -> None:
 
 def merge(post: LearnPost, raw: RawPost) -> None:
     """Another site tells this story: list it, and lead with the official source."""
-    if raw.official and not post.official:
+    if (raw.official or is_official_url(raw.url)) and not post.official:
         _add_other(post, post.source_name, post.url)
         post.url, post.source_name, post.source_key = (
             raw.url[:1000],
@@ -99,6 +101,19 @@ def merge(post: LearnPost, raw: RawPost) -> None:
         _add_other(post, name, url)
 
 
+def _is_web_link(url: str) -> bool:
+    return url[:8].lower().startswith(("http://", "https://"))
+
+
+def web_links_only(raw: RawPost) -> RawPost | None:
+    """The post with only web links, or None when its own link isn't one. Every link a
+    post carries ends up in an href on the page, so nothing else gets stored."""
+    if not _is_web_link(raw.url):
+        return None
+    extra = tuple((name, url) for name, url in raw.extra_sources if _is_web_link(url))
+    return raw if extra == raw.extra_sources else replace(raw, extra_sources=extra)
+
+
 def new_post(raw: RawPost, canonical: str, now: datetime) -> LearnPost:
     post = LearnPost(
         canonical_url=canonical,
@@ -107,14 +122,13 @@ def new_post(raw: RawPost, canonical: str, now: datetime) -> LearnPost:
         source_key=raw.source_key[:48],
         source_kind=raw.source_kind,
         source_name=raw.source_name[:120],
-        official=raw.official,
+        official=raw.official or is_official_url(raw.url),
         published_at=raw.published_at,
         found_at=now,
         fingerprint=fingerprint(raw.title),
         excerpt=raw.excerpt,
         text=raw.text,
         text_url=raw.text_url,
-        links=[{"url": url, "text": text} for url, text in raw.links],
         hint_groups=list(raw.hint_groups),
         other_sources=[_other(name, url) for name, url in raw.extra_sources],
     )
@@ -129,7 +143,11 @@ async def store(db: AsyncSession, raws: list[RawPost], now: datetime) -> Collect
         ).scalars()
     )
     by_url: dict[str, LearnPost] = {post.canonical_url: post for post in recent}
-    for raw in raws:
+    for found in raws:
+        raw = web_links_only(found)
+        if raw is None:
+            stats.skipped_links += 1
+            continue
         if raw.published_at and raw.published_at < now - MAX_AGE:
             stats.skipped_old += 1
             continue
@@ -177,5 +195,6 @@ async def collect(now: datetime | None = None) -> CollectStats:
         found=stats.found,
         new=stats.new,
         merged=stats.merged,
+        skipped_links=stats.skipped_links,
     )
     return stats

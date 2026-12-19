@@ -22,6 +22,7 @@ from sqlalchemy import (
     Index,
     Integer,
     LargeBinary,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
@@ -89,9 +90,8 @@ class LearnPost(IdMixin, Base):
     excerpt: Mapped[str | None] = mapped_column(Text)
     # Readable source text, bounded: only what's needed to summarise and explain.
     text: Mapped[str | None] = mapped_column(Text)
-    # Where to read plain text instead of the page (a README), and candidate doc links.
+    # Where to read plain text instead of the page (a README or model card).
     text_url: Mapped[str | None] = mapped_column(String(1000))
-    links: Mapped[list[dict[str, str]]] = mapped_column(JSONB, default=list)
     hint_groups: Mapped[list[str]] = mapped_column(JSONB, default=list)
     other_sources: Mapped[list[dict[str, str]]] = mapped_column(JSONB, default=list)
 
@@ -108,6 +108,8 @@ class LearnPost(IdMixin, Base):
     for_everyone: Mapped[bool] = mapped_column(Boolean, default=False)
     depth: Mapped[str | None] = mapped_column(String(12))
     big_score: Mapped[int] = mapped_column(Integer, default=0)
+    # 0-100: how central the post is to the AI world (None: assessed before it existed).
+    heart: Mapped[int | None] = mapped_column(SmallInteger)
     topics: Mapped[list[str]] = mapped_column(JSONB, default=list)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
 
@@ -184,10 +186,15 @@ class LearnUserPost(IdMixin, Base):
     saved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     dismissed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     dismiss_reason: Mapped[str | None] = mapped_column(String(20))
+    # The first time they read it: opened its explainer or the original, or listened.
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class LearnPiece(IdMixin, TimestampMixin, Base):
-    """A 5-min explainer or 30-min lab, written once per (post, kind, group, depth, language)."""
+    """A 5-min explainer, written once per (post, kind, group, depth, language) and shared.
+
+    `kind` is always "explainer" now; the 30-min lab is gone.
+    """
 
     __tablename__ = "learn_pieces"
     __table_args__ = (

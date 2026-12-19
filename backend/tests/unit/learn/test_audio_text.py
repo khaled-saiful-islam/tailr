@@ -3,15 +3,22 @@
 from __future__ import annotations
 
 from app.modules.learn.audio import explainer_text, post_text, spoken
-from app.modules.learn.schemas import ExampleOut, ExplainerContent
+from app.modules.learn.schemas import ExampleOut, ExplainerContent, TermOut
 
 
 def _content(**changes: object) -> ExplainerContent:
     values: dict[str, object] = {
-        "what_it_is": "LoRA lets you tune a model on one GPU.",
+        "gist": "LoRA lets you tune a model on one GPU. It ships today",
+        "how_it_works": "It trains a small adapter.",
+        "example": ExampleOut(
+            field="Data science",
+            situation="Say you answer tickets.",
+            before="Today you write each reply.",
+            after="With LoRA, a model drafts them",
+        ),
         "why_it_matters": "It makes custom models affordable",
-        "example": ExampleOut(field="Data science", text="Adapt a model to your tickets."),
         "key_points": ["Load the base model first.", "Adapters are small files"],
+        "terms": [TermOut(term="LoRA", meaning="a way to tune a model cheaply")],
     }
     return ExplainerContent(**{**values, **changes})  # type: ignore[arg-type]
 
@@ -34,17 +41,19 @@ def test_post_text_does_not_double_the_punctuation() -> None:
     assert post_text("  Spaced   title  ", " A  summary. ") == "Spaced title.\n\nA summary."
 
 
-def test_explainer_text_reads_each_part_as_a_sentence() -> None:
+def test_explainer_text_reads_like_the_page_from_the_gist_to_the_terms() -> None:
     text = explainer_text("What a LoRA adapter is", _content())
     assert text == (
         "What a LoRA adapter is.\n\nLoRA lets you tune a model on one GPU.\n\n"
-        "It makes custom models affordable.\n\nAdapt a model to your tickets.\n\n"
-        "Load the base model first.\n\nAdapters are small files."
+        "It ships today.\n\nIt trains a small adapter.\n\nSay you answer tickets.\n\n"
+        "Today you write each reply.\n\nWith LoRA, a model drafts them.\n\n"
+        "It makes custom models affordable.\n\nLoad the base model first.\n\n"
+        "Adapters are small files.\n\nLoRA: a way to tune a model cheaply."
     )
 
 
-def test_explainer_text_with_no_key_points() -> None:
-    assert explainer_text("T", _content(key_points=[])).endswith("Adapt a model to your tickets.")
+def test_explainer_text_without_terms_ends_with_the_key_points() -> None:
+    assert explainer_text("T", _content(terms=[])).endswith("Adapters are small files.")
 
 
 # A Malaysian voice model reads raw code-like words as Malay-sounding gibberish

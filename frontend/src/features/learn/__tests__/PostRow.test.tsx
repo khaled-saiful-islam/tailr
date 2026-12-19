@@ -40,12 +40,17 @@ async function openPage(routes: Record<string, object> = {}) {
 }
 
 describe("a post", () => {
-  it("shows its marks, where it's from, and links out in a new tab", async () => {
+  it("shows its label, where it's from, and links out in a new tab", async () => {
     await openPage();
     const first = row("First post");
-    expect(within(first).getByText("Big update")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Big updates" })).getByRole(
+        "article",
+      ),
+    ).toBe(first);
     expect(within(first).getByText("Hot right now")).toBeInTheDocument();
     expect(within(first).getByText("Example Lab")).toBeInTheDocument();
+    expect(within(first).getByText("Published 16 Dec")).toBeInTheDocument();
     const link = within(first).getByRole("link", { name: /^First post/ });
     expect(link).toHaveAttribute("href", "https://example.org/a");
     expect(link).toHaveAttribute("target", "_blank");
@@ -53,9 +58,7 @@ describe("a post", () => {
     expect(
       within(first).getByText("4 of the jobs you want ask for spreadsheets"),
     ).toBeInTheDocument();
-    expect(
-      within(row("Second post")).queryByText("Big update"),
-    ).not.toBeInTheDocument();
+    expect(row("Second post")).not.toHaveAttribute("data-big");
   });
 
   it("says nothing about why when there's nothing specific to say", () => {
@@ -64,23 +67,27 @@ describe("a post", () => {
         <PostRow post={post("a", { why: "" })} />
       </ul>,
     );
-    expect(screen.queryByText("Why you:")).not.toBeInTheDocument();
+    expect(screen.queryByText("Why you")).not.toBeInTheDocument();
   });
 
-  it("lists the other places that reported the story", () => {
+  it("lists the other places that reported the story, each name once", () => {
     renderWithClient(
       <ul>
         <PostRow
           post={post("a", {
             other_sources: [
               { name: "Paper A", url: "https://a" },
-              { name: "Paper B", url: "https://b" },
+              { name: "Hacker News discussion", url: "https://hn/1" },
+              { name: "Hacker News discussion", url: "https://hn/2" },
             ],
           })}
         />
       </ul>,
     );
-    expect(screen.getByRole("link", { name: /Paper B/ })).toHaveAttribute(
+    expect(screen.getByText(/^Also covered by/)).toHaveTextContent(
+      "Also covered by Paper A (opens in a new tab), Hacker News discussion (opens in a new tab)",
+    );
+    expect(screen.getByRole("link", { name: /Paper A/ })).toHaveAttribute(
       "target",
       "_blank",
     );
@@ -97,7 +104,7 @@ describe("a post", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens the explainer and the lab on their own pages", () => {
+  it("opens its explainer on its own page, and offers nothing else to do", () => {
     renderWithClient(
       <ul>
         <PostRow post={post("a")} />
@@ -106,24 +113,147 @@ describe("a post", () => {
     expect(
       screen.getByRole("link", { name: /^5-min explainer/ }),
     ).toHaveAttribute("href", "/learn/a/explainer");
-    expect(screen.getByRole("link", { name: /^30-min lab/ })).toHaveAttribute(
-      "href",
-      "/learn/a/lab",
-    );
+    expect(
+      screen.queryByRole("link", { name: /min lab/i }),
+    ).not.toBeInTheDocument();
   });
 
-  it("reads larger as the lead, and says when it's new", () => {
+  it("says what kind of source it came from, when Tailr knows the kind", () => {
     renderWithClient(
       <ul>
-        <PostRow post={post("a", { label: "hot" })} lead isNew />
+        <PostRow post={post("a", { title: "A study", source_kind: "arxiv" })} />
+        <PostRow post={post("b", { title: "A launch", official: true })} />
+        <PostRow
+          post={post("c", { title: "Odd one", source_kind: "pigeon" })}
+        />
       </ul>,
     );
-    const item = screen.getByRole("listitem");
-    expect(item).toHaveAttribute("data-mark", "hot");
-    expect(screen.getByRole("heading", { name: /Post a/ })).toHaveClass(
-      "font-bold",
+    expect(
+      within(row("A study")).getByText("Research paper"),
+    ).toBeInTheDocument();
+    expect(
+      within(row("A launch")).getByText("Company blog"),
+    ).toBeInTheDocument();
+    expect(row("Odd one")).not.toHaveTextContent(/pigeon|Article|Paper/);
+  });
+
+  it("reads larger on the lead panel, and says when it's new", () => {
+    renderWithClient(
+      <ul>
+        <PostRow post={post("a", { label: "hot" })} big isNew />
+      </ul>,
+    );
+    expect(screen.getByRole("article")).toHaveAttribute("data-big", "true");
+    expect(screen.getByText("Hot right now")).toHaveAttribute(
+      "data-mark",
+      "hot",
     );
     expect(screen.getByText("New")).toBeInTheDocument();
+  });
+});
+
+describe("read marks", () => {
+  it("shows a read post muted and stamped Read, with its label gone quiet", () => {
+    renderWithClient(
+      <ul>
+        <PostRow post={post("a", { title: "Done one", read: true })} isNew />
+        <PostRow post={post("b", { title: "Fresh one" })} isNew />
+      </ul>,
+    );
+    const done = row("Done one");
+    expect(done).toHaveAttribute("data-read", "true");
+    expect(within(done).getByText("Read")).toBeInTheDocument();
+    expect(within(done).queryByText("New")).not.toBeInTheDocument();
+    expect(within(done).getByRole("heading")).toHaveClass("text-ink-3");
+    expect(within(done).getByText("Worth learning")).not.toHaveAttribute(
+      "data-mark",
+    );
+    const fresh = row("Fresh one");
+    expect(within(fresh).queryByText("Read")).not.toBeInTheDocument();
+    expect(within(fresh).getByText("New")).toBeInTheDocument();
+  });
+
+  it("marks a post read when its original opens", async () => {
+    const user = userEvent.setup();
+    const server = await openPage({ "POST /posts/b/read": { status: 204 } });
+    await user.click(
+      within(row("Second post")).getByRole("link", { name: /^Second post/ }),
+    );
+    expect(
+      await within(row("Second post")).findByText("Read"),
+    ).toBeInTheDocument();
+    expect(server.count("POST /posts/b/read")).toBe(1);
+    expect(
+      within(row("First post")).queryByText("Read"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("marks a post read when another site's report of it opens", async () => {
+    const user = userEvent.setup();
+    const server = await openPage({
+      "GET /today": {
+        body: edition({
+          posts: [
+            post("a", {
+              title: "First post",
+              other_sources: [
+                { name: "The Batch", url: "https://batch.dev/a" },
+              ],
+            }),
+          ],
+        }),
+      },
+      "POST /posts/a/read": { status: 204 },
+    });
+    await user.click(screen.getByRole("link", { name: /The Batch/ }));
+    await waitFor(() => expect(server.count("POST /posts/a/read")).toBe(1));
+  });
+
+  it("marks a post read when listening starts", async () => {
+    const user = userEvent.setup();
+    fakeAudio();
+    const server = await openPage({ "POST /posts/a/read": { status: 204 } });
+    await user.click(
+      within(row("First post")).getByRole("button", {
+        name: "Listen to the summary",
+      }),
+    );
+    expect(
+      await within(row("First post")).findByText("Read"),
+    ).toBeInTheDocument();
+    expect(server.count("POST /posts/a/read")).toBe(1);
+  });
+
+  it("doesn't ask again for a post that's already read", async () => {
+    const user = userEvent.setup();
+    const server = await openPage({
+      "GET /today": {
+        body: edition({
+          posts: [post("a", { title: "First post", read: true })],
+        }),
+      },
+    });
+    await user.click(screen.getByRole("link", { name: /^First post/ }));
+    expect(server.count("POST /posts/a/read")).toBe(0);
+  });
+
+  it("takes the Read mark back off if the server says no", async () => {
+    const user = userEvent.setup();
+    const server = await openPage({
+      "POST /posts/a/read": {
+        status: 500,
+        body: { error: { code: "x", message: "Try later." } },
+      },
+    });
+    await user.click(
+      within(row("First post")).getByRole("link", { name: /^First post/ }),
+    );
+    await waitFor(() => expect(server.count("POST /posts/a/read")).toBe(1));
+    await waitFor(() =>
+      expect(
+        within(row("First post")).queryByText("Read"),
+      ).not.toBeInTheDocument(),
+    );
   });
 });
 
@@ -270,8 +400,8 @@ describe("not for me", () => {
         body: { reason: null },
       }),
     );
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "1 thing for you today.",
+    expect(screen.getByRole("tab", { name: /Today/ })).toHaveTextContent(
+      "Today1",
     );
     await waitFor(() =>
       expect(toasts.toast).toHaveBeenCalledWith("Removed for good", {

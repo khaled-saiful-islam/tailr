@@ -1,15 +1,19 @@
 import { ApiError } from "@/lib/api/client";
 import {
   learnFetch,
+  markRead,
   markSaved,
+  newsAfterRead,
   PIECE_POLL_MS,
+  piecePath,
   piecePollMs,
   savedWith,
   TODAY_POLL_MS,
   todayPollMs,
   withoutPost,
 } from "../api";
-import { edition, lab, post } from "./fixtures";
+import type { LearnNews } from "../types";
+import { edition, explainer, post } from "./fixtures";
 import { fakeServer } from "./helpers";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -23,12 +27,16 @@ describe("polling", () => {
     expect(todayPollMs(undefined)).toBe(false);
   });
 
-  it("follows an explainer or lab every 1.5 s only while it's being written", () => {
-    expect(piecePollMs(lab({ status: "writing" }))).toBe(PIECE_POLL_MS);
+  it("follows an explainer every 1.5 s only while it's being written", () => {
+    expect(piecePollMs(explainer({ status: "writing" }))).toBe(PIECE_POLL_MS);
     expect(PIECE_POLL_MS).toBe(1500);
-    expect(piecePollMs(lab({ status: "ready" }))).toBe(false);
-    expect(piecePollMs(lab({ status: "failed" }))).toBe(false);
+    expect(piecePollMs(explainer({ status: "ready" }))).toBe(false);
+    expect(piecePollMs(explainer({ status: "failed" }))).toBe(false);
     expect(piecePollMs(undefined)).toBe(false);
+  });
+
+  it("opens a post's explainer at its own address", () => {
+    expect(piecePath("a")).toBe("/learn/a/explainer");
   });
 });
 
@@ -45,6 +53,34 @@ describe("changing the lists without touching the originals", () => {
     const marked = markSaved(posts, "b", true);
     expect(marked.map((p) => p.saved)).toEqual([false, true]);
     expect(posts[1]?.saved).toBe(false);
+  });
+
+  it("marks a post read in place", () => {
+    const posts = [post("a"), post("b")];
+    const marked = markRead(posts, "b");
+    expect(marked.map((p) => p.read)).toEqual([false, true]);
+    expect(posts[1]?.read).toBe(false);
+  });
+
+  it("counts one fewer unread today only for today's unread post", () => {
+    const news: LearnNews = {
+      state: "ready",
+      total: 3,
+      unseen: 0,
+      unread: 2,
+      posts: [post("a"), post("b", { read: true })],
+    };
+    const read = newsAfterRead(news, "a", undefined);
+    expect([read.unread, read.posts[0]?.read]).toEqual([1, true]);
+    expect(news.unread).toBe(2);
+    // Already read, or not in today's edition at all: the count stays.
+    expect(newsAfterRead(news, "b", undefined).unread).toBe(2);
+    expect(newsAfterRead(news, "saved-last-week", undefined).unread).toBe(2);
+    // Today's edition knows posts the three on Home don't show.
+    expect(newsAfterRead(news, "c", post("c")).unread).toBe(1);
+    expect(newsAfterRead({ ...news, unread: 0 }, "a", undefined).unread).toBe(
+      0,
+    );
   });
 
   it("puts a newly saved post first, and keeps an un-saved one for undo", () => {

@@ -116,14 +116,20 @@ def post_text(title: str, summary: str) -> str:
 
 
 def explainer_text(title: str, content: ExplainerContent) -> str:
-    """The title, what it is, why it matters, the example, then the key points."""
+    """As the page reads: the title, the gist, how it works, the example (it says it's made
+    up), why it matters, the key points, then each term and what it means."""
+    example = content.example
     return _join(
         [
             title,
-            content.what_it_is,
+            content.gist,
+            content.how_it_works,
+            example.situation,
+            example.before,
+            example.after,
             content.why_it_matters,
-            content.example.text,
             *content.key_points,
+            *(f"{item.term}: {item.meaning}" for item in content.terms),
         ]
     )
 

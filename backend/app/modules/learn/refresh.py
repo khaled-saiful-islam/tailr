@@ -6,7 +6,8 @@
 * Then, for the person: no edition today (or a failed or stuck one) means build it now; a
   build under way is left to finish; otherwise
   up to `LEARN_REFRESH_MAX` posts they haven't been shown are added to today's edition (not
-  big updates; summaries first). Ranking is the edition's own.
+  big updates; summaries first), never past `LEARN_EDITION_SIZE` posts in all. Ranking is
+  the edition's own.
 """
 
 from __future__ import annotations
@@ -161,21 +162,25 @@ async def _shown_count(user_id: uuid.UUID, edition_id: uuid.UUID) -> int:
 
 async def _add_new(user_id: uuid.UUID, timezone: str) -> int:
     now = utcnow()
-    found = await edition.gather(user_id, now)
-    if found is None:
-        return 0
-    settings = found.settings
-    chosen = pick(found.candidates, found.reader, now, limit=get_settings().learn_refresh_max)
-    if not chosen:
-        return 0
-    await summaries.ensure_many(
-        [c.candidate.post_id for c in chosen], settings.depth, settings.language
-    )
     async with session_scope() as db:
         today = await LearnRepository(db).edition(user_id, local_today(timezone))
         if today is None:
             return 0
         edition_id = today.id
+        room = await edition.room_in(db, edition_id)
+    if room == 0:
+        return 0  # today's edition is full
+    found = await edition.gather(user_id, now)
+    if found is None:
+        return 0
+    settings = found.settings
+    limit = min(get_settings().learn_refresh_max, room)
+    chosen = pick(found.candidates, found.reader, now, limit=limit, twins=found.twins)
+    if not chosen:
+        return 0
+    await summaries.ensure_many(
+        [c.candidate.post_id for c in chosen], settings.depth, settings.language
+    )
     added = await edition._add(user_id, edition_id, chosen, settings, big=False)
     if added:
         async with session_scope() as db:

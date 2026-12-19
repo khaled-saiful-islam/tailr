@@ -96,14 +96,22 @@ class Settings(BaseSettings):
     brief_explain_top: int = 15
 
     # Learn: the daily edition about the AI world
-    # Comma-separated plug-ins: feeds, hn, github, hf, arxiv, web. Remove one to switch it off.
+    # Comma-separated plug-ins: feeds, pages, hn, github, hf, arxiv, web. Remove one to switch
+    # it off.
     learn_sources_enabled: Annotated[list[str], NoDecode] = Field(
-        default_factory=lambda: ["feeds", "hn", "github", "hf", "arxiv", "web"]
+        default_factory=lambda: ["feeds", "pages", "hn", "github", "hf", "arxiv", "web"]
     )
     # Shared AI work (reading posts, summaries) runs on a system account with its own cap,
     # separate from each person's allowance.
     learn_ai_daily_tokens: int = 2_000_000
-    learn_edition_size: int = 10
+    # The most posts a person's edition holds in a day; "Check for new posts" fills up to it.
+    learn_edition_size: int = 20
+    # "AI heart" (0-100: how central a post is to the AI world). Posts under the floor never
+    # enter an edition; a post only for non-tech fields has the lower profession floor. A
+    # GitHub patch release needs `learn_heart_patch_min`.
+    learn_heart_floor: int = Field(50, ge=0, le=100)
+    learn_heart_floor_profession: int = Field(35, ge=0, le=100)
+    learn_heart_patch_min: int = Field(75, ge=0, le=100)
     learn_big_updates_per_day: int = 2
     learn_big_score_min: int = 75
     learn_retention_days: int = 14
@@ -111,10 +119,10 @@ class Settings(BaseSettings):
     learn_text_max_chars: int = 12_000
     learn_fetch_max_bytes: int = 1_500_000
     learn_items_per_feed: int = 12
-    learn_hn_top: int = 80
-    learn_hn_min_score: int = 60
+    learn_hn_min_score: int = 50
     learn_arxiv_max: int = 8
     learn_hf_max: int = 12
+    learn_hf_papers_max: int = 10
     # Read-aloud audio (ILMU text to speech), cached and shared.
     learn_tts_model: str = "ilmu-tts-v2.1"
     # ILMU's warm female voice, the one Mentora uses. voice_4 (alias marin) is its brighter
@@ -128,12 +136,12 @@ class Settings(BaseSettings):
     learn_refresh_max: int = 5
     # Optional: raises GitHub's limit for reading release notes (60 an hour without it).
     github_token: str = ""
-    # Web search (Brave Search API). Off unless a key is set. Queries are built only from
-    # the fixed profession groups, never from anyone's CV.
-    web_search_api_key: str = ""
-    web_search_url: str = "https://api.search.brave.com/res/v1/news/search"
-    learn_search_daily_cap: int = 2_000
-    learn_deep_queries_per_group: int = 12
+    # Web search (SerpAPI, Google News). Off unless a key is set. Queries come only from fixed
+    # lists in code (core AI news, profession groups), never from anyone's CV or settings.
+    # The plan is shared with two other apps; the budget is in `learn/sources/websearch.py`.
+    serpapi_key: str = ""
+    learn_search_daily_cap: int = 300
+    learn_search_queries_per_group: int = 2
 
     # Email
     smtp_host: str = "localhost"

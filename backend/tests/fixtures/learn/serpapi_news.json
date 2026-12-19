@@ -1,0 +1,79 @@
+{
+ "news_results": [
+  {
+   "position": 1,
+   "title": "Foundation Friday: Google, OpenAI and Meta release new AI models",
+   "source": {
+    "name": "SiliconANGLE",
+    "authors": [
+     "Maria Deutscher"
+    ]
+   },
+   "link": "https://siliconangle.com/2026/12/18/foundation-friday-google-openai-and-meta-release-new-ai-models/",
+   "date": "12/19/2026, 12:17 AM, +0000 UTC",
+   "iso_date": "2026-12-19T00:17:00Z"
+  },
+  {
+   "position": 2,
+   "title": "Introducing GPT-Live-1.2 with full-duplex video",
+   "source": {
+    "name": "OpenAI"
+   },
+   "link": "https://openai.com/index/introducing-gpt-live-1-2/",
+   "date": "12/18/2026, 08:10 PM, +0000 UTC",
+   "iso_date": "2026-12-18T20:10:59Z"
+  },
+  {
+   "position": 3,
+   "title": "Google launches Gemini Helium AI model that can cut coding costs",
+   "source": {
+    "name": "CNBC",
+    "authors": [
+     "MacKenzie Sigalos"
+    ]
+   },
+   "link": "https://www.cnbc.com/2026/12/18/google-gemini-helium-ai-model.html",
+   "date": "12/18/2026, 04:00 PM, +0000 UTC",
+   "iso_date": "2026-12-18T16:00:01Z"
+  },
+  {
+   "position": 4,
+   "title": "Gemini Helium: fast AI for high-volume workloads",
+   "source": {
+    "name": "blog.google",
+    "authors": [
+     "Koray Kavukcuoglu"
+    ]
+   },
+   "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+   "date": "12/18/2026, 04:35 PM, +0000 UTC",
+   "iso_date": "2026-12-18T16:35:20Z"
+  },
+  {
+   "position": 5,
+   "title": "4 states sue Anthropic, OpenAI and others, seeking to halt \"high-risk AI models\" over safety",
+   "source": {
+    "name": "CBS News",
+    "authors": [
+     "Mary Cunningham"
+    ]
+   },
+   "link": "https://www.cbsnews.com/news/states-sue-ai-companies-high-risk-ai-openai-anthropic-google/",
+   "date": "12/18/2026, 08:22 PM, +0000 UTC",
+   "iso_date": "2026-12-18T20:22:13Z"
+  },
+  {
+   "position": 6,
+   "title": "Testing gaps in new AI security models",
+   "source": {
+    "name": "VentureBeat",
+    "authors": [
+     "Louis Columbus"
+    ]
+   },
+   "link": "https://venturebeat.com/security/perplexity-google-anthropic-and-others-are-releasing-ai-security-models-their-testing-records-reveal-gaps-buyers-need-to-investigate",
+   "date": "12/18/2026, 07:58 PM, +0000 UTC",
+   "iso_date": "2026-12-18T19:58:15Z"
+  }
+ ]
+}

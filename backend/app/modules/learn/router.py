@@ -90,16 +90,29 @@ async def not_for_me(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+@router.post("/posts/{post_id}/read", status_code=status.HTTP_204_NO_CONTENT)
+async def read_post(post_id: uuid.UUID, user: CurrentUser, db: DbSession) -> Response:
+    """They read it: opened its explainer or the original, or listened. Idempotent; 404
+    unless the post was shown to them."""
+    await LearnService(db).mark_read(user, post_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.post(
     "/posts/{post_id}/pieces",
     response_model=PieceOut,
     responses={202: {"model": PieceOut, "description": "Being written in the background"}},
 )
 async def request_piece(
-    post_id: uuid.UUID, data: PieceRequest, user: CurrentUser, db: DbSession, response: Response
+    post_id: uuid.UUID,
+    user: CurrentUser,
+    db: DbSession,
+    response: Response,
+    data: PieceRequest | None = None,
 ) -> PieceOut:
-    """200 with a ready shared copy, or 202 while it is written in the background."""
-    piece, ready = await LearnService(db).request_piece(user, post_id, data.kind)
+    """200 with a ready shared copy, or 202 while it is written in the background. The
+    explainer is the only kind; `data` only checks a kind the client names."""
+    piece, ready = await LearnService(db).request_piece(user, post_id)
     response.status_code = status.HTTP_200_OK if ready else status.HTTP_202_ACCEPTED
     return piece
 

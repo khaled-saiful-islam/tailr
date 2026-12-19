@@ -21,8 +21,10 @@ export const post = (id: string, over: Partial<Post> = {}): Post => ({
   label: "worth_learning",
   summary: `Summary of ${id}.`,
   why: "4 of the jobs you want ask for spreadsheets",
+  source_kind: "feed",
   big: false,
   new: false,
+  read: false,
   saved: false,
   other_sources: [],
   ...over,
@@ -38,53 +40,31 @@ export const edition = (over: Partial<Edition> = {}): Edition => ({
   ...over,
 });
 
-export const lab = (over: Partial<Piece> = {}): Piece => ({
-  id: "lab-1",
+export const explainer = (over: Partial<Piece> = {}): Piece => ({
+  id: "exp-1",
   post_id: "a",
-  kind: "lab",
+  kind: "explainer",
   status: "ready",
   error: null,
-  title: "Clean a rota with a free assistant",
-  minutes: 30,
+  title: "What a spreadsheet assistant is",
+  minutes: 5,
   content: {
-    goal: "Turn a messy rota into a clean one.",
-    you_need: [
-      { tool: "A spreadsheet app", cost: "free", note: null },
-      { tool: "An AI assistant", cost: "free_tier", note: "Any one works." },
-      { tool: "A team licence", cost: "paid", note: null },
-    ],
-    steps: [
-      { title: "Copy the rota", detail: "Make a copy first.", code: null },
-      { title: "Ask the assistant", detail: "Paste and ask.", code: null },
-      { title: "Check the dates", detail: "Look at each row.", code: null },
-      {
-        title: "Count the shifts",
-        detail: "Run this:",
-        code: "print(len(rows))",
-      },
-    ],
-    check: ["No duplicate names.", "Every date is a real date."],
-    interview: "Say you cleaned a rota with an assistant and checked it.",
+    gist: "A helper now sits inside your spreadsheet. It reads the sheet you have open.",
+    how_it_works: "You ask in plain words and it fills the cells.",
+    example: {
+      field: "nursing",
+      situation: "Say you're a ward sister who plans the rota.",
+      before: "Today you copy every name across by hand.",
+      after: "With the helper, you ask it to fill the rota and then check it.",
+    },
+    why_it_matters: "It saves time on rotas.",
+    key_points: ["It drafts", "You check", "It's free to try"],
+    terms: [{ term: "Prompt", meaning: "what you type to ask the AI" }],
   },
   sources: [{ name: "Assistant docs", url: "https://example.org/docs" }],
   checked_on: "2026-12-16",
   group_label: "Nursing",
   depth: "using",
   language: "en",
-  ...over,
-});
-
-export const explainer = (over: Partial<Piece> = {}): Piece => ({
-  ...lab(),
-  id: "exp-1",
-  kind: "explainer",
-  minutes: 5,
-  title: "What a spreadsheet assistant is",
-  content: {
-    what_it_is: "A helper inside your spreadsheet.",
-    why_it_matters: "It saves time on rotas.",
-    example: { field: "nursing", text: "A ward sister fixes a rota." },
-    key_points: ["It drafts", "You check", "It's free to try"],
-  },
   ...over,
 });

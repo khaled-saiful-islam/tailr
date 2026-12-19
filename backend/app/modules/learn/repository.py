@@ -25,7 +25,7 @@ from app.modules.learn.models import (
     LearnUserPost,
     PostStatus,
 )
-from app.modules.learn.ranking import Candidate
+from app.modules.learn.ranking import NEUTRAL_HEART, Candidate
 
 POOL_DAYS = 7
 STANDARD_DAYS = 14  # "becoming standard" stays useful longer
@@ -196,7 +196,11 @@ class LearnRepository:
         rows = await self.db.execute(
             select(*CANDIDATE_COLUMNS, opening, similarity, near)
             .where(*conditions)
-            .order_by(LearnPost.found_at.desc())
+            # The most important first, so a busy week can't push big stories out of the pool.
+            # A post scored before the heart existed counts as average, as ranking scores it.
+            .order_by(
+                func.coalesce(LearnPost.heart, NEUTRAL_HEART).desc(), LearnPost.found_at.desc()
+            )
             .limit(POOL_LIMIT)
         )
         return [_candidate(row) for row in rows.all()]

@@ -1,4 +1,4 @@
-"""Reading pages politely (robots.txt, no paywalls), and finding official docs for labs."""
+"""Reading pages politely: robots.txt, no paywalls, nothing private."""
 
 from __future__ import annotations
 
@@ -9,9 +9,7 @@ import pytest
 
 from app.core.safe_http import BlockedUrlError, FetchError
 from app.modules.learn import reader
-from app.modules.learn.docs import candidate_links, find_docs
-from app.modules.learn.models import LearnPost
-from app.modules.learn.reader import Article, WebReader, is_paywalled, robots_allow, set_reader
+from app.modules.learn.reader import Article, WebReader, is_paywalled, robots_allow
 
 
 @dataclass
@@ -71,60 +69,3 @@ async def test_plain_text_readmes(web: dict[str, Any]) -> None:
     web["pages"][url] = "---\nlicense: mit\n---\n# Tool\nRun `tool serve`."
     article = await WebReader().read(url, plain=True)
     assert article == Article(text="# Tool\nRun `tool serve`.")
-
-
-def _post(**changes: Any) -> LearnPost:
-    values: dict[str, Any] = {
-        "url": "https://ai.google.dev/blog/sheets",
-        "title": "Gemini in Sheets",
-        "source_name": "Google",
-        "links": [
-            {"url": "https://ai.google.dev/gemini-api/docs/quickstart", "text": "Quickstart"},
-            {"url": "https://raw.githubusercontent.com/g/s/HEAD/README.md", "text": "README"},
-            {"url": "https://github.com/g/s/tree/main/docs/", "text": "Docs"},
-            {"url": "https://random.dev/docs/x", "text": "Elsewhere"},
-            {"url": "http://ai.google.dev/docs/insecure", "text": "Insecure"},
-            {"url": "https://ai.google.dev/gemini-api/docs/quickstart", "text": "Again"},
-        ],
-    }
-    return LearnPost(**{**values, **changes})
-
-
-def test_doc_links_are_official_and_ordered() -> None:
-    urls = [link["url"] for link in candidate_links(_post())]
-    assert urls == [
-        "https://raw.githubusercontent.com/g/s/HEAD/README.md",
-        "https://ai.google.dev/gemini-api/docs/quickstart",
-        "https://github.com/g/s/tree/main/docs/",
-    ]
-    assert candidate_links(_post(links=None)) == []
-
-
-class FakeReader:
-    def __init__(self, pages: dict[str, str]) -> None:
-        self.pages = pages
-
-    async def read(self, url: str, *, plain: bool = False) -> Article | None:
-        text = self.pages.get(url)
-        return Article(text=text) if text else None
-
-
-async def test_find_docs_reads_up_to_two() -> None:
-    set_reader(
-        FakeReader(
-            {
-                "https://raw.githubusercontent.com/g/s/HEAD/README.md": "short",
-                "https://ai.google.dev/gemini-api/docs/quickstart": "Step one. " * 40,
-                "https://github.com/g/s/tree/main/docs/": "Install it. " * 40,
-            }
-        )
-    )
-    try:
-        docs = await find_docs(_post())
-    finally:
-        set_reader(None)
-    assert [d.url for d in docs] == [
-        "https://ai.google.dev/gemini-api/docs/quickstart",
-        "https://github.com/g/s/tree/main/docs/",
-    ]
-    assert docs[0].name == "Quickstart (ai.google.dev)"

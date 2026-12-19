@@ -6,6 +6,8 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import pytest
+
 from app.modules.learn.professions import (
     BY_KEY,
     FALLBACK,
@@ -16,7 +18,15 @@ from app.modules.learn.professions import (
     match_title,
 )
 from app.modules.learn.profile_map import background, guess_depth, keyword_guess
-from app.modules.learn.ranking import Candidate, Reader, pick, score
+from app.modules.learn.ranking import (
+    HEART_FOR_ALL,
+    NEUTRAL_HEART,
+    WEIGHTS,
+    Candidate,
+    Reader,
+    pick,
+    score,
+)
 from app.modules.learn.schedule import next_edition_at
 from app.modules.learn.why import article, demand, picked_for, why_line, why_lines
 from app.modules.profile.document import draft_to_document
@@ -191,6 +201,85 @@ def test_pick_keeps_the_bar_and_mixes_sources() -> None:
     assert keys.count("feed:other") == 1
     assert pick(posts, NURSE, NOW, limit=2) == chosen[:2]
     assert pick(posts, NURSE, NOW, limit=10, bar=0.99) == []
+
+
+def test_pick_never_takes_two_posts_of_one_story() -> None:
+    launch = _post(source_key="feed:openai", heart=95)
+    retold = _post(source_key="feed:sdtimes", heart=90)
+    again = _post(source_key="feed:aimagazine", heart=85, label="just_released")
+    other = _post(source_key="feed:other", heart=60)
+    story = {launch.post_id, retold.post_id, again.post_id}
+    twins = {post_id: frozenset(story - {post_id}) for post_id in story}
+
+    chosen = pick([retold, again, launch, other], NURSE, NOW, limit=10, twins=twins)
+    assert [c.candidate for c in chosen] == [launch, other]  # the best telling, once
+    # Over its label's share, a twin held back for a thin day stays out too.
+    released = [_post(source_key=f"feed:r{i}", label="just_released", heart=99) for i in range(2)]
+    thin = pick([*released, again, launch], NURSE, NOW, limit=5, twins=twins)
+    assert again not in [c.candidate for c in thin]
+    assert launch in [c.candidate for c in thin]
+
+
+def test_heart_is_the_main_weight_and_personal_fit_comes_second() -> None:
+    central = score(
+        _post(groups=("software_engineering",), for_everyone=True, heart=90), NURSE, NOW
+    )
+    own_minor = score(_post(heart=40), NURSE, NOW)
+    own_central = score(_post(heart=90), NURSE, NOW)
+    assert central
+    assert own_minor
+    assert own_central
+    assert central.score > own_minor.score  # the big AI story leads
+    assert own_central.score > central.score  # at the same heart, their own field wins
+    assert WEIGHTS["heart"] == max(WEIGHTS.values())
+    personal = ("group", "similarity", "topic", "demand", "depth", "big")
+    assert sum(WEIGHTS[name] for name in personal) < 0.5
+    assert abs(sum(WEIGHTS.values()) - 1.0) < 1e-9
+
+
+def test_a_story_several_sites_tell_ranks_higher() -> None:
+    alone = score(_post(heart=70), NURSE, NOW)
+    covered = score(_post(heart=70, coverage=2), NURSE, NOW)
+    everywhere = score(_post(heart=70, coverage=9), NURSE, NOW)
+    assert alone
+    assert covered
+    assert everywhere
+    assert alone.score < covered.score < everywhere.score
+    assert everywhere.score - alone.score == pytest.approx(WEIGHTS["coverage"], abs=1e-3)
+
+
+def test_a_post_central_to_ai_reaches_people_outside_its_fields() -> None:
+    builders_only = {"groups": ("software_engineering",), "depth": "using"}
+    assert score(_post(**builders_only, heart=HEART_FOR_ALL), NURSE, NOW) is not None
+    assert score(_post(**builders_only, heart=HEART_FOR_ALL - 1), NURSE, NOW) is None
+    # Not when it is two steps from their depth: a builder's deep dive for a beginner.
+    beginner = Reader(("nursing",), "new", ())
+    deep = _post(groups=("data_ai",), depth="building", heart=95)
+    assert score(deep, beginner, NOW) is None
+
+
+def test_a_post_assessed_before_heart_existed_counts_as_neutral() -> None:
+    unknown = score(_post(heart=None), NURSE, NOW)
+    neutral = score(_post(heart=NEUTRAL_HEART), NURSE, NOW)
+    assert unknown
+    assert neutral
+    assert unknown.score == neutral.score
+
+
+def test_pick_mixes_labels_but_fills_a_thin_day() -> None:
+    released = [_post(source_key=f"feed:r{i}", label="just_released", heart=90) for i in range(10)]
+    learning = [_post(source_key=f"feed:w{i}", label="worth_learning", heart=60) for i in range(3)]
+    few = pick(released + learning, NURSE, NOW, limit=5)
+    labels = [c.candidate.label for c in few]
+    # Each label may fill 40% of five (two); the fifth goes to the best of the rest. Without
+    # the mix, five releases would leave no room for anything worth learning.
+    assert labels.count("worth_learning") == 2
+    assert labels.count("just_released") == 3
+    assert [c.score for c in few] == sorted((c.score for c in few), reverse=True)
+
+    full = pick(released + learning, NURSE, NOW, limit=10)
+    assert len(full) == 10  # nothing else to show: the capped label fills the rest
+    assert [c.candidate.label for c in full].count("worth_learning") == 3
 
 
 def test_why_lines_prefer_job_demand() -> None:

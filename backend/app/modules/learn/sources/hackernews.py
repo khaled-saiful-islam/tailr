@@ -1,44 +1,61 @@
-"""Hacker News, through its free public Firebase API.
+"""Hacker News, through Algolia's free public search API (checked 2026-12-19).
 
-The top stories are read, and only well-voted ones about AI with a link to the original are
-kept. The original site is the source; the discussion is listed as another source.
+One call a run: every story of the last 24 hours with at least `LEARN_HN_MIN_SCORE` points.
+Stories about AI are kept, and so is any story voted past `ANY_TOPIC_POINTS` whatever its
+title says (a new model's name is rarely a word we know); the AI assessment drops the ones
+that aren't about AI. Only stories that link out are kept: the original site is the source,
+the discussion is listed as another source, and the post is keyed by site, so no one site
+fills an edition through Hacker News.
 """
 
 from __future__ import annotations
 
-import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from app.core.config import get_settings
+from app.core.logging import get_logger
 from app.modules.learn.sources import http
 from app.modules.learn.sources.base import LearnSourceError, RawPost
-from app.modules.learn.text import hostname, mentions_ai
+from app.modules.learn.text import hostname, mentions_ai, site_key
 
-API = "https://hacker-news.firebaseio.com/v0"
-CONCURRENCY = 8
+log = get_logger(__name__)
+
+API = "https://hn.algolia.com/api/v1/search_by_date"
+WINDOW = timedelta(hours=24)
+PAGE_SIZE = 200
+ANY_TOPIC_POINTS = 300
+DISCUSSION = "https://news.ycombinator.com/item?id="
 
 
-def parse_story(item: dict[str, Any] | None, min_score: int) -> RawPost | None:
-    """A story worth reading, or None (a job, an Ask HN, off-topic or too few votes)."""
-    if not item or item.get("type") != "story" or item.get("dead") or item.get("deleted"):
-        return None
-    url, title = str(item.get("url") or ""), str(item.get("title") or "").strip()
+def _post(hit: dict[str, Any], min_points: int) -> RawPost | None:
+    url, title = str(hit.get("url") or ""), str(hit.get("title") or "").strip()
     if not url.startswith(("http://", "https://")) or not title:
         return None
-    if int(item.get("score") or 0) < min_score or not mentions_ai(title):
+    points = int(hit.get("points") or 0)
+    if points < min_points:
         return None
-    posted = item.get("time")
-    discussion = f"https://news.ycombinator.com/item?id={item.get('id')}"
+    if not mentions_ai(title) and points < max(ANY_TOPIC_POINTS, min_points):
+        return None
+    posted = hit.get("created_at_i")
+    host = hostname(url)
     return RawPost(
         url=url,
         title=title[:300],
-        source_key="hn",
-        source_name=hostname(url) or "Hacker News",
+        source_key=site_key("hn", host),
+        source_name=host or "Hacker News",
         source_kind="hn",
         published_at=datetime.fromtimestamp(int(posted), UTC) if posted else None,
-        extra_sources=(("Hacker News discussion", discussion),),
+        excerpt=f"{points} points and {int(hit.get('num_comments') or 0)} comments on Hacker News.",
+        extra_sources=(("Hacker News discussion", f"{DISCUSSION}{hit.get('objectID')}"),),
     )
+
+
+def parse_hits(data: Any, min_points: int) -> list[RawPost]:
+    hits = data.get("hits") if isinstance(data, dict) else None
+    if not isinstance(hits, list):
+        raise LearnSourceError("unexpected answer for stories")
+    return [post for hit in hits if isinstance(hit, dict) and (post := _post(hit, min_points))]
 
 
 class HackerNewsSource:
@@ -46,21 +63,18 @@ class HackerNewsSource:
     label = "Hacker News"
 
     async def fetch(self, now: datetime) -> list[RawPost]:
-        settings = get_settings()
-        ids = await http.get_json(f"{API}/topstories.json")
-        if not isinstance(ids, list):
-            raise LearnSourceError("unexpected answer for top stories")
-        gate = asyncio.Semaphore(CONCURRENCY)
-
-        async def one(story_id: int) -> RawPost | None:
-            async with gate:
-                try:
-                    item = await http.get_json(f"{API}/item/{int(story_id)}.json")
-                except LearnSourceError:
-                    return None
-            return parse_story(
-                item if isinstance(item, dict) else None, settings.learn_hn_min_score
-            )
-
-        found = await asyncio.gather(*(one(i) for i in ids[: settings.learn_hn_top]))
-        return [post for post in found if post is not None]
+        min_points = get_settings().learn_hn_min_score
+        since = int((now - WINDOW).timestamp())
+        data = await http.get_json(
+            API,
+            params={
+                "tags": "story",
+                "numericFilters": f"created_at_i>{since},points>={min_points}",
+                "hitsPerPage": PAGE_SIZE,
+            },
+        )
+        hits = data.get("hits") if isinstance(data, dict) else None
+        if isinstance(hits, list) and len(hits) >= PAGE_SIZE:
+            # One page is all that is asked for: a full one means stories were left out.
+            log.warning("learn_hn_page_full", hits=len(hits), total=data.get("nbHits"))
+        return parse_hits(data, min_points)

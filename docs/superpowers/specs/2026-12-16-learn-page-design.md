@@ -1,5 +1,7 @@
 # Learn: a personal daily edition for the AI world
 
+> 2026-12-19: the 30-min lab was removed and posts gained read marks; see `docs/features/11-learn.md` and the v3 section of the API contract.
+
 Design, 2026-12-16. Status: draft for approval.
 
 ## Intent and why

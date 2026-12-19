@@ -1,4 +1,3 @@
-import { tabVars } from "@/app/nav";
 import { cn } from "@/lib/cn";
 import { panelId, tabId, type LearnTab } from "../tabs";
 
@@ -7,7 +6,7 @@ const TABS: { key: LearnTab; label: string }[] = [
   { key: "saved", label: "Saved" },
 ];
 
-/** Folder tabs standing on the list's ink rule; the open one takes Learn's teal. */
+/** Today's edition or Saved: the open one printed on the hand-cut pink block. */
 export function LearnTabs({
   tab,
   onChange,
@@ -18,12 +17,7 @@ export function LearnTabs({
   counts: Partial<Record<LearnTab, number>>;
 }) {
   return (
-    <div
-      role="tablist"
-      aria-label="Show"
-      style={tabVars("learn")}
-      className="flex items-end gap-1 border-b-2 border-ink"
-    >
+    <div role="tablist" aria-label="Show" className="flex items-end gap-1">
       {TABS.map((item) => {
         const selected = tab === item.key;
         const count = counts[item.key];
@@ -37,15 +31,17 @@ export function LearnTabs({
             aria-controls={panelId(item.key)}
             onClick={() => onChange(item.key)}
             className={cn(
-              "type-tab flex items-center gap-2 rounded-t-[6px] px-4 transition-colors",
+              "inline-flex min-h-11 items-center gap-2 rounded-[3px] px-3.5 text-base font-semibold transition-colors",
               selected
-                ? "h-10 bg-[var(--tab)] text-[var(--tab-ink)]"
-                : "h-9 bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink",
+                ? "pink-block text-on-pink"
+                : "text-ink-2 hover:bg-teal-tint hover:text-ink",
             )}
           >
             {item.label}
             {count !== undefined && (
-              <span className="type-figure text-[0.8125rem]">{count}</span>
+              <span className="type-figure text-[1.125rem] leading-none">
+                {count}
+              </span>
             )}
           </button>
         );

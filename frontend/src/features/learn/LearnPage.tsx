@@ -8,11 +8,14 @@ import {
   useMarkSeen,
   useSavedPosts,
 } from "./api";
-import { LabelKey } from "./components/LabelKey";
-import { LearnHeader } from "./components/LearnHeader";
+import { EditionAside } from "./components/EditionAside";
+import { EditionHero } from "./components/EditionHero";
+import { EditionList } from "./components/EditionList";
+import { LabelFilter } from "./components/LabelFilter";
 import { LearnSettingsPanel } from "./components/LearnSettings";
 import { LearnTabs } from "./components/LearnTabs";
 import { PostRow } from "./components/PostRow";
+import { editionSections, sourcesToday } from "./sections";
 import type { Label, Post } from "./types";
 import { panelId, tabId, type LearnTab } from "./tabs";
 
@@ -42,33 +45,6 @@ function Note({
   );
 }
 
-function Posts({
-  posts,
-  inSaved,
-  lead,
-  newIds,
-}: {
-  posts: Post[];
-  inSaved?: boolean;
-  /** The first post reads larger. */
-  lead?: boolean;
-  newIds?: ReadonlySet<string>;
-}) {
-  return (
-    <ul className="mt-8 flex flex-col gap-2">
-      {posts.map((post, index) => (
-        <PostRow
-          key={post.id}
-          post={post}
-          inSaved={inSaved}
-          lead={lead && index === 0}
-          isNew={newIds?.has(post.id)}
-        />
-      ))}
-    </ul>
-  );
-}
-
 function Panel({ tab, children }: { tab: LearnTab; children: ReactNode }) {
   return (
     <div role="tabpanel" id={panelId(tab)} aria-labelledby={tabId(tab)}>
@@ -89,12 +65,19 @@ function useNewIds(posts: Post[]): ReadonlySet<string> {
   return ids;
 }
 
+/** The bar under the head: Today or Saved, then today's label filters between two rules. */
+const ruled =
+  "relative before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-teal before:[filter:url(#speckle)] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-teal";
+
+const NONE: ReadonlySet<string> = new Set();
+
 const FOOTNOTE =
-  "Tailr writes every summary, explainer and lab from the original sources; each title links to its source. Posts you don't save are gone after 14 days.";
+  "Tailr writes every summary and explainer from the original sources; each title links to its source. Posts you don't save are gone after 14 days.";
 
 /**
- * Learn: a personal daily edition of AI news worth your time. Each post has a summary to
- * read or hear, why it's here for you, and a 5-minute explainer or a 30-minute lab.
+ * Learn: a personal daily edition of AI news worth your time, printed like a zine. Each
+ * post says where it's from, has a summary to read or hear, why it's here for you, a
+ * 5-minute explainer, and a stamp once it's read.
  */
 export function LearnPage() {
   const today = useLearnToday();
@@ -108,7 +91,9 @@ export function LearnPage() {
 
   const edition = today.data;
   const posts = edition?.state === "ready" ? edition.posts : [];
-  const newIds = useNewIds(posts);
+  const seenNew = useNewIds(posts);
+  // On the first visit of the day every post is new; marking them all says nothing.
+  const newIds = seenNew.size < posts.length ? seenNew : NONE;
   useMarkSeen(
     edition?.state === "ready",
     posts.map((post) => post.id).join(","),
@@ -122,6 +107,16 @@ export function LearnPage() {
   const openSettings = () => {
     setSettingsFocus(true);
     setSettingsOpen(true);
+  };
+  const toggleSettings = () => {
+    setSettingsFocus(false);
+    setSettingsOpen((open) => !open);
+  };
+  const switchTab = (next: LearnTab) => {
+    setTab(next);
+    const button = document.getElementById(tabId(next));
+    button?.scrollIntoView?.({ block: "nearest" });
+    button?.focus();
   };
 
   const todayList = () => {
@@ -157,7 +152,7 @@ export function LearnPage() {
           title="Want more on your page?"
           action={
             <Button variant="secondary" onClick={openSettings}>
-              Change what you see
+              Learn settings
             </Button>
           }
         >
@@ -172,7 +167,12 @@ export function LearnPage() {
           the next edition.
         </Note>
       );
-    return <Posts posts={shown} lead={!label} newIds={newIds} />;
+    return (
+      <EditionList
+        sections={editionSections(shown, { filtered: label !== null })}
+        newIds={newIds}
+      />
+    );
   };
 
   const savedList = () => {
@@ -190,21 +190,26 @@ export function LearnPage() {
           them.
         </Note>
       );
-    return <Posts posts={savedPosts} inSaved />;
+    return (
+      <div className="pt-4">
+        <h2 className="sr-only">Saved posts</h2>
+        <ol>
+          {savedPosts.map((post) => (
+            <PostRow key={post.id} post={post} inSaved />
+          ))}
+        </ol>
+      </div>
+    );
   };
 
-  const keyProps = { posts, active: label, onChange: setFilter };
-
   return (
-    <div className="mx-auto w-full max-w-[80rem] px-5 pb-16 pt-8 sm:px-8 lg:px-10 xl:px-16 lg:pt-12">
-      <LearnHeader
+    <div className="page-wrap pb-20">
+      <EditionHero
         edition={edition}
         failed={today.isError}
+        sources={sourcesToday(posts).length}
         settingsOpen={settingsOpen}
-        onToggleSettings={() => {
-          setSettingsFocus(false);
-          setSettingsOpen((open) => !open);
-        }}
+        onToggleSettings={toggleSettings}
         settingsId={settingsId}
         checking={check.running}
         onCheck={() => check.run()}
@@ -220,8 +225,8 @@ export function LearnPage() {
       )}
 
       {!setup && (
-        <div className="mt-12 grid gap-x-12 xl:grid-cols-12">
-          <div className="min-w-0 xl:col-span-8">
+        <>
+          <div className="mt-2">
             <LearnTabs
               tab={tab}
               onChange={setTab}
@@ -230,25 +235,46 @@ export function LearnPage() {
                 saved: saved.data ? savedPosts.length : undefined,
               }}
             />
-            {tab === "today" && (
-              <LabelKey {...keyProps} layout="row" className="mt-4 xl:hidden" />
-            )}
-            <Panel tab={tab}>
-              {tab === "today" ? todayList() : savedList()}
-            </Panel>
-            <p className="mt-2 max-w-[65ch] text-[0.875rem] text-ink-3 xl:hidden">
-              {FOOTNOTE}
-            </p>
+            <div className={cn(ruled, "min-h-4")}>
+              {tab === "today" && posts.length > 0 ? (
+                <LabelFilter
+                  posts={posts}
+                  shown={shown}
+                  active={label}
+                  onChange={setFilter}
+                />
+              ) : (
+                <p className="py-4 text-[0.9375rem] text-ink-2">
+                  {tab === "saved"
+                    ? "Saved posts stay until you remove them."
+                    : "Today's edition, picked for your work."}
+                </p>
+              )}
+            </div>
           </div>
-          <aside className="hidden xl:col-span-4 xl:block">
-            <div className="sticky top-10 flex flex-col gap-8">
-              {tab === "today" && <LabelKey {...keyProps} layout="column" />}
-              <p className="text-[0.875rem] leading-relaxed text-ink-3">
+          <div className="grid gap-x-14 gap-y-12 pb-4 xl:grid-cols-[minmax(0,8fr)_minmax(0,3.4fr)]">
+            <div className="min-w-0">
+              <Panel tab={tab}>
+                {tab === "today" ? todayList() : savedList()}
+              </Panel>
+              <p className="mt-8 max-w-[65ch] text-[0.875rem] text-ink-3">
                 {FOOTNOTE}
               </p>
             </div>
-          </aside>
-        </div>
+            <div className="xl:pt-[2.125rem]">
+              <EditionAside
+                posts={edition?.state === "ready" ? posts : []}
+                settings={edition?.settings}
+                savedCount={saved.data ? savedPosts.length : undefined}
+                inSaved={tab === "saved"}
+                onSaved={() => switchTab(tab === "saved" ? "today" : "saved")}
+                settingsOpen={settingsOpen}
+                settingsId={settingsId}
+                onChangeSettings={openSettings}
+              />
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

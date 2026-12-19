@@ -14,10 +14,13 @@ export type Depth = "new" | "using" | "building";
 export type Language = "en" | "ms";
 export type NotForMeReason =
   "not_my_field" | "too_basic" | "too_advanced" | "already_know";
-export type PieceKind = "explainer" | "lab";
+/** The 30-minute lab is gone: an explainer is the one piece there is. */
+export type PieceKind = "explainer";
 export type PieceStatus = "writing" | "ready" | "failed";
 export type EditionState = "ready" | "building" | "empty" | "needs_setup";
-export type ToolCost = "free" | "free_tier" | "paid";
+/** Where a post was found. The backend may add kinds, so any other word can come too. */
+export type SourceKind =
+  "feed" | "page" | "hn" | "github" | "hf" | "arxiv" | "web";
 
 export interface ProfessionGroup {
   key: string;
@@ -54,6 +57,13 @@ export interface Post {
   title: string;
   url: string;
   source_name: string;
+  /** A `SourceKind`, or a newer kind this page doesn't name yet. */
+  source_kind: string;
+  /**
+   * From the vendor's own blog, changelog, release or paper. Optional: a server older than
+   * this page doesn't send it, and the page then says less about the source.
+   */
+  official?: boolean;
   published_at: string | null;
   found_at: string;
   label: Label;
@@ -63,6 +73,8 @@ export interface Post {
   big: boolean;
   /** Added after the person last opened Learn. Always false in Saved. */
   new: boolean;
+  /** They opened its explainer or the original, or listened to it. */
+  read: boolean;
   saved: boolean;
   /** The same story elsewhere; the official source is `url`. */
   other_sources: SourceLink[];
@@ -90,6 +102,8 @@ export interface LearnNews {
   total: number;
   /** Of those, added since the person last opened Learn. */
   unseen: number;
+  /** Of those, not read yet. */
+  unread: number;
   /** Up to three: unseen first (newest first), then by rank. */
   posts: Post[];
 }
@@ -99,32 +113,32 @@ export interface RefreshResult {
   added: number;
 }
 
+/** A worked example from the reader's field: made up, and always shown as an example. */
+export interface ExplainerExample {
+  field: string;
+  /** Sets it up as made up: "Say you're a ward nurse who …" */
+  situation: string;
+  /** How the task goes today. */
+  before: string;
+  /** How it goes with what the post describes. */
+  after: string;
+}
+
+export interface ExplainerTerm {
+  term: string;
+  meaning: string;
+}
+
+/** A 5-minute explainer of one post. */
 export interface ExplainerContent {
-  what_it_is: string;
+  /** What the post says, in its order, with its key details. */
+  gist: string;
+  how_it_works: string;
+  example: ExplainerExample;
   why_it_matters: string;
-  /** An illustration from the reader's field, always shown labelled "Example". */
-  example: { field: string; text: string };
   key_points: string[];
-}
-
-export interface LabTool {
-  tool: string;
-  cost: ToolCost;
-  note: string | null;
-}
-
-export interface LabStep {
-  title: string;
-  detail: string;
-  code: string | null;
-}
-
-export interface LabContent {
-  goal: string;
-  you_need: LabTool[];
-  steps: LabStep[];
-  check: string[];
-  interview: string;
+  /** Words a beginner may not know; often none. */
+  terms: ExplainerTerm[];
 }
 
 export interface Piece {
@@ -136,7 +150,7 @@ export interface Piece {
   title: string;
   minutes: number;
   /** Null unless ready. */
-  content: ExplainerContent | LabContent | null;
+  content: ExplainerContent | null;
   sources: SourceLink[];
   checked_on: string | null;
   group_label: string;

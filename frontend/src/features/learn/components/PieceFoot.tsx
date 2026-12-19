@@ -1,4 +1,4 @@
-import { Flag } from "lucide-react";
+import { ExternalLink, Flag } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { TextArea } from "@/components/ui/controls";
@@ -63,7 +63,7 @@ function ReportForm({
         <button
           type="button"
           onClick={onCancel}
-          className="font-semibold text-ink-2 hover:text-ink hover:underline"
+          className="min-h-11 font-semibold text-ink-2 underline decoration-pink decoration-2 underline-offset-[0.3em] hover:text-ink hover:decoration-teal"
         >
           Cancel
         </button>
@@ -72,7 +72,7 @@ function ReportForm({
   );
 }
 
-/** The foot of every explainer and lab: where it comes from, when it was checked, and a way to say it's wrong. */
+/** The foot of every explainer: where it comes from, when it was checked, and a way to say it's wrong. */
 export function PieceFoot({
   piece,
   onReported,
@@ -83,19 +83,25 @@ export function PieceFoot({
   const [reporting, setReporting] = useState(false);
   const line = sourcesLine(piece);
   return (
-    <footer className="mt-12 border-t-2 border-ink pt-4">
+    <footer className="rule-top mt-14 max-w-[68ch]">
       {piece.sources.length > 0 && (
         <>
-          <h2 className="font-bold">Sources</h2>
+          <h2 className="font-display text-[1.625rem] font-[750] leading-none [font-stretch:75%]">
+            Sources
+          </h2>
           <ul className="mt-2">
             {piece.sources.map((source) => (
-              <li key={source.url} className="border-b border-line py-2">
+              <li key={source.url} className="rule-dots pb-2.5 pt-2">
                 <a
                   href={source.url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="font-semibold text-chalk underline-offset-4 hover:underline"
+                  className="inline-flex min-h-8 items-center gap-2 font-semibold text-ink underline hover:decoration-teal"
                 >
+                  <ExternalLink
+                    className="size-4 shrink-0 text-teal-deep"
+                    aria-hidden
+                  />
                   {source.name}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
@@ -115,7 +121,7 @@ export function PieceFoot({
         <button
           type="button"
           onClick={() => setReporting(true)}
-          className="mt-3 inline-flex items-center gap-1.5 text-[0.875rem] font-semibold text-ink-2 underline underline-offset-4 hover:text-ink"
+          className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[0.875rem] font-semibold text-ink-2 underline decoration-pink decoration-2 underline-offset-[0.3em] hover:text-ink hover:decoration-teal"
         >
           <Flag className="size-3.5" aria-hidden />
           Report a mistake

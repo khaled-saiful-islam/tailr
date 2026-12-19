@@ -36,7 +36,9 @@ async def shared_tokens_today() -> int:
     return int(total or 0)
 
 
-async def ensure_shared_budget() -> None:
+async def ensure_shared_budget(reserve: float = 0.0) -> None:
+    """Raise when today's shared tokens are used up. Work that can wait (re-scoring old
+    posts) passes a `reserve`: the share of the cap it must leave for live processing."""
     cap = get_settings().learn_ai_daily_tokens
-    if cap > 0 and await shared_tokens_today() >= cap:
+    if cap > 0 and await shared_tokens_today() >= cap * (1 - reserve):
         raise SharedBudgetExhaustedError()

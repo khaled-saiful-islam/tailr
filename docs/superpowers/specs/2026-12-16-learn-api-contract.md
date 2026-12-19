@@ -1,4 +1,4 @@
-# Learn: API contract (v1)
+# Learn: API contract (v1, with v2 and v3 additions below)
 
 Shared by the backend and frontend builds. Design: `2026-12-16-learn-page-design.md`.
 All routes under `/api/v1/learn`, signed-in only (`CurrentUser`), JSON, existing error envelope.
@@ -11,10 +11,9 @@ All routes under `/api/v1/learn`, signed-in only (`CurrentUser`), JSON, existing
 | `Depth` | `new`, `using`, `building` | New to AI · Using AI at work · Building with AI |
 | `Language` | `en`, `ms` | English · Bahasa Malaysia |
 | `NotForMeReason` | `not_my_field`, `too_basic`, `too_advanced`, `already_know` | Not my field · Too basic · Too advanced · Already know it |
-| `PieceKind` | `explainer`, `lab` | 5-min explainer · 30-min lab |
+| `PieceKind` | `explainer` (v3: `lab` is gone; asking for one is a 422) | 5-min explainer |
 | `PieceStatus` | `writing`, `ready`, `failed` | |
 | `EditionState` | `ready`, `building`, `empty`, `needs_setup` | |
-| `ToolCost` | `free`, `free_tier`, `paid` | Free · Free plan · Paid |
 
 ## Shapes
 
@@ -57,25 +56,13 @@ EditionOut {
   settings: LearnSettingsOut
 }
 
-ExplainerContent {
-  what_it_is: str, why_it_matters: str,
-  example: { field: str, text: str }, # an illustration from the reader's field, shown labelled "Example"
-  key_points: str[]                   # 3–5
-}
-
-LabContent {
-  goal: str,
-  you_need: { tool: str, cost: ToolCost, note: str | null }[],
-  steps: { title: str, detail: str, code: str | null }[],   # 3–6
-  check: str[],                       # 3–5 "check your result" items
-  interview: str                      # how to talk about this in an interview
-}
+ExplainerContent                      # v3 shape: see "v3 additions"
 
 PieceOut {
   id: uuid, post_id: uuid, kind: PieceKind, status: PieceStatus,
   error: str | null,
-  title: str, minutes: int,           # 5 or 30
-  content: ExplainerContent | LabContent | null,   # null unless ready
+  title: str, minutes: int,           # 5
+  content: ExplainerContent | null,   # null unless ready
   sources: SourceLinkOut[],
   checked_on: date | null,
   group_label: str, depth: Depth, language: Language
@@ -123,7 +110,7 @@ LearnAudio: audio/mpeg bytes
 | `POST /learn/seen` | | 204 | Sets `seen_at = now`. No settings row: no-op 204. |
 | `POST /learn/refresh` | | `TaskOut` (202) | Background kind `learn.refresh`, title "Checking for new posts", link `/learn`. Asking again while one runs returns the running one. 6 an hour per person (429, plain message). Result `{ "added": int }`. |
 | `GET /learn/posts/{post_id}/audio` | | `audio/mpeg` | "{title}. {summary}" read aloud in the person's depth and language. 404 when the person doesn't have the post or there's no summary yet. |
-| `GET /learn/pieces/{piece_id}/audio` | | `audio/mpeg` | A ready explainer read aloud: title, what it is, why it matters, the example, key points. 404 for a lab, a piece not ready, or one the person can't see. |
+| `GET /learn/pieces/{piece_id}/audio` | | `audio/mpeg` | A ready explainer read aloud (v3 order: title, gist, how it works, the example's situation, before and after, why it matters, key points, then "term: meaning" for each term). 404 for a piece not ready, or one the person can't see. |
 
 Audio: ILMU `/audio/speech` (`LEARN_TTS_MODEL=ilmu-tts-v2.1`, `LEARN_TTS_VOICE=marin`), cached in
 `learn_audio` keyed by what was read (post + depth + language, or piece) and the voice, shared
@@ -143,4 +130,43 @@ Other changes:
 - "Not for me" is permanent everywhere: it also un-saves, and Saved never lists dismissed posts.
 - Edition order: big updates (newest first), then posts added later in the day (newest first),
   then the morning set by rank.
-- Explainer and lab background work links to `/learn/{post_id}/{kind}` (the piece's own page).
+- Explainer background work links to `/learn/{post_id}/explainer` (the piece's own page).
+
+## v3 additions (2026-12-19: read marks, the explainer explains the post, no labs)
+
+```
+PostOut += source_kind: str           # feed | hn | github | hf | arxiv | web (more may come)
+         + read: bool                 # this person read it (see below); false until then
+
+LearnNewsOut += unread: int           # of today's posts (not dismissed), those not read yet
+
+ExplainerContent {
+  gist: str,                          # 3–5 sentences: what the post says, in its order, with
+                                      # its key details and numbers from the source
+  how_it_works: str,                  # 2–4 plain sentences
+  example: {                          # an illustration, always shown labelled "Example"
+    field: str,                       # the reader's field
+    situation: str,                   # sets it up as made up: "Say you're a ... who ..."
+    before: str,                      # how the task goes today
+    after: str                        # how it goes with what the post describes
+  },
+  why_it_matters: str,                # 2–3 sentences, for the reader's field
+  key_points: str[],                  # 3–5
+  terms: { term: str, meaning: str }[]  # 0–4 words from the post a beginner may not know
+}
+```
+
+| Method & path | Body | Returns | Notes |
+|---|---|---|---|
+| `POST /learn/posts/{post_id}/read` | | 204 | Sets `learn_user_posts.read_at` the first time; idempotent. 404 unless the post was shown to the person (a saved post always was). |
+
+- A post is read when its explainer page opens, its original opens (the title, "Read the
+  original", or another report under "Also on"), or listening to its summary starts. The
+  frontend calls the route and marks today's, Saved and Home's caches at once, undoing the
+  mark if the call fails.
+- The explainer is written from the post's whole text (up to `learn_text_max_chars`) plus up
+  to two other reports of the story (`other_sources`, read at writing time, cited in
+  `sources`; discussion threads are skipped).
+- Labs are gone: `kind: "lab"` is a 422, `learn.lab` work no longer exists, and the
+  frontend sends `/learn/{post_id}/lab` to the explainer. Stored labs and old-shape
+  explainers were deleted by migration `c7d2f4a8e915`.

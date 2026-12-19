@@ -1,13 +1,18 @@
 """Rank the shared pool for one person. Pure and cheap: no AI per person.
 
+The heart of the AI world comes first; personal fit decides between posts of like weight.
 A post's score (0 to about 1) mixes, by weight:
-  profile similarity .25 · group match .25 · depth fit .15 · topics .15 ·
-  job-ad skill demand .15 · freshness .10 · big-update score .05
-minus a penalty when it is close to posts the person said "Not for me" to.
+  AI heart .42 · coverage (other sites telling it) .08 · freshness .08 ·
+  group match .14 · profile similarity .08 · topics .06 · job-ad skill demand .05 ·
+  depth fit .05 · big-update score .04
+minus a penalty when it is close to posts the person said "Not for me" to. A post assessed
+before the heart existed counts as `NEUTRAL_HEART`.
 
-A post must be relevant at all (one of their groups, for everyone, one of their topics or a
-skill their wanted jobs ask for) and clear the bar. At most 3 come from one source, so one
-busy feed can't fill an edition.
+A post must be relevant at all (one of their groups, for everyone, one of their topics, a
+skill their wanted jobs ask for, or central to AI: heart `HEART_FOR_ALL`+ at a depth that
+suits them) and clear the bar. For variety, at most 3 come from one source and one label
+fills at most 40% of an edition, unless nothing else is left to show. Of posts telling one
+story (`twins`, see `stories.py`), only the best is taken.
 """
 
 from __future__ import annotations
@@ -16,22 +21,30 @@ import math
 import re
 import uuid
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 
 from app.modules.matching.signals import canonical
 
 WEIGHTS = {
-    "similarity": 0.25,
-    "group": 0.25,
-    "depth": 0.15,
-    "topic": 0.15,
-    "demand": 0.15,
-    "fresh": 0.10,
-    "big": 0.05,
+    "heart": 0.42,
+    "coverage": 0.08,
+    "fresh": 0.08,
+    "group": 0.14,
+    "similarity": 0.08,
+    "topic": 0.06,
+    "demand": 0.05,
+    "depth": 0.05,
+    "big": 0.04,
 }
 BAR = 0.35
 PER_SOURCE = 3
+LABEL_SHARE = 0.4
+LABEL_MIN = 2
+NEUTRAL_HEART = 40
+HEART_FOR_ALL = 70
+COVERAGE_FULL = 3  # other sites telling the story for the full coverage boost
 NEUTRAL_SIMILARITY = 0.4
 NOT_FOR_ME_NEAR = 0.8
 DEPTHS = ("new", "using", "building")
@@ -57,6 +70,8 @@ class Candidate:
     found_at: datetime
     similarity: float | None = None
     not_for_me_similarity: float | None = None
+    heart: int | None = None  # None: assessed before the heart existed
+    coverage: int = 0  # how many other sites tell the same story
 
 
 @dataclass(frozen=True)
@@ -134,17 +149,22 @@ def score(candidate: Candidate, reader: Reader, now: datetime) -> Scored | None:
     skills = _skills(candidate, reader)
     topic = topics[0] if topics else None
     skill, jobs = skills[0] if skills else (None, 0)
-    if rank is None and not candidate.for_everyone and topic is None and skill is None:
+    heart = NEUTRAL_HEART if candidate.heart is None else max(0, min(100, candidate.heart))
+    depth = _depth_fit(candidate.depth, reader.depth)
+    central = heart >= HEART_FOR_ALL and depth >= 0.5
+    if rank is None and not candidate.for_everyone and not (topic or skill or central):
         return None
     similarity = candidate.similarity
     parts = {
+        "heart": heart / 100,
+        "coverage": min(1.0, max(0, candidate.coverage) / COVERAGE_FULL),
         "similarity": NEUTRAL_SIMILARITY
         if similarity is None
         else max(0.0, min(1.0, (similarity - 0.2) / 0.6)),
         "group": GROUP_WEIGHT[rank]
         if rank is not None
         else (EVERYONE_WEIGHT if candidate.for_everyone else 0.0),
-        "depth": _depth_fit(candidate.depth, reader.depth),
+        "depth": depth,
         "topic": 1.0 if topic else 0.0,
         "demand": min(1.0, jobs / DEMAND_FULL),
         "fresh": math.exp(
@@ -159,19 +179,52 @@ def score(candidate: Candidate, reader: Reader, now: datetime) -> Scored | None:
     return Scored(candidate, round(total, 4), rank, topic, skill, jobs, topics, skills)
 
 
+def _rank_key(item: Scored) -> tuple[float, datetime]:
+    return item.score, item.candidate.found_at
+
+
 def pick(
-    candidates: list[Candidate], reader: Reader, now: datetime, *, limit: int, bar: float = BAR
+    candidates: list[Candidate],
+    reader: Reader,
+    now: datetime,
+    *,
+    limit: int,
+    bar: float = BAR,
+    twins: Mapping[uuid.UUID, frozenset[uuid.UUID]] | None = None,
 ) -> list[Scored]:
-    """The best posts above the bar, at most `PER_SOURCE` from any one source."""
+    """The best posts above the bar, best first: at most `PER_SOURCE` from any one source,
+    one label at most `LABEL_SHARE` of the edition while other posts are left, and never
+    two posts telling one story (`twins`: each post's twins among the candidates)."""
     scored = [s for c in candidates if (s := score(c, reader, now)) is not None and s.score >= bar]
-    scored.sort(key=lambda s: (s.score, s.candidate.found_at), reverse=True)
+    scored.sort(key=_rank_key, reverse=True)
+    label_cap = max(LABEL_MIN, math.ceil(limit * LABEL_SHARE))
     chosen: list[Scored] = []
+    held: list[Scored] = []  # over their label's share: used only to fill a thin day
     per_source: Counter[str] = Counter()
-    for item in scored:
-        if per_source[item.candidate.source_key] >= PER_SOURCE:
-            continue
+    per_label: Counter[str] = Counter()
+    taken: set[uuid.UUID] = set()
+
+    def told(item: Scored) -> bool:
+        return not (twins or {}).get(item.candidate.post_id, frozenset()).isdisjoint(taken)
+
+    def take(item: Scored) -> None:
         per_source[item.candidate.source_key] += 1
+        per_label[item.candidate.label] += 1
+        taken.add(item.candidate.post_id)
         chosen.append(item)
+
+    for item in scored:
         if len(chosen) >= limit:
             break
-    return chosen
+        if per_source[item.candidate.source_key] >= PER_SOURCE or told(item):
+            continue
+        if per_label[item.candidate.label] >= label_cap:
+            held.append(item)
+            continue
+        take(item)
+    for item in held:
+        if len(chosen) >= limit:
+            break
+        if per_source[item.candidate.source_key] < PER_SOURCE and not told(item):
+            take(item)
+    return sorted(chosen, key=_rank_key, reverse=True)
