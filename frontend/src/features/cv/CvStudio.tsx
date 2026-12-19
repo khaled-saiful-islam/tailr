@@ -86,11 +86,11 @@ export function CvStudio() {
   // A background AI edit finished: load the new words.
   const status = cv.data?.status;
   const lastStatus = useRef(status);
+  const { reload } = editor;
   useEffect(() => {
-    if (lastStatus.current === "working" && status !== "working")
-      void editor.reload();
+    if (lastStatus.current === "working" && status !== "working") void reload();
     lastStatus.current = status;
-  }, [status, editor]);
+  }, [status, reload]);
 
   const draft = editor.value;
   const stamp = useMemo(
@@ -240,11 +240,12 @@ export function CvStudio() {
             <AddProjectButton
               className="xl:w-full xl:justify-start"
               onAdd={async (project) => {
-                await addProject.mutateAsync({
-                  version: saved.version,
-                  project,
-                });
-                await editor.reload();
+                // Words still waiting to be saved go first, so none are lost and the
+                // project lands on top of them; the answer is loaded as it comes back.
+                const version = await editor.whenSaved();
+                editor.replace(
+                  await addProject.mutateAsync({ version, project }),
+                );
                 toast.success(`${project.name} is on your CV and profile.`);
               }}
             />

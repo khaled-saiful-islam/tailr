@@ -9,6 +9,11 @@ interface Loaded<T> {
   version: number;
 }
 
+interface Waiter {
+  resolve: (version: number) => void;
+  reject: (error: unknown) => void;
+}
+
 interface Options<TServer, T> {
   /** The latest server answer (from a query). */
   data: TServer | undefined;
@@ -52,10 +57,20 @@ export function useVersionedAutosave<TServer, T>({
   const latest = useRef<T | null>(null);
   const readRef = useRef(read);
   const saveRef = useRef(save);
+  const refetchRef = useRef(refetch);
+  // Who's waiting in `whenSaved` for the edits to reach the server.
+  const waiters = useRef<Waiter[]>([]);
   useEffect(() => {
     readRef.current = read;
     saveRef.current = save;
+    refetchRef.current = refetch;
   });
+
+  const settle = useCallback((answer: (waiter: Waiter) => void) => {
+    const waiting = waiters.current;
+    waiters.current = [];
+    waiting.forEach(answer);
+  }, []);
 
   // Load once; later server answers must not overwrite what you're typing.
   useEffect(() => {
@@ -84,6 +99,7 @@ export function useVersionedAutosave<TServer, T>({
             window.setTimeout(() => flushRef.current(), 0);
           } else {
             setStatus("saved");
+            settle((waiter) => waiter.resolve(nextVersion));
           }
         },
         onError: (error) => {
@@ -92,10 +108,11 @@ export function useVersionedAutosave<TServer, T>({
           setStatus(
             isApiError(error, "version_conflict") ? "conflict" : "error",
           );
+          settle((waiter) => waiter.reject(error));
         },
       },
     );
-  }, []);
+  }, [settle]);
   const flushRef = useRef(flush);
   useEffect(() => {
     flushRef.current = flush;
@@ -140,18 +157,48 @@ export function useVersionedAutosave<TServer, T>({
     flush();
   }, [flush]);
 
+  /**
+   * Save what's waiting now, without the pause; resolves with the saved version once nothing
+   * is left to save (or fails with the save's error). For a request that must build on the
+   * latest words, such as adding a project to the CV.
+   */
+  const whenSaved = useCallback(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        if (!dirty.current && !inFlight.current) {
+          resolve(version.current);
+          return;
+        }
+        waiters.current.push({ resolve, reject });
+        flush(); // waits while a save is on its way: that save sends the rest after it
+      }),
+    [flush],
+  );
+
+  /** Load a server answer as it is (one a request just returned), dropping local edits. */
+  const replace = useCallback((fresh: TServer) => {
+    const loaded = readRef.current(fresh);
+    latest.current = loaded.value;
+    version.current = loaded.version;
+    dirty.current = false;
+    setValue(loaded.value);
+    setStatus("idle");
+  }, []);
+
   /** Throw away local edits and load what the server has. */
   const reload = useCallback(async () => {
-    const fresh = await refetch();
-    if (fresh !== undefined) {
-      const loaded = readRef.current(fresh);
-      latest.current = loaded.value;
-      version.current = loaded.version;
-      dirty.current = false;
-      setValue(loaded.value);
-      setStatus("idle");
-    }
-  }, [refetch]);
+    const fresh = await refetchRef.current();
+    if (fresh !== undefined) replace(fresh);
+  }, [replace]);
 
-  return { value, update, status, retry: flush, saveNow, reload };
+  return {
+    value,
+    update,
+    status,
+    retry: flush,
+    saveNow,
+    reload,
+    replace,
+    whenSaved,
+  };
 }
