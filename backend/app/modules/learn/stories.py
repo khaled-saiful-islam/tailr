@@ -6,7 +6,12 @@ Times on GPT-6.3 Astra 0.833, SD Times and AI Magazine 0.810, the AINews recap a
 0.798, blog.google and CNBC on Gemini Helium 0.833, Meta AI and dev.meta.ai on Muse Glimmer
 1.5 0.892. Every pair at 0.88 or more told one story. Under that, different stories come
 close too: a weekly roundup and Gemini Helium 0.853, two AWS posts on Bedrock AgentCore
-0.856, two GitHub Changelog posts on Copilot 0.811. So two posts tell the same story when:
+0.856, two GitHub Changelog posts on Copilot 0.811. On production (December 2026, 799 posts)
+second reports and recaps of a story ran lower, 0.75-0.78 with a name in common: the AINews
+recap of Gemini Titanium and Google's own post 0.7799 (shown again the day after the story was
+read), Skydive 0.7796, INTELLECT-4 0.7671, Gemini Helium in Copilot 0.7574. Under 0.75 a
+shared name stops meaning one story: two different NYC schools stories 0.7499, two Colorado
+AI-law stories 0.7471. So two posts tell the same story when:
 
 * their similarity is at least `STRONG`, whatever their titles say; or
 * it is at least `NEAR`, they come from different sites (a site doesn't tell one story
@@ -25,7 +30,7 @@ import unicodedata
 from datetime import datetime, timedelta
 
 STRONG = 0.88
-NEAR = 0.78
+NEAR = 0.75
 WINDOW = timedelta(days=3)  # posts found this far apart may tell one story
 
 # Hyphens join a name ("GPT\u20116.3" is "GPT-6.3"); dashes part words ("Banana 3\u2014and").

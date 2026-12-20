@@ -218,7 +218,7 @@ others are listed under it as "also covered by" (`other_sources`, at most 6).
   the official post still joins the official post. Two posts tell one story when the
   cosine similarity of their embeddings is
   - at least **0.88** (`STRONG`), whatever their titles say; or
-  - at least **0.78** (`NEAR`), they come from different sites, and both titles carry the
+  - at least **0.75** (`NEAR`), they come from different sites, and both titles carry the
     same distinctive name: one with a version (GPT-6.3, Lyria 4, Glimmer 1.5; unicode
     hyphens count as hyphens), or a capitalised word that is neither a common word nor a
     name many stories carry (Astra, Helium, Skydive; not Gemini, OpenAI, Workspace, Copilot:
@@ -248,6 +248,14 @@ Antigravity explainer with an Antigravity admin update (0.816). Tellings that sh
 and sit under 0.88 stay two posts (Lyria 4 told as "Google gives music its own Nano Banana",
 0.857). When a new platform name starts folding different stories, add it to
 `stories.PLATFORMS`.
+
+2026-12-20, lowered `NEAR` from 0.78 to 0.75 after a recap came back the day after its story
+was read. On production (799 posts) second reports and recaps with a name in common ran
+0.75-0.78: the AINews recap of Gemini Titanium and Google's post 0.7799, Skydive 0.7796,
+INTELLECT-4 0.7671, Gemini Helium in Copilot 0.7574, Glimmer 1.5 on AI Gateway. Under 0.75 a
+shared name stops meaning one story (two NYC schools stories 0.7499, two Colorado AI-law
+stories 0.7471). Recaps can sit lower still (AINews on Claude Conjectures 0.673); those stay
+two posts.
 
 ## Settings
 

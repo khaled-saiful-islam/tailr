@@ -83,6 +83,48 @@ def test_different_stories_stay_apart(
     assert not same_story(similarity, first, second, same_source=same_source)
 
 
+# Measured on production (December 2026, 799 posts): a recap or a second report of a story
+# that two sites name alike, a little under the old 0.78. The first was shown again the day
+# after its story was read.
+@pytest.mark.parametrize(
+    ("similarity", "first", "second"),
+    [
+        (
+            0.7799,
+            "[AINews] Gemini Titanium: frontier blue/red team cybersecurity",
+            "Advancing frontier cyber defense with Gemini Titanium",
+        ),
+        (
+            0.7796,
+            "OpenAI Skydive, Mistral 5 and All the Other AI Releases From This Week",
+            "OpenAI's Skydive runs your computer by voice",
+        ),
+        (
+            0.7671,
+            "Prime Intellect releases INTELLECT-4, an open-weight recurrent model",
+            "Prime Intellect Releases Open-Weight Intellect 4 Model",
+        ),
+        (0.7574, BLOG_GOOGLE, "Gemini Helium in GitHub Copilot"),
+        (0.75, DEV_META, "Muse Glimmer 1.5 now available on AI Gateway"),
+    ],
+)
+def test_a_story_told_a_little_less_alike_is_still_one_story(
+    similarity: float, first: str, second: str
+) -> None:
+    assert same_story(similarity, first, second, same_source=False)
+
+
+def test_under_the_near_floor_a_shared_name_is_not_enough() -> None:
+    # Two different New York schools stories, just under the floor.
+    assert not same_story(
+        0.7499,
+        "NYC schools roll out AI literacy classes as students lean on chatbots",
+        "NYC Schools AI Moratorium: 600,000 Students, Grades 2-K to 12",
+        same_source=False,
+    )
+    assert NEAR == 0.75
+
+
 def test_a_site_telling_a_story_twice_near_verbatim_is_still_one_story() -> None:
     assert same_story(STRONG + 0.01, SD_TIMES, SD_TIMES, same_source=True)
 
