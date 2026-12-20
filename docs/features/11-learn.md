@@ -114,8 +114,10 @@ API: [`2026-12-16-learn-api-contract.md`](../superpowers/specs/2026-12-16-learn-
    - Hugging Face trending models, and Daily Papers with 10+ upvotes (as arXiv papers)
    - arXiv (papers are shown only to people who build with AI)
    - web search (SerpAPI, Google News), off until `SERPAPI_KEY` is set: core AI news (3
-     queries hourly, 15 daily) and 2 searches per profession group daily. About 173 searches
-     a day; `LEARN_SEARCH_DAILY_CAP` (300) is the hard stop, spent in that order. The budget
+     queries hourly over the last 12 hours, 15 daily over two days) and 2 searches per
+     profession group daily, over two days. "Check for new posts" runs the 3 hourly queries
+     again when the last collect is over 10 minutes old. About 173 searches a day, plus 3 per
+     check; `LEARN_SEARCH_DAILY_CAP` (300) is the hard stop, spent in that order. The budget
      is in `websearch.py`. A run counts its searches against the cap up front and gives back
      what it didn't run; a daily search is done for the day only once it has run, so a run
      that fails before searching, or that the cap cuts short, leaves the rest for the next

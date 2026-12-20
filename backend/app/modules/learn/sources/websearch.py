@@ -1,14 +1,16 @@
 """Web search through SerpAPI's Google News engine, on only when `SERPAPI_KEY` is set.
 
 What is searched, and how often:
-* Core AI news, the heart of the AI world: `CORE_LIGHT` every hour (a big release shows up
-  within the hour) and `CORE_DEEP` once a day.
+* Core AI news, the heart of the AI world: `CORE_LIGHT` every hour, over the last 12 hours
+  (a big release shows up within the hour), and `CORE_DEEP` once a day, over two days.
+  "Check for new posts" collects too (when the last collect is over 10 minutes old), so each
+  check runs `CORE_LIGHT` again.
 * Each profession group's own searches (`professions.py`), once a day:
   `LEARN_SEARCH_QUERIES_PER_GROUP` of them per group.
-Google News gives dated results (`iso_date`); `when:1d` / `when:2d` keeps them fresh.
+Google News gives dated results (`iso_date`); `when:12h` / `when:2d` keeps them fresh.
 
 Budget. The SerpAPI plan is 30,000 searches a month, shared with two other apps:
-    core light    3 queries x 24 runs  =  72 a day
+    core light    3 queries x 24 runs  =  72 a day (+3 per "Check for new posts")
     core deep    15 queries x 1 run    =  15 a day
     professions  43 groups x 2 queries =  86 a day
     total                              ~ 173 a day ~ 5,200 a month (about 17% of the plan)
@@ -94,7 +96,7 @@ PRESS_WIRES = frozenset(
 @dataclass(frozen=True)
 class Search:
     query: str
-    window: str  # Google News `when:` operator: 1d or 2d
+    window: str  # Google News `when:` operator: 12h or 2d
     hint: tuple[str, ...]  # profession groups the results likely serve
     limit: int
     daily: bool = False  # once a day, else every hour
@@ -206,7 +208,7 @@ async def _settle(now: datetime, reserved: int, ran: list[Search], again: set[st
 def plan(done: set[str]) -> list[Search]:
     """This run's searches, in order of priority: the hourly ones, then the day's searches
     that haven't run yet today."""
-    searches = [Search(query, "1d", (), CORE_RESULTS) for query in CORE_LIGHT]
+    searches = [Search(query, "12h", (), CORE_RESULTS) for query in CORE_LIGHT]
     daily = [Search(query, "2d", (), CORE_RESULTS, daily=True) for query in CORE_DEEP]
     per_group = get_settings().learn_search_queries_per_group
     for group in GROUPS:

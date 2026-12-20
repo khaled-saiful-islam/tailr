@@ -53,7 +53,7 @@ def _answer(asked: list[dict[str, str]]) -> respx.Route:
 def _query(params: dict[str, str]) -> str:
     """The query without its freshness operator."""
     query, _, window = params["q"].rpartition(" when:")
-    assert window in {"1d", "2d"}
+    assert window in {"12h", "2d"}
     return query
 
 
@@ -141,7 +141,7 @@ async def test_hourly_light_core_and_daily_deep_and_profession_queries(
     assert {p["api_key"] for p in searching} == {"test-key"}
     assert {_query(p) for p in searching} <= ALLOWED  # never anything but the fixed lists
     light = [p["q"] for p in searching if _query(p) in websearch.CORE_LIGHT]
-    assert all(q.endswith(" when:1d") for q in light)
+    assert all(q.endswith(" when:12h") for q in light)  # the last 12 hours
 
     searching.clear()
     await source.fetch(NOW + timedelta(hours=1))  # later the same day: the light ones only
