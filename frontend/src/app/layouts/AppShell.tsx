@@ -24,7 +24,7 @@ const TAB_BLOCK = {
 
 /**
  * The unread count on Learn, printed as a small bubble. It sits outside the link's
- * name: screen readers hear "Learn", then "9 unread" as its description.
+ * name: screen readers hear "Daily Read", then "9 unread" as its description.
  */
 function UnreadCount({
   id,
@@ -132,8 +132,11 @@ export function AppShell() {
   const { pathname } = useLocation();
   const news = useLearnNews();
   // New Learn posts show on the menu until you open Learn.
-  const learnNew = pathname.startsWith("/learn") ? 0 : (news.data?.unseen ?? 0);
-  const countFor = (item: NavItem) => (item.to === "/learn" ? learnNew : 0);
+  const learnNew = pathname.startsWith("/daily-read")
+    ? 0
+    : (news.data?.unseen ?? 0);
+  const countFor = (item: NavItem) =>
+    item.to === "/daily-read" ? learnNew : 0;
 
   return (
     <div className="flex min-h-dvh flex-col">

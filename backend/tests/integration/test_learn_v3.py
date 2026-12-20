@@ -321,7 +321,7 @@ async def test_a_piece_deleted_while_it_is_written_ends_quietly(
     monkeypatch.setattr(pieces, "write_explainer", deleted_meanwhile)
     async with session_scope() as db:
         outcome = await learn_explainer(db, user, {"piece_id": str(piece_id)}, _stage)
-    assert outcome.link == "/learn"
+    assert outcome.link == "/daily-read"
     assert log.events() == ["learn_piece_gone"]
 
 

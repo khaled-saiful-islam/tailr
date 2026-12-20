@@ -91,7 +91,7 @@ function Loaded({ app }: { app: ApplicationDetail }) {
     <div className="page-wrap pb-16 pt-6 lg:pt-10">
       <BackToBoard />
       {/* Phones: the job, what to do now, then the facts. From 1024px the facts sit on a
-          ticket beside the job, the way Home and Learn set theirs. */}
+          ticket beside the job, the way Home and Daily Read set theirs. */}
       <div className="mt-5 grid items-start gap-x-14 gap-y-12 [grid-template-areas:'head'_'main'_'about'] lg:grid-cols-[minmax(0,1fr)_20rem] lg:[grid-template-areas:'head_about'_'main_.']">
         <JobHeader
           app={app}

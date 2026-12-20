@@ -136,7 +136,7 @@ function PickedFrom({
         onClick={onChangeSettings}
         className={cn(textButton, "mt-2")}
       >
-        Learn settings
+        Daily Read settings
       </button>
     </Block>
   );

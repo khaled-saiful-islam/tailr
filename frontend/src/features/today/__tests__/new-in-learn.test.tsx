@@ -36,7 +36,7 @@ describe("Learn on Home", () => {
     expect(
       await screen.findByText("20 posts today, 19 unread."),
     ).toBeInTheDocument();
-    const section = screen.getByRole("region", { name: "Learn" });
+    const section = screen.getByRole("region", { name: "Daily Read" });
     const top = within(section).getByRole("article", {
       name: /Expanding our safeguards/,
     });
@@ -53,7 +53,7 @@ describe("Learn on Home", () => {
     expect(within(section).getAllByRole("listitem")).toHaveLength(2);
     expect(
       within(section).getByRole("link", { name: "Read today's edition" }),
-    ).toHaveAttribute("href", "/learn");
+    ).toHaveAttribute("href", "/daily-read");
   });
 
   it("marks a post read when its original opens", async () => {
@@ -68,7 +68,7 @@ describe("Learn on Home", () => {
     expect(server.count("POST /posts/b/read")).toBe(1);
   });
 
-  it("says who the edition is for when Learn already has it, without fetching it", async () => {
+  it("says who the edition is for when Daily Read already has it, without fetching it", async () => {
     const server = fakeServer({ "GET /news": { body: ready } });
     const client = testClient();
     client.setQueryData(
@@ -95,22 +95,25 @@ describe("Learn on Home", () => {
   });
 
   it.each([
-    ["building", "Putting today's edition together", "Open Learn"],
-    ["needs_setup", "Tell Tailr what you do", "Set up Learn"],
-    ["empty", "Nothing worth your time today", "Open Learn"],
-  ])("never leaves a blank while Learn is %s", async (state, line, action) => {
-    fakeServer({
-      "GET /news": {
-        body: { state, total: 0, unseen: 0, unread: 0, posts: [] },
-      },
-    });
-    renderWithClient(<NewInLearn />);
-    expect(await screen.findByText(new RegExp(line))).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: action })).toHaveAttribute(
-      "href",
-      "/learn",
-    );
-  });
+    ["building", "Putting today's edition together", "Open Daily Read"],
+    ["needs_setup", "Tell Tailr what you do", "Set up Daily Read"],
+    ["empty", "Nothing worth your time today", "Open Daily Read"],
+  ])(
+    "never leaves a blank while Daily Read is %s",
+    async (state, line, action) => {
+      fakeServer({
+        "GET /news": {
+          body: { state, total: 0, unseen: 0, unread: 0, posts: [] },
+        },
+      });
+      renderWithClient(<NewInLearn />);
+      expect(await screen.findByText(new RegExp(line))).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: action })).toHaveAttribute(
+        "href",
+        "/daily-read",
+      );
+    },
+  );
 
   it("offers to try again when the edition can't load", async () => {
     fakeServer({ "GET /news": { status: 500 } });

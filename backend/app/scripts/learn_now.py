@@ -122,7 +122,7 @@ def main() -> None:
     args = parser.parse_args()
     init_engine()
     asyncio.run(_main(args.max_posts))
-    print("\nDone. Open Learn: http://localhost:8400/learn\n")
+    print("\nDone. Open Daily Read: http://localhost:8400/daily-read\n")
 
 
 if __name__ == "__main__":

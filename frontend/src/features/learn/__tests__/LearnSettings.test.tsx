@@ -35,10 +35,10 @@ async function openSettings(
   renderWithClient(<LearnPage />);
   // The edition's ticket and the side both offer it; both open the same panel.
   const [toggle, side] = await screen.findAllByRole("button", {
-    name: /Learn settings/,
+    name: /Daily Read settings/,
   });
   if (!toggle || !side)
-    throw new Error("Expected two ways into Learn settings");
+    throw new Error("Expected two ways into Daily Read settings");
   expect(toggle).toHaveAttribute("aria-expanded", "false");
   expect(side).toHaveAttribute(
     "aria-controls",
@@ -198,7 +198,7 @@ describe("changing what you see", () => {
     });
     renderWithClient(<LearnPage />);
     const [toggle] = await screen.findAllByRole("button", {
-      name: /Learn settings/,
+      name: /Daily Read settings/,
     });
     await user.click(toggle!);
     expect(await screen.findByRole("alert")).toHaveTextContent(

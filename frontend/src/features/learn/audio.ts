@@ -42,7 +42,7 @@ function describe(title: string): void {
   try {
     navigator.mediaSession.metadata = new MediaMetadata({
       title,
-      artist: "Tailr Learn",
+      artist: "Tailr Daily Read",
     });
   } catch {
     // Older browsers: no lock-screen title, the audio still plays.

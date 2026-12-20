@@ -27,6 +27,9 @@ describe("older notifications in plain words", () => {
   it("points old links at the renamed pages", () => {
     expect(plainLink("/kits/abc")).toBe("/apply/abc");
     expect(plainLink("/tracker?open=1")).toBe("/applications?open=1");
+    expect(plainLink("/learn")).toBe("/daily-read");
+    expect(plainLink("/learn/abc/explainer")).toBe("/daily-read/abc/explainer");
+    expect(plainLink("/learning")).toBe("/learning");
     expect(plainLink("/jobs")).toBe("/jobs");
     expect(plainLink(null)).toBeNull();
   });

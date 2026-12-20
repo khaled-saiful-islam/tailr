@@ -125,7 +125,7 @@ describe("a post", () => {
     );
     expect(
       screen.getByRole("link", { name: /^5-min explainer/ }),
-    ).toHaveAttribute("href", "/learn/a/explainer");
+    ).toHaveAttribute("href", "/daily-read/a/explainer");
     expect(
       screen.queryByRole("link", { name: /min lab/i }),
     ).not.toBeInTheDocument();

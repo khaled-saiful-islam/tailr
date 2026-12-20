@@ -159,7 +159,7 @@ export function ledeLine(
       );
     case "needs_setup":
       return plain(
-        "Learn picks AI news for your work. Add your CV or set up your job search so Tailr knows what that is.",
+        "Daily Read picks AI news for your work. Add your CV or set up your job search so Tailr knows what that is.",
       );
     case "ready": {
       const picked = edition.picked_for

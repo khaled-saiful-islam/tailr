@@ -60,7 +60,7 @@ export const postAudioUrl = (postId: string) =>
 export const pieceAudioUrl = (pieceId: string) =>
   `${BASE}/pieces/${pieceId}/audio?${AUDIO_VERSION}`;
 /** A post's explainer, on its own page. */
-export const piecePath = (postId: string) => `/learn/${postId}/explainer`;
+export const piecePath = (postId: string) => `/daily-read/${postId}/explainer`;
 
 interface ErrorBody {
   error?: { code?: string; message?: string; details?: unknown };

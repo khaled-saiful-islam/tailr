@@ -160,7 +160,7 @@ async def _written_piece(db: AsyncSession, user: User, data: dict[str, Any], sta
     piece_id = uuid.UUID(data["piece_id"])
     await pieces.write(piece_id, user.id, stage)
     piece = await db.get(LearnPiece, piece_id)
-    return f"/learn/{piece.post_id}/{piece.kind}" if piece else "/learn"
+    return f"/daily-read/{piece.post_id}/{piece.kind}" if piece else "/daily-read"
 
 
 async def learn_explainer(

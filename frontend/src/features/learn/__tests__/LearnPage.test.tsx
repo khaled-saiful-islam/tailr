@@ -144,7 +144,7 @@ describe("Learn's page", () => {
       screen.getByText(/nothing passed that bar for you today/),
     ).toBeInTheDocument();
     const buttons = screen.getAllByRole("button", {
-      name: /Learn settings/,
+      name: /Daily Read settings/,
     });
     await user.click(buttons[buttons.length - 1]!);
     expect(screen.getByRole("heading", { name: "What you see" })).toHaveFocus();
@@ -162,7 +162,7 @@ describe("Learn's page", () => {
     );
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /Learn settings/ }),
+      screen.queryByRole("button", { name: /Daily Read settings/ }),
     ).not.toBeInTheDocument();
   });
 

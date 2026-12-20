@@ -8,7 +8,7 @@ type Subscriber = Parameters<Router["subscribe"]>[0];
 describe("which way a page change travels", () => {
   it("slides ahead and back along the menu", () => {
     expect(pageMove("/", "/jobs")).toBe("ahead");
-    expect(pageMove("/learn", "/applications")).toBe("back");
+    expect(pageMove("/daily-read", "/applications")).toBe("back");
     expect(pageMove("/profile", "/")).toBe("back");
   });
 
@@ -77,7 +77,7 @@ describe("page transitions on the router", () => {
     await wrapped.navigate("?page=2");
     await wrapped.navigate(-1);
     reducedMotion(true);
-    await wrapped.navigate("/learn");
+    await wrapped.navigate("/daily-read");
     for (const call of raw.navigate.mock.calls as unknown[][]) {
       expect(call[1]).not.toMatchObject({ viewTransition: true });
     }
@@ -98,7 +98,7 @@ describe("page transitions on the router", () => {
       newErrors: null,
       flushSync: false,
       viewTransitionOpts: {
-        currentLocation: { pathname: "/learn" },
+        currentLocation: { pathname: "/daily-read" },
         nextLocation: { pathname: "/jobs" },
       },
     };

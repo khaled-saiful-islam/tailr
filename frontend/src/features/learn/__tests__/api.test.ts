@@ -36,7 +36,7 @@ describe("polling", () => {
   });
 
   it("opens a post's explainer at its own address", () => {
-    expect(piecePath("a")).toBe("/learn/a/explainer");
+    expect(piecePath("a")).toBe("/daily-read/a/explainer");
   });
 });
 

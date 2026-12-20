@@ -29,7 +29,7 @@ function DateBlock({ edition }: { edition: Edition | undefined }) {
 
 /**
  * The ticket beside the headline: one button to check for new posts now, when the next
- * edition comes, and the quiet way into Learn settings.
+ * edition comes, and the quiet way into Daily Read settings.
  */
 function Ticket({
   edition,
@@ -83,7 +83,7 @@ function Ticket({
             onClick={onToggleSettings}
             className="min-h-11 font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.22em] hover:decoration-teal"
           >
-            Learn settings
+            Daily Read settings
           </button>
         </p>
       </div>

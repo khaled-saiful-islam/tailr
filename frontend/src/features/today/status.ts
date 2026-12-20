@@ -102,7 +102,7 @@ export function homeLede(facts: DayFacts, now = new Date()): string {
     return "Set your search once and Tailr finds matching jobs every morning.";
   if (facts.needs.length > 0) return needsSummary(facts.needs, now);
   if (!brief)
-    return "Tailr will search LinkedIn and JobStreet for you. Until then, check what it read from your CV, and try today's Learn edition.";
+    return "Tailr will search LinkedIn and JobStreet for you. Until then, check what it read from your CV, and try today's Daily Read.";
   if (brief.status === "building")
     return "Tailr is checking LinkedIn and JobStreet. You can keep using Tailr meanwhile.";
   if (brief.status === "failed")

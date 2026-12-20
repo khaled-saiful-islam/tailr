@@ -730,7 +730,7 @@ async def test_big_updates_ring_the_bell_at_most_twice_a_day(
             .all()
         )
     assert sorted(n.title for n in notes) == sorted(bigs)
-    assert {n.link for n in notes} == {"/learn"}
+    assert {n.link for n in notes} == {"/daily-read"}
 
 
 async def test_old_unsaved_posts_are_cleared(

@@ -12,7 +12,7 @@ vi.mock("@/features/auth/api", () => ({
   useMe: () => ({ data: { onboarding_step: me.step } }),
 }));
 
-// Home's Learn section asks for today's news; it has nothing to say in these tests.
+// Home's Daily Read section asks for today's news; it has nothing to say in these tests.
 beforeEach(() =>
   fakeServer({
     "GET /news": {

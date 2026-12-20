@@ -99,17 +99,20 @@ function MorePost({ post }: { post: Post }) {
 const WAITING: Record<LearnNews["state"], { line: string; action: string }> = {
   building: {
     line: "Putting today's edition together. It's ready in a minute or two.",
-    action: "Open Learn",
+    action: "Open Daily Read",
   },
   needs_setup: {
-    line: "Tell Tailr what you do, and Learn picks the AI news worth your time for your work.",
-    action: "Set up Learn",
+    line: "Tell Tailr what you do, and Daily Read picks the AI news worth your time for your work.",
+    action: "Set up Daily Read",
   },
   empty: {
     line: "Nothing worth your time today. Tailr looks again for the next edition.",
-    action: "Open Learn",
+    action: "Open Daily Read",
   },
-  ready: { line: "You've been through today's edition.", action: "Open Learn" },
+  ready: {
+    line: "You've been through today's edition.",
+    action: "Open Daily Read",
+  },
 };
 
 function Waiting({ state }: { state: LearnNews["state"] }) {
@@ -118,7 +121,7 @@ function Waiting({ state }: { state: LearnNews["state"] }) {
     <div className="mt-3 grid justify-items-start gap-3">
       <p className="text-[0.9375rem] text-ink-2">{line}</p>
       <Button asChild variant="secondary">
-        <Link to="/learn">{action}</Link>
+        <Link to="/daily-read">{action}</Link>
       </Button>
     </div>
   );
@@ -156,7 +159,7 @@ function TodayEdition({
       </div>
       <div className="mt-4 grid justify-items-start gap-1.5">
         <Button asChild variant="secondary">
-          <Link to="/learn">Read today's edition</Link>
+          <Link to="/daily-read">Read today's edition</Link>
         </Button>
         {next && (
           <p className="text-[0.875rem] text-ink-3">Next edition {next}</p>
@@ -183,9 +186,9 @@ export function NewInLearn({
   return (
     <HomeSection
       id="learn-heading"
-      title="Learn"
+      title="Daily Read"
       count={ready ? data.total : undefined}
-      more={{ to: "/learn", label: "Today's edition" }}
+      more={{ to: "/daily-read", label: "Today's edition" }}
       className={className}
     >
       {news.isPending ? (

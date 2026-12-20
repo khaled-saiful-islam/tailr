@@ -42,7 +42,7 @@ log = get_logger(__name__)
 
 Stage = Callable[[str], Awaitable[None]]
 KIND = "learn.refresh"
-LINK = "/learn"
+LINK = "/daily-read"
 LOCK_KEY = "learn:collect:lock"
 COLLECTED_KEY = "learn:collected_at"
 LOCK_SECONDS = 1_800  # a collect that dies frees the lock after this long

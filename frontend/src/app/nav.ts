@@ -42,7 +42,7 @@ export const navItems: NavItem[] = [
     icon: FolderOpen,
     hue: "apps",
   },
-  { to: "/learn", label: "Learn", icon: Newspaper, hue: "learn" },
+  { to: "/daily-read", label: "Daily Read", icon: Newspaper, hue: "learn" },
   { to: "/profile", label: "Profile", icon: UserRound, hue: "profile" },
 ];
 

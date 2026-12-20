@@ -37,5 +37,6 @@ export function plainLink(link: string | null | undefined): string | null {
     .replace(/^\/kits\//, "/apply/")
     .replace(/^\/tracker/, "/applications")
     .replace(/^\/radar/, "/preferences")
-    .replace(/^\/profile\/portfolio/, "/profile/website");
+    .replace(/^\/profile\/portfolio/, "/profile/website")
+    .replace(/^\/learn(?=[/?#]|$)/, "/daily-read");
 }

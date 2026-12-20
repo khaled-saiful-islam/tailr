@@ -177,7 +177,7 @@ const routes: RouteObject[] = [
         ),
       },
       {
-        path: "learn",
+        path: "daily-read",
         element: (
           <Page>
             <LearnPage />
@@ -185,7 +185,7 @@ const routes: RouteObject[] = [
         ),
       },
       {
-        path: "learn/:postId/:kind",
+        path: "daily-read/:postId/:kind",
         element: (
           <Page>
             <PiecePage />
@@ -245,6 +245,11 @@ const routes: RouteObject[] = [
       { path: "tracker", element: <Moved to="/applications" /> },
       { path: "kits/:kitId", element: <Moved to="/apply/:kitId" /> },
       { path: "profile/portfolio", element: <Moved to="/profile/website" /> },
+      { path: "learn", element: <Moved to="/daily-read" /> },
+      {
+        path: "learn/:postId/:kind",
+        element: <Moved to="/daily-read/:postId/:kind" />,
+      },
       { path: "*", element: <NotFound /> },
     ],
   },

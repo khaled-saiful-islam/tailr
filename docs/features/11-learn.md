@@ -1,4 +1,7 @@
-# 11 · Learn
+# 11 · Daily Read
+
+Called Learn until 2026-12-20, and still `learn` in the code, the API (`/api/v1/learn`) and
+the database; the page is at `/daily-read`, and old `/learn` links are sent there.
 
 A personal daily edition about the AI world: what was released, what is worth learning, what
 is hot, what is becoming standard and what is cutting edge, chosen for your profession, how

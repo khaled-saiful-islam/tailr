@@ -51,7 +51,7 @@ const WORDS: Record<
   },
   "learn.explainer": {
     done: "Your 5-min explainer is ready",
-    body: "Open Learn to read it.",
+    body: "Open Daily Read to read it.",
     failed: "Your 5-min explainer didn't finish",
   },
   "profile.summary": {

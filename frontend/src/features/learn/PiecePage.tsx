@@ -181,7 +181,7 @@ function Body({
           it.
         </p>
         <Button asChild className="mt-5">
-          <Link to="/learn">Back to Learn</Link>
+          <Link to="/daily-read">Back to Daily Read</Link>
         </Button>
       </div>
     );
@@ -227,10 +227,10 @@ function PieceView({ postId }: { postId: string }) {
   return (
     <div className="page-wrap pb-20 pt-4 md:pt-6">
       <Link
-        to="/learn"
+        to="/daily-read"
         className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink-2 underline decoration-transparent decoration-2 underline-offset-[0.3em] hover:text-ink hover:decoration-pink"
       >
-        <ArrowLeft className="size-4" aria-hidden /> Learn
+        <ArrowLeft className="size-4" aria-hidden /> Daily Read
       </Link>
 
       <header className="mt-3 max-w-[60rem]">
@@ -255,13 +255,13 @@ function PieceView({ postId }: { postId: string }) {
 }
 
 /**
- * `/learn/:postId/explainer`: a post's 5-minute explainer on its own reading page.
- * Opening it marks the post read. Old lab links (`/learn/:postId/lab`) land here too.
+ * `/daily-read/:postId/explainer`: a post's 5-minute explainer on its own reading page.
+ * Opening it marks the post read. Old lab links (`/daily-read/:postId/lab`) land here too.
  */
 export function PiecePage() {
   const { postId, kind } = useParams();
-  if (!postId) return <Navigate to="/learn" replace />;
+  if (!postId) return <Navigate to="/daily-read" replace />;
   if (kind === "lab") return <Navigate to={piecePath(postId)} replace />;
-  if (kind !== "explainer") return <Navigate to="/learn" replace />;
+  if (kind !== "explainer") return <Navigate to="/daily-read" replace />;
   return <PieceView key={postId} postId={postId} />;
 }

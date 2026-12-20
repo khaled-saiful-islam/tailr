@@ -201,7 +201,7 @@ async def test_refresh_builds_todays_edition_when_there_is_none(
     assert task["title"] == "Checking for new posts"
     assert task["status"] == "done", task
     assert task["result"] == {"added": 3}
-    assert task["link"] == "/learn"
+    assert task["link"] == "/daily-read"
     body = await _today(signed_in)
     assert body["state"] == "ready"
     assert len(body["posts"]) == 3
@@ -328,7 +328,7 @@ async def test_asking_again_while_one_runs_returns_it_without_counting(
                 title="Checking for new posts",
                 status=TaskStatus.RUNNING,
                 input={},
-                link="/learn",
+                link="/daily-read",
             )
         )
     for _ in range(8):
@@ -472,7 +472,7 @@ async def test_piece_work_links_to_the_pieces_own_page(
     started = await signed_in.post(f"{API}/posts/{post_id}/pieces", json={"kind": "explainer"})
     assert started.status_code == 202, started.text
     stored = (await signed_in.get("/api/v1/tasks/latest/learn.explainer")).json()
-    assert stored["link"] == f"/learn/{post_id}/explainer"
+    assert stored["link"] == f"/daily-read/{post_id}/explainer"
     assert stored["status"] == "done"
 
 

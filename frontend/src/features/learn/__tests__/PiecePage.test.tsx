@@ -34,7 +34,7 @@ const READ = { "POST /posts/a/read": { status: 204 } };
 async function openPage(
   routes: Record<string, object>,
   {
-    path = "/learn/a/explainer",
+    path = "/daily-read/a/explainer",
     client,
   }: { path?: string; client?: QueryClient } = {},
 ) {
@@ -42,7 +42,7 @@ async function openPage(
     vi.isFakeTimers() ? { advanceTimers: vi.advanceTimersByTime } : {},
   );
   const server = fakeServer({ ...READ, ...routes });
-  renderAt(path, "/learn/:postId/:kind", <PiecePage />, client);
+  renderAt(path, "/daily-read/:postId/:kind", <PiecePage />, client);
   return { user, server };
 }
 
@@ -244,10 +244,9 @@ describe("the explainer page", () => {
       path: "/pieces/exp-1/report",
       body: { note: "Wrong rota" },
     });
-    expect(screen.getByRole("link", { name: "Back to Learn" })).toHaveAttribute(
-      "href",
-      "/learn",
-    );
+    expect(
+      screen.getByRole("link", { name: "Back to Daily Read" }),
+    ).toHaveAttribute("href", "/daily-read");
   });
 
   it("can cancel a report, and sends no note when none is typed", async () => {
@@ -318,7 +317,7 @@ describe("while it's being written", () => {
   it("shows each step of the work and which one it's on", async () => {
     tasks.items = [
       {
-        link: "/learn/a/explainer",
+        link: "/daily-read/a/explainer",
         status: "running",
         stage: "Writing your explainer",
       },
@@ -345,7 +344,7 @@ describe("while it's being written", () => {
 
 describe("addresses", () => {
   it("sends an old lab link to the post's explainer", async () => {
-    const { server } = await openPage(ready, { path: "/learn/a/lab" });
+    const { server } = await openPage(ready, { path: "/daily-read/a/lab" });
     expect(
       await screen.findByRole("heading", {
         level: 1,
@@ -357,8 +356,8 @@ describe("addresses", () => {
     ).toEqual({ kind: "explainer" });
   });
 
-  it("goes back to Learn for an unknown kind", async () => {
-    await openPage({}, { path: "/learn/a/podcast" });
+  it("goes back to Daily Read for an unknown kind", async () => {
+    await openPage({}, { path: "/daily-read/a/podcast" });
     expect(await screen.findByText("Somewhere else")).toBeInTheDocument();
   });
 });

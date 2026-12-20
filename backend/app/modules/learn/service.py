@@ -304,7 +304,7 @@ class LearnService:
         row, _ = await self._settings(user)
         if row is None:
             raise UnprocessableError(
-                "Add your CV or your job search first, so Learn knows what to pick for you.",
+                "Add your CV or your job search first, so Daily Read knows what to pick for you.",
                 code="needs_setup",
             )
         locked = await self.repo.settings(user.id, lock=True)
@@ -428,7 +428,7 @@ class LearnService:
             f"learn.{EXPLAINER}",
             f"{TASK_TITLE}: {post.title}",
             {"piece_id": str(piece.id)},
-            link=f"/learn/{post_id}/{EXPLAINER}",
+            link=f"/daily-read/{post_id}/{EXPLAINER}",
         )
         await self.db.refresh(piece)
         return piece_out(piece), False

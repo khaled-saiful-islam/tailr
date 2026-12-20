@@ -349,7 +349,7 @@ async def _big_for(edition: LearnEdition, now: datetime) -> bool:
         kind=BIG_KIND,
         title=item.candidate.title,
         body=why_line(item, tuple(settings.groups)),
-        link="/learn",
+        link="/daily-read",
     )
     return True
 

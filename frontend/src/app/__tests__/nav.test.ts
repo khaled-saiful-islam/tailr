@@ -16,9 +16,9 @@ describe("which menu item is lit", () => {
     expect(active("/applications/77")).toEqual(["Applications"]);
   });
 
-  it("lights Learn for the Learn page", () => {
-    expect(active("/learn")).toEqual(["Learn"]);
-    expect(active("/learning")).toEqual([]);
+  it("lights Daily Read for the Daily Read page", () => {
+    expect(active("/daily-read")).toEqual(["Daily Read"]);
+    expect(active("/daily-reading")).toEqual([]);
   });
 
   it("lights Home only on the home page, and never two at once", () => {
