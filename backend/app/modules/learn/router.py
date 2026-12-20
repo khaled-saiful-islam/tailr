@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import uuid
+from datetime import date
 
 from fastapi import APIRouter, Request, Response, status
 
@@ -11,6 +12,7 @@ from app.api.deps import CurrentUser, DbSession
 from app.modules.background.schemas import TaskOut
 from app.modules.learn import refresh
 from app.modules.learn.schemas import (
+    EarlierOut,
     EditionOut,
     LearnNewsOut,
     LearnSettingsOut,
@@ -37,6 +39,13 @@ async def today(user: CurrentUser, db: DbSession) -> EditionOut:
 async def news(user: CurrentUser, db: DbSession) -> LearnNewsOut:
     """Today's edition at a glance, for Home and the menu. Never starts a build."""
     return await LearnService(db).news(user)
+
+
+@router.get("/earlier", response_model=EarlierOut)
+async def earlier(user: CurrentUser, db: DbSession, before: date | None = None) -> EarlierOut:
+    """What earlier editions showed, read marks and all, for as long as posts are kept: whole
+    days, newest first. `before` is the last page's `next`."""
+    return await LearnService(db).earlier(user, before)
 
 
 @router.post("/seen", status_code=status.HTTP_204_NO_CONTENT)

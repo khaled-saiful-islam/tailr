@@ -118,16 +118,21 @@ function leadOf(
  * Today's posts as the page prints them: big updates (or, without any, the two top
  * stories) on the pink panel, then the sections in a fixed order, each keeping the
  * edition's own order. Empty sections are left out. A filtered list has no top stories.
+ * Earlier editions' posts join their sections after today's; only today's can lead.
  */
 export function editionSections(
   posts: Post[],
-  { filtered = false }: { filtered?: boolean } = {},
+  {
+    filtered = false,
+    earlier = [],
+  }: { filtered?: boolean; earlier?: Post[] } = {},
 ): EditionSection[] {
   const { lead, rest } = leadOf(posts, filtered);
+  const listed = [...rest, ...earlier];
   const groups = GROUPS.map((group) => ({
     ...group,
     lead: false,
-    posts: rest.filter((post) => sectionOf(post) === group.key),
+    posts: listed.filter((post) => sectionOf(post) === group.key),
   })).filter((group) => group.posts.length > 0);
   return lead ? [lead, ...groups] : groups;
 }

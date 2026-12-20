@@ -1,8 +1,8 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, type InfiniteData } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { learnKeys, useMarkRead } from "../api";
-import type { Edition } from "../types";
+import type { EarlierPosts, Edition } from "../types";
 import { edition, post } from "./fixtures";
 import { fakeServer, testClient } from "./helpers";
 
@@ -45,5 +45,28 @@ describe("marking a post read", () => {
     const { result } = setup(edition({ posts: [post("a", { read: true })] }));
     act(() => result.current.mutate("a"));
     expect(server.count("POST /posts/a/read")).toBe(0);
+  });
+
+  it("marks an earlier post too, and takes it back if the server says no", async () => {
+    const server = fakeServer({ "POST /posts/old/read": { status: 500 } });
+    const { client, result } = setup(edition({ posts: [post("a")] }));
+    client.setQueryData<InfiniteData<EarlierPosts>>(learnKeys.earlier, {
+      pages: [{ posts: [post("old")], next: null }],
+      pageParams: [null],
+    });
+    const earlier = () =>
+      client.getQueryData<InfiniteData<EarlierPosts>>(learnKeys.earlier)!
+        .pages[0]!.posts[0]!;
+    act(() => result.current.mutate("old"));
+    expect(earlier().read).toBe(true);
+    await waitFor(() => expect(earlier().read).toBe(false));
+
+    // One this page already shows as read isn't asked for again.
+    client.setQueryData<InfiniteData<EarlierPosts>>(learnKeys.earlier, {
+      pages: [{ posts: [post("old", { read: true })], next: null }],
+      pageParams: [null],
+    });
+    act(() => result.current.mutate("old"));
+    expect(server.count("POST /posts/old/read")).toBe(1);
   });
 });

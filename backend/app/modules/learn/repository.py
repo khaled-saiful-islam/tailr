@@ -35,6 +35,21 @@ CANDIDATE_TEXT = 1_500
 PostRow = tuple[LearnUserPost, LearnPost, str | None]
 
 
+def in_edition_order(rows: list[PostRow], built_at: datetime | None) -> list[PostRow]:
+    """An edition's posts as it lists them: big updates (newest first), then what was added
+    later in the day (newest first, best first within one batch), then the morning's set
+    by rank."""
+    big = sorted((r for r in rows if r[0].big), key=lambda r: r[0].added_at, reverse=True)
+    rest = [r for r in rows if not r[0].big]
+    later = [r for r in rest if built_at is not None and r[0].added_at > built_at]
+    morning = [r for r in rest if r not in later]
+    return (
+        big
+        + sorted(later, key=lambda r: (-r[0].added_at.timestamp(), r[0].rank))
+        + sorted(morning, key=lambda r: r[0].rank)
+    )
+
+
 class LearnRepository:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
@@ -102,22 +117,52 @@ class LearnRepository:
     async def edition_posts(
         self, user_id: uuid.UUID, edition_id: uuid.UUID, built_at: datetime | None = None
     ) -> list[PostRow]:
-        """Big updates (newest first), then what was added later in the day (newest first,
-        best first within one batch), then the morning's set by rank."""
+        """The edition's posts still shown, in its order (`in_edition_order`)."""
         rows = await self.db.execute(
             self._posts(user_id).where(
                 LearnUserPost.edition_id == edition_id, LearnUserPost.dismissed_at.is_(None)
             )
         )
-        found = [(up, post, text) for up, post, text in rows.all()]
-        big = [r for r in found if r[0].big]
-        rest = [r for r in found if not r[0].big]
-        later = [r for r in rest if built_at is not None and r[0].added_at > built_at]
-        morning = [r for r in rest if r not in later]
-        big.sort(key=lambda r: r[0].added_at, reverse=True)
-        later.sort(key=lambda r: (-r[0].added_at.timestamp(), r[0].rank))
-        morning.sort(key=lambda r: r[0].rank)
-        return big + later + morning
+        return in_edition_order([(up, post, text) for up, post, text in rows.all()], built_at)
+
+    async def earlier_days(
+        self, user_id: uuid.UUID, since: date, before: date
+    ) -> list[tuple[date, int]]:
+        """The days from `since` up to (not including) `before` whose editions still show
+        posts, newest first, each with how many."""
+        rows = await self.db.execute(
+            select(LearnEdition.local_date, func.count(LearnUserPost.id))
+            .join(LearnUserPost, LearnUserPost.edition_id == LearnEdition.id)
+            .where(
+                LearnEdition.user_id == user_id,
+                LearnEdition.local_date >= since,
+                LearnEdition.local_date < before,
+                LearnUserPost.dismissed_at.is_(None),
+            )
+            .group_by(LearnEdition.local_date)
+            .order_by(LearnEdition.local_date.desc())
+        )
+        return [(day, int(count)) for day, count in rows.all()]
+
+    async def posts_on(self, user_id: uuid.UUID, days: list[date]) -> list[PostRow]:
+        """What those days' editions showed: newest day first, each day in its own order."""
+        if not days:
+            return []
+        rows = await self.db.execute(
+            self._posts(user_id)
+            .add_columns(LearnEdition.local_date, LearnEdition.built_at)
+            .join(LearnEdition, LearnEdition.id == LearnUserPost.edition_id)
+            .where(LearnEdition.local_date.in_(days), LearnUserPost.dismissed_at.is_(None))
+        )
+        found = rows.all()
+        built = {day: built_at for *_, day, built_at in found}
+        return [
+            row
+            for day in sorted(built, reverse=True)
+            for row in in_edition_order(
+                [(up, post, text) for up, post, text, on, _ in found if on == day], built[day]
+            )
+        ]
 
     async def saved_posts(self, user_id: uuid.UUID) -> list[PostRow]:
         rows = await self.db.execute(

@@ -95,6 +95,15 @@ export interface SavedPosts {
   posts: Post[];
 }
 
+/**
+ * What earlier editions showed, read marks and all, for as long as posts are kept: one page
+ * of whole days, newest first. `next` asks for the days before it; null when there are none.
+ */
+export interface EarlierPosts {
+  posts: Post[];
+  next: string | null;
+}
+
 /** For Home and the menu: today's edition in brief. Never starts a build. */
 export interface LearnNews {
   state: EditionState;

@@ -29,6 +29,7 @@ async function openSettings(
     "GET /today": { body: edition({ settings: own }) },
     "GET /saved": { body: { posts: [] } },
     "GET /groups": { body: GROUPS },
+    "GET /earlier": { body: { posts: [], next: null } },
     ...routes,
   });
   renderWithClient(<LearnPage />);
@@ -193,6 +194,7 @@ describe("changing what you see", () => {
     fakeServer({
       "GET /today": { body: edition() },
       "GET /saved": { body: { posts: [] } },
+      "GET /earlier": { body: { posts: [], next: null } },
     });
     renderWithClient(<LearnPage />);
     const [toggle] = await screen.findAllByRole("button", {

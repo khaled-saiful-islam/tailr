@@ -99,6 +99,25 @@ describe("today's sections", () => {
     expect(editionSections(mix.slice(0, 3))[0]?.key).toBe("labs");
     expect(editionSections(mix, { filtered: true })[0]?.key).toBe("releases");
   });
+
+  it("keeps earlier posts in their sections after today's, never in the lead", () => {
+    const earlier = [
+      post("old-big", { big: true, source_kind: "github" }),
+      post("old-news", { source_kind: "web" }),
+    ];
+    expect(titles(editionSections(mix, { earlier }))).toEqual([
+      ["Top stories", ["lab", "paper"]],
+      ["New releases", ["release", "old-big"]],
+      ["From company and lab blogs", ["lab2"]],
+      ["In the news", ["news", "old-news"]],
+      ["From the community", ["hn"]],
+    ]);
+    // Nothing today yet: the earlier posts alone, still no lead.
+    expect(titles(editionSections([], { earlier }))).toEqual([
+      ["New releases", ["old-big"]],
+      ["In the news", ["old-news"]],
+    ]);
+  });
 });
 
 describe("sources today", () => {

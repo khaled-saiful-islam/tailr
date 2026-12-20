@@ -114,7 +114,7 @@ class Settings(BaseSettings):
     learn_heart_patch_min: int = Field(75, ge=0, le=100)
     learn_big_updates_per_day: int = 2
     learn_big_score_min: int = 75
-    learn_retention_days: int = 14
+    learn_retention_days: int = 7  # unsaved posts are deleted this long after they were found
     learn_process_batch: int = 60
     learn_text_max_chars: int = 12_000
     learn_fetch_max_bytes: int = 1_500_000

@@ -5,9 +5,11 @@
  * backend's plain message.
  */
 import {
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
+  type InfiniteData,
   type QueryClient,
 } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef } from "react";
@@ -17,6 +19,7 @@ import { useResumableTask } from "@/features/tasks/useResumableTask";
 import { ApiError } from "@/lib/api/client";
 import { useLiveEvent } from "@/lib/events";
 import type {
+  EarlierPosts,
   Edition,
   LearnNews,
   LearnSettings,
@@ -39,6 +42,7 @@ export const learnKeys = {
   today: ["learn", "today"] as const,
   news: ["learn", "news"] as const,
   saved: ["learn", "saved"] as const,
+  earlier: ["learn", "earlier"] as const,
   groups: ["learn", "groups"] as const,
   piece: (id: string) => ["learn", "piece", id] as const,
 };
@@ -156,6 +160,24 @@ export function savedWith(list: SavedPosts, post: Post, saved: boolean) {
   };
 }
 
+/** The pages of earlier posts loaded so far. */
+export type EarlierPages = InfiniteData<EarlierPosts, string | null>;
+
+/** Every loaded page of earlier posts, each list changed the same way. */
+export function earlierWith(
+  earlier: EarlierPages | undefined,
+  change: (posts: Post[]) => Post[],
+): EarlierPages | undefined {
+  if (!earlier) return earlier;
+  return {
+    ...earlier,
+    pages: earlier.pages.map((page) => ({
+      ...page,
+      posts: change(page.posts),
+    })),
+  };
+}
+
 /** Today's edition. A big update arriving (its notification) shows without a reload. */
 export function useLearnToday() {
   const client = useQueryClient();
@@ -167,6 +189,25 @@ export function useLearnToday() {
     queryKey: learnKeys.today,
     queryFn: () => learnFetch<Edition>("/today"),
     refetchInterval: (query) => todayPollMs(query.state.data),
+  });
+}
+
+/**
+ * What earlier editions showed, for as long as posts are kept: a page of whole days at a
+ * time, newest first, each next page asked for by the last one's `next`.
+ */
+export function useEarlierPosts(enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: learnKeys.earlier,
+    queryFn: ({ pageParam }) =>
+      learnFetch<EarlierPosts>(
+        pageParam
+          ? `/earlier?before=${encodeURIComponent(pageParam)}`
+          : "/earlier",
+      ),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.next,
+    enabled,
   });
 }
 
@@ -203,6 +244,7 @@ function snapshot(client: QueryClient) {
   return {
     today: client.getQueryData<Edition>(learnKeys.today),
     saved: client.getQueryData<SavedPosts>(learnKeys.saved),
+    earlier: client.getQueryData<EarlierPages>(learnKeys.earlier),
   };
 }
 
@@ -210,6 +252,16 @@ function restore(client: QueryClient, before?: ReturnType<typeof snapshot>) {
   if (!before) return;
   client.setQueryData(learnKeys.today, before.today);
   client.setQueryData(learnKeys.saved, before.saved);
+  client.setQueryData(learnKeys.earlier, before.earlier);
+}
+
+/** Stop requests for the lists about to change, so a late answer can't undo the change. */
+function holdLists(client: QueryClient) {
+  return Promise.all(
+    [learnKeys.today, learnKeys.saved, learnKeys.earlier].map((queryKey) =>
+      client.cancelQueries({ queryKey }),
+    ),
+  );
 }
 
 /** Save or un-save a post. The mark changes at once and comes back if the server says no. */
@@ -221,15 +273,15 @@ export function useSetSaved() {
         method: saved ? "PUT" : "DELETE",
       }),
     onMutate: async ({ post, saved }) => {
-      await Promise.all([
-        client.cancelQueries({ queryKey: learnKeys.today }),
-        client.cancelQueries({ queryKey: learnKeys.saved }),
-      ]);
+      await holdLists(client);
       const before = snapshot(client);
       client.setQueryData<Edition>(learnKeys.today, (edition) =>
         edition
           ? { ...edition, posts: markSaved(edition.posts, post.id, saved) }
           : edition,
+      );
+      client.setQueryData<EarlierPages>(learnKeys.earlier, (earlier) =>
+        earlierWith(earlier, (posts) => markSaved(posts, post.id, saved)),
       );
       client.setQueryData<SavedPosts>(learnKeys.saved, (list) =>
         list ? savedWith(list, post, saved) : list,
@@ -260,13 +312,13 @@ export function useNotForMe() {
         body: { reason: null },
       }),
     onMutate: async ({ postId }) => {
-      await Promise.all([
-        client.cancelQueries({ queryKey: learnKeys.today }),
-        client.cancelQueries({ queryKey: learnKeys.saved }),
-      ]);
+      await holdLists(client);
       const before = snapshot(client);
       client.setQueryData<Edition>(learnKeys.today, (edition) =>
         edition ? withoutPost(edition, postId) : edition,
+      );
+      client.setQueryData<EarlierPages>(learnKeys.earlier, (earlier) =>
+        earlierWith(earlier, (posts) => posts.filter((p) => p.id !== postId)),
       );
       client.setQueryData<SavedPosts>(learnKeys.saved, (list) =>
         list ? { posts: list.posts.filter((p) => p.id !== postId) } : list,
@@ -309,6 +361,9 @@ export function useMarkRead() {
       client.setQueryData<SavedPosts>(learnKeys.saved, (list) =>
         list ? { posts: markRead(list.posts, postId) } : list,
       );
+      client.setQueryData<EarlierPages>(learnKeys.earlier, (earlier) =>
+        earlierWith(earlier, (posts) => markRead(posts, postId)),
+      );
       client.setQueryData<LearnNews>(learnKeys.news, (news) =>
         news ? newsAfterRead(news, postId, todays) : news,
       );
@@ -322,6 +377,9 @@ export function useMarkRead() {
       );
       client.setQueryData<SavedPosts>(learnKeys.saved, (list) =>
         list ? { posts: markUnread(list.posts, postId) } : list,
+      );
+      client.setQueryData<EarlierPages>(learnKeys.earlier, (earlier) =>
+        earlierWith(earlier, (posts) => markUnread(posts, postId)),
       );
     },
     onSettled: () =>
@@ -342,6 +400,9 @@ function isRead(client: QueryClient, postId: string): boolean {
   const lists = [
     client.getQueryData<Edition>(learnKeys.today)?.posts,
     client.getQueryData<SavedPosts>(learnKeys.saved)?.posts,
+    ...(client
+      .getQueryData<EarlierPages>(learnKeys.earlier)
+      ?.pages.map((page) => page.posts) ?? []),
   ];
   return lists.some((posts) => posts?.some((p) => p.id === postId && p.read));
 }

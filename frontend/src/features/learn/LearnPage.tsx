@@ -4,6 +4,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/cn";
 import {
   useCheckForPosts,
+  useEarlierPosts,
   useLearnToday,
   useMarkSeen,
   useSavedPosts,
@@ -72,7 +73,7 @@ const ruled =
 const NONE: ReadonlySet<string> = new Set();
 
 const FOOTNOTE =
-  "Tailr writes every summary and explainer from the original sources; each title links to its source. Posts you don't save are gone after 14 days.";
+  "Tailr writes every summary and explainer from the original sources; each title links to its source. Posts you don't save are gone after 7 days.";
 
 /**
  * Learn: a personal daily edition of AI news worth your time, printed like a zine. Each
@@ -90,7 +91,11 @@ export function LearnPage() {
   const settingsId = useId();
 
   const edition = today.data;
+  const setup = edition?.state === "needs_setup";
+  const earlier = useEarlierPosts(edition !== undefined && !setup);
   const posts = edition?.state === "ready" ? edition.posts : [];
+  const earlierPosts = earlier.data?.pages.flatMap((page) => page.posts) ?? [];
+  const listed = [...posts, ...earlierPosts];
   const seenNew = useNewIds(posts);
   // On the first visit of the day every post is new; marking them all says nothing.
   const newIds = seenNew.size < posts.length ? seenNew : NONE;
@@ -99,10 +104,13 @@ export function LearnPage() {
     posts.map((post) => post.id).join(","),
   );
   const savedPosts = (saved.data?.posts ?? []).filter((post) => post.saved);
-  const setup = edition?.state === "needs_setup";
   // A filter whose posts have all gone shows everything again.
-  const label = filter && posts.some((p) => p.label === filter) ? filter : null;
-  const shown = label ? posts.filter((post) => post.label === label) : posts;
+  const label =
+    filter && listed.some((p) => p.label === filter) ? filter : null;
+  const withLabel = (list: Post[]) =>
+    label ? list.filter((post) => post.label === label) : list;
+  const shown = withLabel(posts);
+  const shownEarlier = withLabel(earlierPosts);
 
   const openSettings = () => {
     setSettingsFocus(true);
@@ -119,24 +127,9 @@ export function LearnPage() {
     button?.focus();
   };
 
-  const todayList = () => {
-    if (today.isPending) return <Loading />;
-    if (!edition)
-      return (
-        <div role="alert" className="py-8">
-          <p className="text-pin">
-            {today.error?.message ?? "Something went wrong. Try again."}
-          </p>
-          <Button
-            className="mt-4"
-            loading={today.isFetching}
-            onClick={() => void today.refetch()}
-          >
-            Try again
-          </Button>
-        </div>
-      );
-    if (edition.state === "building")
+  /** Where today's edition stands, when it has no posts to show yet (or any more). */
+  const todayNote = () => {
+    if (edition?.state === "building")
       return (
         <p role="status" className="flex items-center gap-3 py-8 text-ink-2">
           <span aria-hidden>
@@ -146,7 +139,7 @@ export function LearnPage() {
           meanwhile.
         </p>
       );
-    if (edition.state === "empty")
+    if (edition?.state === "empty")
       return (
         <Note
           title="Want more on your page?"
@@ -167,11 +160,68 @@ export function LearnPage() {
           the next edition.
         </Note>
       );
+    return null;
+  };
+
+  /** Posts from earlier editions stay listed until they're deleted, a page of days at a time. */
+  const earlierFoot = () => {
+    if (earlier.isError)
+      return (
+        <p role="alert" className="mt-8 text-[0.9375rem] text-pin">
+          Earlier posts didn't load.{" "}
+          <button
+            type="button"
+            className="underline underline-offset-4"
+            onClick={() => void earlier.refetch()}
+          >
+            Try again
+          </button>
+        </p>
+      );
+    if (!earlier.hasNextPage) return null;
     return (
-      <EditionList
-        sections={editionSections(shown, { filtered: label !== null })}
-        newIds={newIds}
-      />
+      <Button
+        variant="secondary"
+        className="mt-8"
+        loading={earlier.isFetchingNextPage}
+        onClick={() => void earlier.fetchNextPage()}
+      >
+        Show earlier posts
+      </Button>
+    );
+  };
+
+  const todayList = () => {
+    if (today.isPending) return <Loading />;
+    if (!edition)
+      return (
+        <div role="alert" className="py-8">
+          <p className="text-pin">
+            {today.error?.message ?? "Something went wrong. Try again."}
+          </p>
+          <Button
+            className="mt-4"
+            loading={today.isFetching}
+            onClick={() => void today.refetch()}
+          >
+            Try again
+          </Button>
+        </div>
+      );
+    return (
+      <>
+        {todayNote()}
+        {shown.length + shownEarlier.length > 0 && (
+          <EditionList
+            sections={editionSections(shown, {
+              filtered: label !== null,
+              earlier: shownEarlier,
+            })}
+            newIds={newIds}
+          />
+        )}
+        {earlierFoot()}
+      </>
     );
   };
 
@@ -236,10 +286,10 @@ export function LearnPage() {
               }}
             />
             <div className={cn(ruled, "min-h-4")}>
-              {tab === "today" && posts.length > 0 ? (
+              {tab === "today" && listed.length > 0 ? (
                 <LabelFilter
-                  posts={posts}
-                  shown={shown}
+                  posts={listed}
+                  shown={[...shown, ...shownEarlier]}
                   active={label}
                   onChange={setFilter}
                 />

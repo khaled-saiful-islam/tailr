@@ -132,10 +132,10 @@ picks from before it is built (first step of the plan), as was done for the fold
   it scores as a big update for the person's profession. My call: at most 2 per day per
   person. Each one rings the bell (existing notifications, a new kind such as
   `learn.big_update`).
-- Editions replace each other. A post is never shown twice, earlier editions are not
-  browsable (that would become a feed), and **Save** is how you keep something. My call.
-  Unsaved posts are deleted after 14 days, like jobs, so they can still be reached from a
-  notification for that long.
+- A post is never shown twice. 2026-12-20 (user feedback: read posts vanished the next
+  day): earlier editions' posts stay on the page with their read marks until they are
+  deleted, in today's sections after today's posts, a page of whole days at a time.
+  **Save** keeps a post for good; unsaved posts are deleted 7 days after they were found.
 
 ### Settings
 

@@ -33,6 +33,10 @@ API: [`2026-12-16-learn-api-contract.md`](../superpowers/specs/2026-12-16-learn-
   **From blogs and publications** (when the server doesn't say whether it's official),
   **In the news** (web articles), **From the community** (publications, Hacker News) and
   **Research** (papers, or labelled Cutting edge). Empty sections don't show.
+- Posts from earlier editions stay on the page, read marks and all, until they are deleted
+  (a week): each joins its section after today's posts (it never leads), newest day first.
+  They come a page of whole days at a time (at least 20 posts); **Show earlier posts** loads
+  the next page (`GET /learn/earlier`).
 - Each post sits on a dotted rule, with a margin on the left:
   - the source's name, the kind of source (Company blog, Publication, GitHub, Model hub,
     Research paper, Via Hacker News, Web article, or Article when unknown), the day
@@ -174,7 +178,7 @@ API: [`2026-12-16-learn-api-contract.md`](../superpowers/specs/2026-12-16-learn-
      frontend, together. An older worker still writes `learn_posts.links` and the lab, so
      stop it (and any `learn_reassess` run from the older code) before migrating.
 6. **Clean-up** (`learn.clear_old`, daily): unsaved posts leave after `LEARN_RETENTION_DAYS`
-   (14).
+   (7, counted from when the post was found).
 
 Nothing from anyone's CV, settings or topics is sent to a search service: queries come only
 from fixed lists in code (core AI news in `sources/websearch.py`, profession groups in

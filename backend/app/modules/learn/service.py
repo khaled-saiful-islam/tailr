@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import rate_limit
 from app.core.clock import local_today, utcnow, zone
+from app.core.config import get_settings
 from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.modules.auth.models import User
 from app.modules.background.models import BackgroundTask, TaskStatus
@@ -38,6 +39,7 @@ from app.modules.learn.profile_map import keyword_guess
 from app.modules.learn.repository import LearnRepository, PostRow
 from app.modules.learn.schedule import next_edition_at
 from app.modules.learn.schemas import (
+    EarlierOut,
     EditionOut,
     EditionState,
     ExplainerContent,
@@ -57,6 +59,7 @@ REBUILD_EMPTY_AFTER = timedelta(hours=1)
 STALE_WRITING = timedelta(minutes=10)
 PIECES_PER_HOUR = 30
 NEWS_POSTS = 3
+EARLIER_PAGE = 20  # earlier posts come in whole days, at least this many at a time
 EXPLAINER = "explainer"  # the only kind of piece since the 30-minute lab was removed
 EXPLAINER_MINUTES = 5
 WRITE_FAILED = "Something went wrong while writing this. Please try again."
@@ -66,6 +69,19 @@ TASK_TITLE = "Writing a 5-min explainer"
 def is_new(mark: LearnUserPost, seen_at: datetime | None) -> bool:
     """Added after the person last opened Learn (everything, if they never have)."""
     return seen_at is None or mark.added_at > seen_at
+
+
+def whole_days(days: list[tuple[date, int]], size: int) -> list[date]:
+    """The first days (newest first) that together hold at least `size` posts, or all of
+    them. A day is never split, so a page keeps its edition's order."""
+    picked: list[date] = []
+    total = 0
+    for day, count in days:
+        if total >= size:
+            break
+        picked = [*picked, day]
+        total += count
+    return picked
 
 
 def post_out(row: PostRow, *, new: bool = False) -> PostOut:
@@ -229,6 +245,17 @@ class LearnService:
             unread=sum(1 for r in rows if r[0].read_at is None),
             posts=[post_out(r, new=is_new(r[0], row.seen_at)) for r in top],
         )
+
+    async def earlier(self, user: User, before: date | None = None) -> EarlierOut:
+        """What earlier editions showed, read marks and all, for as long as posts are kept:
+        whole days, newest first. `before` (the last page's `next`) asks for older days."""
+        today = local_today(user.timezone)
+        since = today - timedelta(days=get_settings().learn_retention_days)
+        days = await self.repo.earlier_days(user.id, since, min(before or today, today))
+        picked = whole_days(days, EARLIER_PAGE)
+        rows = await self.repo.posts_on(user.id, picked)
+        more = len(picked) < len(days)
+        return EarlierOut(posts=[post_out(row) for row in rows], next=picked[-1] if more else None)
 
     async def seen(self, user: User) -> None:
         """They've opened Learn: what's there now is no longer new. No settings: nothing to do."""

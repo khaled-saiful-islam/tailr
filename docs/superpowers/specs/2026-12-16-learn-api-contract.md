@@ -1,4 +1,4 @@
-# Learn: API contract (v1, with v2 and v3 additions below)
+# Learn: API contract (v1, with v2, v3 and v4 additions below)
 
 Shared by the backend and frontend builds. Design: `2026-12-16-learn-page-design.md`.
 All routes under `/api/v1/learn`, signed-in only (`CurrentUser`), JSON, existing error envelope.
@@ -170,3 +170,13 @@ ExplainerContent {
 - Labs are gone: `kind: "lab"` is a 422, `learn.lab` work no longer exists, and the
   frontend sends `/learn/{post_id}/lab` to the explainer. Stored labs and old-shape
   explainers were deleted by migration `c7d2f4a8e915`.
+
+## v4 addition (2026-12-20: earlier posts stay listed)
+
+| Method & path | Body | Returns | Notes |
+|---|---|---|---|
+| `GET /learn/earlier?before=YYYY-MM-DD` | | `{ posts: PostOut[], next: date \| null }` | What editions before today showed (not put aside), read marks and all, back `learn_retention_days` (7). Whole days, newest first, each in its edition's order, at least 20 posts a page. `before` is the last page's `next`; `next` is null when there are no older days. Never builds. |
+
+- The page adds these posts to today's sections, after today's posts; they never lead.
+  Read, Save and "Not for me" update them in place like today's.
+- `LEARN_RETENTION_DAYS` is now 7 (was 14).

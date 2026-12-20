@@ -7,9 +7,18 @@ import { fakeServer, renderWithClient } from "./helpers";
 afterEach(() => vi.unstubAllGlobals());
 
 const savedEmpty = { body: { posts: [] } };
+const earlierNone = { body: { posts: [], next: null } };
 
-function serve(today: object, saved: object = savedEmpty) {
-  return fakeServer({ "GET /today": { body: today }, "GET /saved": saved });
+function serve(
+  today: object,
+  saved: object = savedEmpty,
+  earlier: Parameters<typeof fakeServer>[0][string] = earlierNone,
+) {
+  return fakeServer({
+    "GET /today": { body: today },
+    "GET /saved": saved,
+    "GET /earlier": earlier,
+  });
 }
 
 const heading = () => screen.getByRole("heading", { level: 1 });
@@ -305,5 +314,72 @@ describe("the label filters", () => {
     renderWithClient(<LearnPage />);
     await screen.findByText("Post a");
     expect(screen.queryByText("New")).not.toBeInTheDocument();
+  });
+});
+
+describe("earlier posts", () => {
+  const rowOf = (title: string) =>
+    screen
+      .getByRole("heading", { name: new RegExp(`^${title}`) })
+      .closest("li")!;
+
+  it("stay on the page below today's, read marks and all", async () => {
+    serve(
+      edition({ posts: [post("t", { title: "Today's post" })] }),
+      savedEmpty,
+      {
+        body: {
+          posts: [
+            post("e", { title: "Read yesterday", read: true }),
+            post("f", { title: "Skipped yesterday" }),
+          ],
+          next: null,
+        },
+      },
+    );
+    renderWithClient(<LearnPage />);
+    await screen.findByText("Read yesterday");
+    const list = within(screen.getByRole("tabpanel"))
+      .getAllByRole("heading", { level: 3 })
+      .map((h) => h.textContent?.replace(/ \(.*\)$/, ""));
+    expect(list).toEqual([
+      "Today's post",
+      "Read yesterday",
+      "Skipped yesterday",
+    ]);
+    expect(
+      within(rowOf("Read yesterday")).getByText("Read"),
+    ).toBeInTheDocument();
+    expect(
+      within(rowOf("Skipped yesterday")).queryByText("Read"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Show earlier posts" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("come a page at a time", async () => {
+    const user = userEvent.setup();
+    const pages = [
+      { posts: [post("e1", { title: "From yesterday" })], next: "2026-12-15" },
+      { posts: [post("e2", { title: "From two days ago" })], next: null },
+    ];
+    let page = 0;
+    const server = serve(edition({ posts: [] }), savedEmpty, () => ({
+      body: pages[page++],
+    }));
+    renderWithClient(<LearnPage />);
+    await screen.findByText("From yesterday");
+    expect(screen.queryByText("From two days ago")).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Show earlier posts" }),
+    );
+    await screen.findByText("From two days ago");
+    const asked = server.fetchMock.mock.calls.map(([url]) => String(url));
+    expect(asked).toContain("/api/v1/learn/earlier?before=2026-12-15");
+    expect(
+      screen.queryByRole("button", { name: "Show earlier posts" }),
+    ).not.toBeInTheDocument();
   });
 });

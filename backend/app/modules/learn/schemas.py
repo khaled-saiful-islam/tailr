@@ -113,6 +113,14 @@ class EditionOut(BaseModel):
     settings: LearnSettingsOut
 
 
+class EarlierOut(BaseModel):
+    """What earlier editions showed, newest day first. `next` is the day to ask for the
+    days before (`?before=`); none when there are no more."""
+
+    posts: list[PostOut]
+    next: date | None
+
+
 class LearnNewsOut(BaseModel):
     """For Home and the menu badge: today's edition at a glance. Never starts a build."""
 

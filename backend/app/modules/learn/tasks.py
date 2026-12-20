@@ -48,7 +48,7 @@ async def big_updates() -> int:
 
 @broker.task(task_name="learn.clear_old", schedule=[{"cron": "23 4 * * *"}])
 async def clear_old() -> int:
-    """Unsaved posts older than 14 days are deleted, like jobs."""
+    """Unsaved posts older than `learn_retention_days` (a week) are deleted."""
     async with session_scope() as db:
         removed = await LearnRepository(db).clear_old(utcnow(), get_settings().learn_retention_days)
     log.info("learn_posts_cleared", removed=removed)
