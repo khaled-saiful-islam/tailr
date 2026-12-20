@@ -505,7 +505,9 @@ async def test_post_audio_is_made_once_then_served_from_the_cache(
 
     spoken = ai.calls_for("learn.audio")
     assert [c.kind for c in spoken] == ["speech"]
-    assert spoken[0].messages[0]["input"] == audio.post_text(post["title"], post["summary"])
+    # The summary alone: the title is on the screen, and the summary says what it's about.
+    assert spoken[0].messages[0]["input"] == audio.post_text(post["summary"])
+    assert post["title"] not in spoken[0].messages[0]["input"]
     # Mentora's warm female voice, at the calmest pace ILMU allows (about 155 a minute).
     assert spoken[0].messages[0]["voice"] == "voice_1"
     assert spoken[0].messages[0]["speed"] == 0.8

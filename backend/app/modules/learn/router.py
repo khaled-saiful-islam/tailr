@@ -158,7 +158,7 @@ def _audio(data: bytes, request: Request) -> Response:
 async def post_audio(
     post_id: uuid.UUID, request: Request, user: CurrentUser, db: DbSession
 ) -> Response:
-    """The post's title and summary read aloud (MP3)."""
+    """The post's summary read aloud (MP3)."""
     return _audio(await LearnService(db).post_audio(user, post_id), request)
 
 

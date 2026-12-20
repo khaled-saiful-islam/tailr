@@ -88,7 +88,7 @@ Picked for a Staff Nurse who uses AI at work. Next edition tomorrow 7:00 am.
 
 BIG UPDATE · JUST RELEASED                         Example source · 2 hours ago
 A new free AI model that reads medical images
-▶ 0:45  Three plain lines: what it is, what changed, why it matters.
+▶ 0:45  Three or four plain lines: the gist of the post, with its important facts.
 Why you: 4 of the jobs you want mention AI tools for patient records
 [ 5-min explainer ]  [ 30-min lab ]                     Save   Not for me
 ──────────────────────────────────────────────────────────────────────────
@@ -104,8 +104,9 @@ picks from before it is built (first step of the plan), as was done for the fold
 - **Label**: one of the five, as an index tab. **Big update** is a second mark, only on
   posts added during the day.
 - **Title**, **source and date** (always shown, always linking out to the original).
-- **Summary**: three plain sentences at the person's level, in their language, written once
-  and shared. **▶ play** reads the summary aloud.
+- **Summary**: three or four plain sentences at the person's level, in their language: the
+  gist of the post with its important facts, written once and shared. **▶ play** reads the
+  summary aloud, without the title.
 - **Why you**: one line. Preferred: a link to the jobs they want ("7 of the jobs you want ask
   for LLM APIs"), from job-ad skill counts. Fallback: their topic ("Because you follow
   spreadsheets"). Never a vague "Recommended for you".

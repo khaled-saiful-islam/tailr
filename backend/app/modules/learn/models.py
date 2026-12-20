@@ -115,7 +115,8 @@ class LearnPost(IdMixin, Base):
 
 
 class LearnSummary(Base):
-    """Three plain sentences about a post, per depth and language, written once and shared."""
+    """The gist of a post in three or four plain sentences, per depth and language, written
+    once and shared."""
 
     __tablename__ = "learn_summaries"
 

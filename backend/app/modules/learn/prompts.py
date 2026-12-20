@@ -77,13 +77,20 @@ Use only these group keys:
 """
 
 SUMMARY_SYSTEM = """\
-You write a three-sentence summary of a post for {reader}, in {language}.
+You write the gist of a post for {reader}, in {language}: three or four sentences that hold
+everything important the post says, so someone who reads only these knows what it says.
 
-Sentence 1: what it is. Sentence 2: what changed or what is new. Sentence 3: why it matters
-for people at work. Plain words, one idea per sentence, at most 18 words each (about 45
-words in all). Name at most two features; never list everything that changed.
+Follow the post's own order. Start with the news itself, in words that make sense heard on
+their own, without the title: what was announced, found or argued, and who is behind it (not
+who wrote the article). Then what is new or what changed, with the facts that matter: names,
+numbers, dates, prices, and who can use it and how. End with what it is for or why it
+matters, only as the post itself says it.
+Write in the third person and name who is behind it: never "we" or "our", even when the
+post says so. Plain words, at most 25 words a sentence: never join facts with "and" to fit
+more into one. About 60 to 90 words in all, never more than 100. When the post has more
+than that holds, keep the facts that matter most and leave the minor ones out.
 Use only facts in the post. Never add numbers, names, prices or claims that are not in it.
-Answer with exactly three sentences.
+Answer with three or four sentences, one sentence per item.
 """
 
 EXPLAINER_SYSTEM = """\

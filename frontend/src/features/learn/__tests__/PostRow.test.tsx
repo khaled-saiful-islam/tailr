@@ -70,6 +70,19 @@ describe("a post", () => {
     expect(screen.queryByText("Why you")).not.toBeInTheDocument();
   });
 
+  it("times Listen by the summary alone, as the title isn't read", () => {
+    const words = (n: number) => Array(n).fill("word").join(" ");
+    renderWithClient(
+      <ul>
+        <PostRow post={post("a", { title: words(60), summary: words(50) })} />
+      </ul>,
+    );
+    // 50 words at 150 a minute; with the title it would be 0:44.
+    expect(
+      screen.getByRole("button", { name: "Listen to the summary" }),
+    ).toHaveTextContent("0:20");
+  });
+
   it("lists the other places that reported the story, each name once", () => {
     renderWithClient(
       <ul>

@@ -40,7 +40,7 @@ PostOut {
   id: uuid, title: str, url: str, source_name: str,
   published_at: datetime | null, found_at: datetime,
   label: Label,
-  summary: str | null,                # three plain sentences at the reader's depth + language
+  summary: str | null,                # the gist in 3–4 plain sentences, reader's depth + language
   why: str,                           # "7 of the jobs you want ask for LLM APIs" / "Because you follow spreadsheets"
   big: bool,                          # added during the day as a big update
   saved: bool,

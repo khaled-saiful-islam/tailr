@@ -45,7 +45,10 @@ API: [`2026-12-16-learn-api-contract.md`](../superpowers/specs/2026-12-16-learn-
   - once read: the title printed lighter with a teal check, the label gone quiet, and a
     **Read** stamp in the margin (it replaces **New**)
   - the title, linking to the original
-  - a three-sentence summary with **Listen**: Tailr's server reads it aloud with ILMU's
+  - a summary of three or four sentences, the gist of the post with its important facts
+    (names, numbers, dates, prices, who can use it), in the post's own order. Its first
+    sentence says what it is and who made it, so it makes sense heard without the title.
+    **Listen** reads the summary alone, not the title: Tailr's server reads it with ILMU's
     warm female voice, the one Mentora uses (`LEARN_TTS_VOICE`, default voice_1), at a calm
     pace (`LEARN_TTS_SPEED`, 0.8, about 155 words a minute) with a breath between
     sentences, cached so each one is made once. Code-like words are
@@ -202,6 +205,13 @@ AI call per post on the shared budget; safe to run again).
   `docker compose exec backend python -m app.scripts.learn_reassess --repair --days 7`
   (no AI call for posts that have an embedding; safe to run again). Editions built before
   keep what they show.
+
+Summaries are written once per post and kept. After the way they are written changes (the
+prompt in `prompts.py`, or `SENTENCES` in `summaries.py`), write the stored ones again:
+`docker compose exec backend python -m app.scripts.learn_summaries` (one AI call per stored
+summary on the shared budget; a summary that can't be written again keeps its old text;
+each post's audio is made again from the new text). Bump `READING` in `audio.py` whenever
+what is read aloud changes.
 
 ### One story, one post
 

@@ -270,7 +270,7 @@ class LearnService:
         mark.read_at = mark.read_at or utcnow()
 
     async def post_audio(self, user: User, post_id: uuid.UUID) -> bytes:
-        """ "{title}. {summary}" read aloud, in the depth and language they were shown it."""
+        """The post's summary read aloud, in the depth and language they were shown it."""
         mark = await self._mark(user, post_id)
         post = await self.db.get(LearnPost, post_id)
         summary = await self.db.scalar(
@@ -283,7 +283,7 @@ class LearnService:
         if post is None or mark.dismissed_at is not None or not summary:
             raise NotFoundError("There's nothing to read aloud for this one yet.")
         key = audio.post_key(post_id, mark.depth, mark.language)
-        text = audio.post_text(post.title, summary)
+        text = audio.post_text(summary)
         return await audio.speak(self.db, user.id, key=key, post_id=post_id, text=text)
 
     async def piece_audio(self, user: User, piece_id: uuid.UUID) -> bytes:

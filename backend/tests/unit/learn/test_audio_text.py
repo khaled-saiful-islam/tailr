@@ -1,4 +1,4 @@
-"""What gets read aloud: only post titles, summaries and explainers."""
+"""What gets read aloud: only post summaries and explainers."""
 
 from __future__ import annotations
 
@@ -23,22 +23,22 @@ def _content(**changes: object) -> ExplainerContent:
     return ExplainerContent(**{**values, **changes})  # type: ignore[arg-type]
 
 
-def test_post_text_is_the_title_then_the_summary() -> None:
-    assert post_text("OpenAI ships GPT-6", "It has an agents API.") == (
-        "OpenAI ships GPT 6.\n\nIt has an agents API."
+def test_post_text_is_the_summary_alone_without_the_title() -> None:
+    assert post_text("OpenAI shipped GPT-6. It has an agents API.") == (
+        "OpenAI shipped GPT 6.\n\nIt has an agents API."
     )
 
 
 def test_each_sentence_gets_a_breath_after_it() -> None:
     # A blank line makes the voice pause a little longer than after a full stop alone.
-    assert post_text("Title", "One. Two? Three! Version 2.1 is out.") == (
-        "Title.\n\nOne.\n\nTwo?\n\nThree!\n\nVersion 2.1 is out."
+    assert post_text("One. Two? Three! Version 2.1 is out.") == (
+        "One.\n\nTwo?\n\nThree!\n\nVersion 2.1 is out."
     )
 
 
 def test_post_text_does_not_double_the_punctuation() -> None:
-    assert post_text("Is this the end?", "No.") == "Is this the end?\n\nNo."
-    assert post_text("  Spaced   title  ", " A  summary. ") == "Spaced title.\n\nA summary."
+    assert post_text("Is this the end? No.") == "Is this the end?\n\nNo."
+    assert post_text(" A  summary ") == "A summary."
 
 
 def test_explainer_text_reads_like_the_page_from_the_gist_to_the_terms() -> None:
@@ -95,6 +95,6 @@ def test_big_version_parts_stay_as_digits() -> None:
 
 
 def test_post_text_is_speakable() -> None:
-    assert post_text("anthropic-sdk-python v2.21.0", "Adds `id` fields.") == (
-        "anthropic sdk python version two point twenty-one point zero.\n\nAdds id fields."
+    assert post_text("anthropic-sdk-python v2.21.0 adds `id` fields.") == (
+        "anthropic sdk python version two point twenty-one point zero adds id fields."
     )

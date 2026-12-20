@@ -66,7 +66,7 @@ export function PostActions({
           src={postAudioUrl(post.id)}
           title={post.title}
           what="the summary"
-          duration={listenTime(`${post.title} ${post.summary}`)}
+          duration={listenTime(post.summary)}
           onPlay={onRead}
         />
       )}

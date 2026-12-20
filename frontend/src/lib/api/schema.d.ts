@@ -1276,7 +1276,7 @@ export interface paths {
         };
         /**
          * Post Audio
-         * @description The post's title and summary read aloud (MP3).
+         * @description The post's summary read aloud (MP3).
          */
         get: operations["post_audio_api_v1_learn_posts__post_id__audio_get"];
         put?: never;

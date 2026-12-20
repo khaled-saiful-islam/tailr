@@ -1,6 +1,8 @@
 """Read-aloud audio: what is read, made once, cached, shared.
 
-Only post titles, summaries and explainers are sent to text to speech; nothing from a CV.
+Only post summaries and explainers are sent to text to speech; nothing from a CV. A post's
+summary is read without its title: the title is on the screen, and the summary says what
+it's about.
 Cache hits are free; new audio counts against 60 an hour per person.
 
 ILMU's voice is trained mostly on Malaysian speech. Prose comes out in good English, but
@@ -31,7 +33,8 @@ LIMIT_MESSAGE = "That's a lot of audio for one hour. Try again a little later."
 ENDINGS = (".", "!", "?", "…")
 # Part of every cache key: change it when what is read (or how) changes, so old audio is
 # made again instead of reused. r4: speakable text, a set pace, a breath between sentences.
-READING = "r4"
+# r5: a post's summary without its title, and summaries of three or four sentences.
+READING = "r5"
 # A blank line between sentences: the voice pauses a little longer than at a full stop
 # alone, which keeps a calm pace without sounding flat.
 BREATH = "\n\n"
@@ -110,9 +113,9 @@ def _join(parts: list[str]) -> str:
     return BREATH.join(_SENTENCE_END.sub(BREATH, text) for text in sentences if text)
 
 
-def post_text(title: str, summary: str) -> str:
-    """ "{title}. {summary}" as one natural read."""
-    return _join([title, summary])
+def post_text(summary: str) -> str:
+    """The post's summary as one natural read; the title is on the screen, not read."""
+    return _join([summary])
 
 
 def explainer_text(title: str, content: ExplainerContent) -> str:
