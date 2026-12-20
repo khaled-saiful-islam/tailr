@@ -205,7 +205,10 @@ export function editionDate(edition: Edition, now = new Date()): string {
 }
 
 /** "Published today", "Published yesterday", "Found 16 Dec": a post's day in its margin. */
-export function postDay(post: Post, now = new Date()): string {
+export function postDay(
+  post: Pick<Post, "published_at" | "found_at">,
+  now = new Date(),
+): string {
   const verb = post.published_at ? "Published" : "Found";
   const at = new Date(post.published_at ?? post.found_at);
   if (Number.isNaN(at.getTime())) return verb;

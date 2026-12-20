@@ -51,6 +51,11 @@ const LearnPage = lazy(() =>
     default: m.LearnPage,
   })),
 );
+const ChatPage = lazy(() =>
+  import("@/features/learn/chat/ChatPage").then((m) => ({
+    default: m.ChatPage,
+  })),
+);
 const PiecePage = lazy(() =>
   import("@/features/learn/PiecePage").then((m) => ({
     default: m.PiecePage,
@@ -181,6 +186,14 @@ const routes: RouteObject[] = [
         element: (
           <Page>
             <LearnPage />
+          </Page>
+        ),
+      },
+      {
+        path: "daily-read/:postId/chat",
+        element: (
+          <Page>
+            <ChatPage />
           </Page>
         ),
       },

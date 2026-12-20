@@ -291,6 +291,38 @@ shared name stops meaning one story (two NYC schools stories 0.7499, two Colorad
 stories 0.7471). Recaps can sit lower still (AINews on Claude Conjectures 0.673); those stay
 two posts.
 
+## Chat about a post
+
+Design: [`2026-12-20-daily-read-chat-design.md`](../superpowers/specs/2026-12-20-daily-read-chat-design.md).
+
+A post's "Ask" action (or "Your chat", once there is one) and the explainer page's "Ask about
+this post" open `/daily-read/:postId/chat`. One chat per person and post; the first question
+creates it and saves the post. The Chats tab lists chats newest first by last question.
+
+- **Answers** are written in the worker (`learn.chat_answer`) by the model with two tools,
+  `search_web` and `read_page` (`backend/app/modules/learn/chat/`). The post is source [1];
+  each page read becomes the next number, and the answer cites them as [n]. Per question: up
+  to 3 searches, 4 page reads and 8 model turns (the last has no tools). The last 6 finished
+  exchanges are sent as history. The model is told the person's field, depth and language
+  only, never their name or CV, and searches carry only the model's query.
+- **Live:** each answer's steps and text go to a Redis stream (`learn:chat:live:{id}`, kept
+  10 minutes); `GET /learn/chat-answers/{id}/live` sends them as server-sent events, replaying
+  from the start or after `Last-Event-ID`. A finished answer is sent from the database. An
+  answer still writing after 10 minutes counts as failed.
+- **Limits:** `LEARN_CHAT_QUESTIONS_DAILY` (20) questions per person in a 24-hour window
+  from the first; "Start over" doesn't give them back. Each question also counts against the
+  person's AI allowance.
+- **Search share:** chat has its own counter (`learn:chat:searches:{date}`) and searches only
+  while it has run fewer than `LEARN_CHAT_SEARCH_DAILY_CAP` (100) today and today's searches,
+  plus Daily Read's planned searches still to run today, plus `LEARN_CHAT_SEARCH_RESERVE`
+  (30), stay within `LEARN_SEARCH_DAILY_CAP` (300). Results are cached a day per query.
+  Past that, answers come from the post and pages already read, and say search is used up.
+- **Retention:** `clear_old` keeps any post with a chat. "Not for me" hides the post from
+  the feed but keeps its chat; only "Start over" deletes a chat's messages.
+- **Starters:** 4 questions per post, depth and language (`learn.chat_starters`), shared;
+  until written, a new chat shows four general ones.
+- **AI purposes:** `learn.chat`, `learn.chat.follow_ups`, `learn.chat.starters`.
+
 ## Settings
 
 See `.env.example`, which documents each setting:
@@ -305,6 +337,8 @@ See `.env.example`, which documents each setting:
 - `LEARN_SEARCH_DAILY_CAP`, `LEARN_SEARCH_QUERIES_PER_GROUP`
 - `LEARN_TTS_MODEL`, `LEARN_TTS_VOICE`, `LEARN_TTS_SPEED`
 - `LEARN_REFRESH_MIN_MINUTES`, `LEARN_REFRESH_MAX`
+- `LEARN_CHAT_QUESTIONS_DAILY`, `LEARN_CHAT_SEARCH_DAILY_CAP`, `LEARN_CHAT_SEARCH_RESERVE`,
+  `LEARN_CHAT_PAGE_CHARS`
 
 To fill Learn right away locally: `make learn-now`. It collects, reads and builds today's
 editions for everyone, using the real sources and AI.
@@ -323,6 +357,8 @@ editions for everyone, using the real sources and AI.
   - fixtures in `tests/fixtures/learn/`
 - Frontend: `src/features/learn/__tests__/`. `src/features/learn/contract.ts` fails to compile
   if the generated API schema stops matching Learn's types.
+- Chat: `tests/unit/ai/`, `tests/unit/learn/test_chat_*.py`, `tests/integration/test_learn_chat_*.py`,
+  `src/features/learn/chat/__tests__/` and `e2e/tests/learn-chat.spec.ts`.
 - E2E: `e2e/tests/learn.spec.ts` covers the edition, Save, the Saved tab, the settings, the
   explainer page and its post's read mark, old lab links, Home's Learn panel and axe checks.
 

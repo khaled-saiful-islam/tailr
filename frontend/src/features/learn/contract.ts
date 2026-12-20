@@ -12,6 +12,7 @@ import type {
   ProfessionGroup,
   SavedPosts,
 } from "./types";
+import type { AnswerStarted, Chat, Chats } from "./chat/types";
 
 type Schemas = components["schemas"];
 type Fits<A, B> = [A] extends [B] ? true : false;
@@ -25,4 +26,8 @@ export type LearnContractChecks = [
   Expect<Fits<Schemas["LearnSettingsOut"], LearnSettings>>,
   Expect<Fits<Schemas["ProfessionGroupOut"], ProfessionGroup>>,
   Expect<Fits<LearnSettingsUpdate, Schemas["LearnSettingsUpdate"]>>,
+  Expect<Fits<Schemas["ChatOut"], Chat>>,
+  Expect<Fits<Schemas["ChatsOut"], Chats>>,
+  Expect<Fits<Schemas["AnswerStartedOut"], AnswerStarted>>,
+  Expect<Fits<{ text: string }, Schemas["AskIn"]>>,
 ];

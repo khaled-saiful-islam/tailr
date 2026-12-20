@@ -27,6 +27,7 @@ from tenacity import (
 
 from app.ai.models import AiRun
 from app.ai.schema import strict_json_schema
+from app.ai.stream import TextSink, Turn, read_stream
 from app.core.clock import utcnow
 from app.core.config import get_settings
 from app.core.db import session_scope
@@ -64,6 +65,19 @@ class AIClient(Protocol):
         temperature: float = 0.2,
         max_tokens: int = 4000,
     ) -> T: ...
+
+    async def converse(
+        self,
+        messages: list[Message],
+        *,
+        tools: list[dict[str, Any]],
+        purpose: str,
+        user_id: uuid.UUID | None,
+        on_text: TextSink,
+        model: str | None = None,
+        temperature: float = 0.3,
+        max_tokens: int = 1500,
+    ) -> Turn: ...
 
     async def embed(
         self, texts: list[str], *, purpose: str, user_id: uuid.UUID | None = None
@@ -231,6 +245,61 @@ class IlmuClient:
             raise UpstreamError("The AI returned an empty answer. Please try again.")
         await _record(purpose, str(body["model"]), user_id, started, None, status="ok")
         return response.content
+
+    async def converse(
+        self,
+        messages: list[Message],
+        *,
+        tools: list[dict[str, Any]],
+        purpose: str,
+        user_id: uuid.UUID | None,
+        on_text: TextSink,
+        model: str | None = None,
+        temperature: float = 0.3,
+        max_tokens: int = 1500,
+    ) -> Turn:
+        """One streamed turn of a chat that may call `tools`: its text goes to `on_text` as
+        it's written. Metered like every call; no retries once the answer has started."""
+        if not self.settings.llm_api_key:
+            raise UpstreamError(
+                "AI is not configured yet. Add LLM_API_KEY to .env.", code="ai_not_configured"
+            )
+        body: dict[str, Any] = {
+            "model": model or self.settings.llm_model,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "stream": True,
+            "stream_options": {"include_usage": True},
+        }
+        if tools:
+            body |= {"tools": tools, "tool_choice": "auto"}
+        estimate = _estimate(body)
+        reserved = await reserve(user_id, estimate) if user_id is not None else 0
+        started = time.perf_counter()
+        try:
+            async with (
+                self._gate,
+                self._http.stream("POST", "/chat/completions", json=body) as response,
+            ):
+                response.raise_for_status()
+                turn, usage = await read_stream(response.aiter_lines(), on_text)
+        except httpx.HTTPError as error:
+            await _record(
+                purpose, body["model"], user_id, started, None, status="error", error=str(error)
+            )
+            log.warning(
+                "ai_call_failed", purpose=purpose, model=body["model"], error=str(error)[:300]
+            )
+            raise UpstreamError(
+                "The AI service didn't answer. Please try again shortly."
+            ) from error
+        finally:
+            if user_id is not None:
+                await release(user_id, reserved)
+        usage = usage or {"prompt_tokens": estimate, "completion_tokens": 0}
+        await _record(purpose, body["model"], user_id, started, usage, status="ok")
+        return turn
 
     async def aclose(self) -> None:
         await self._http.aclose()

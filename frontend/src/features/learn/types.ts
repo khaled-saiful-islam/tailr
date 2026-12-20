@@ -76,6 +76,8 @@ export interface Post {
   /** They opened its explainer or the original, or listened to it. */
   read: boolean;
   saved: boolean;
+  /** They've asked about it (its chat may have been started over since). */
+  has_chat: boolean;
   /** The same story elsewhere; the official source is `url`. */
   other_sources: SourceLink[];
 }

@@ -383,3 +383,120 @@ describe("earlier posts", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe("the Chats tab", () => {
+  const at = (hours: number, minutes: number, daysAgo = 0) => {
+    const day = new Date();
+    day.setDate(day.getDate() - daysAgo);
+    day.setHours(hours, minutes, 0, 0);
+    return day.toISOString();
+  };
+  const row = (id: string, over: object) => ({
+    id: `chat-${id}`,
+    post: {
+      id,
+      title: `Post ${id}`,
+      url: `https://example.org/${id}`,
+      source_name: "The Observer",
+      published_at: null,
+      found_at: "2026-12-16T07:00:00Z",
+    },
+    questions: 1,
+    last_question: "What is it?",
+    last_at: at(9, 0),
+    ...over,
+  });
+
+  it("lists chats newest first, each row opening its chat", async () => {
+    const user = userEvent.setup();
+    const server = serve(edition());
+    server.set("GET /chats", {
+      body: {
+        chats: [
+          row("a", {
+            questions: 2,
+            last_question: "Can I run it?",
+            last_at: at(16, 30),
+          }),
+          row("b", { last_at: at(10, 0, 1) }),
+        ],
+      },
+    });
+    renderWithClient(<LearnPage />);
+    await user.click(await screen.findByRole("tab", { name: /Chats 2/ }));
+    const links = within(screen.getByRole("tabpanel")).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/daily-read/a/chat",
+      "/daily-read/b/chat",
+    ]);
+    expect(links[0]).toHaveTextContent("Post a");
+    expect(links[0]).toHaveTextContent(
+      "The Observer. 2 questions, last today at 16:30",
+    );
+    expect(links[0]).toHaveTextContent("You asked");
+    expect(links[0]).toHaveTextContent("Can I run it?");
+    expect(links[0]).toHaveTextContent("Continue");
+    expect(links[1]).toHaveTextContent(
+      "The Observer. 1 question, last yesterday",
+    );
+  });
+
+  it("deletes a chat once you confirm, and it leaves the list", async () => {
+    const user = userEvent.setup();
+    const server = serve(edition());
+    server.set("GET /chats", { body: { chats: [row("a", {}), row("b", {})] } });
+    server.set("DELETE /chats/chat-a/messages", { status: 204 });
+    renderWithClient(<LearnPage />);
+    await user.click(await screen.findByRole("tab", { name: /Chats 2/ }));
+    await user.click(
+      screen.getByRole("button", { name: "Delete the chat about Post a" }),
+    );
+    const dialog = screen.getByRole("dialog", { name: "Delete this chat?" });
+    expect(dialog).toHaveTextContent(
+      "Your questions and answers about this post will be deleted.",
+    );
+    server.set("GET /chats", { body: { chats: [row("b", {})] } });
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+    await waitFor(() =>
+      expect(server.count("DELETE /chats/chat-a/messages")).toBe(1),
+    );
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole("tabpanel"))
+          .getAllByRole("link")
+          .map((link) => link.getAttribute("href")),
+      ).toEqual(["/daily-read/b/chat"]),
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("keeping a chat deletes nothing", async () => {
+    const user = userEvent.setup();
+    const server = serve(edition());
+    server.set("GET /chats", { body: { chats: [row("a", {})] } });
+    renderWithClient(<LearnPage />);
+    await user.click(await screen.findByRole("tab", { name: /Chats 1/ }));
+    await user.click(
+      screen.getByRole("button", { name: "Delete the chat about Post a" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Keep it" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(server.count("DELETE /chats/chat-a/messages")).toBe(0);
+    expect(
+      within(screen.getByRole("tabpanel")).getAllByRole("link"),
+    ).toHaveLength(1);
+  });
+
+  it("says how to start a chat while there are none", async () => {
+    const user = userEvent.setup();
+    const server = serve(edition());
+    server.set("GET /chats", { body: { chats: [] } });
+    renderWithClient(<LearnPage />);
+    await user.click(await screen.findByRole("tab", { name: /Chats 0/ }));
+    expect(
+      screen.getByText(
+        "Your chats show here. Tap Ask on any post to start one.",
+      ),
+    ).toBeInTheDocument();
+  });
+});

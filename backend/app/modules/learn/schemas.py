@@ -101,6 +101,7 @@ class PostOut(BaseModel):
     saved: bool
     new: bool  # added after the person last opened Learn; never true in Saved
     read: bool  # they opened its explainer or the original, or listened to it
+    has_chat: bool  # they've asked about it (its chat may have been started over)
     other_sources: list[SourceLinkOut]
 
 

@@ -14,6 +14,7 @@ from sqlalchemy.orm import aliased
 from app.modules.brief.models import Match
 from app.modules.jobs.insights import JobInsights
 from app.modules.jobs.models import Job
+from app.modules.learn.chat.models import LearnChat
 from app.modules.learn.models import (
     EditionStatus,
     LearnEdition,
@@ -172,6 +173,11 @@ class LearnRepository:
         )
         return [(up, post, text) for up, post, text in rows.all()]
 
+    async def chatted(self, user_id: uuid.UUID) -> frozenset[uuid.UUID]:
+        """The posts this person has a chat about."""
+        rows = await self.db.execute(select(LearnChat.post_id).where(LearnChat.user_id == user_id))
+        return frozenset(rows.scalars())
+
     async def user_post(self, user_id: uuid.UUID, post_id: uuid.UUID) -> LearnUserPost | None:
         return (
             await self.db.execute(
@@ -303,8 +309,11 @@ class LearnRepository:
         saved = exists().where(
             LearnUserPost.post_id == LearnPost.id, LearnUserPost.saved_at.is_not(None)
         )
+        chatted = exists().where(LearnChat.post_id == LearnPost.id)
         result = await self.db.execute(
-            delete(LearnPost).where(LearnPost.found_at < now - timedelta(days=keep_days), ~saved)
+            delete(LearnPost).where(
+                LearnPost.found_at < now - timedelta(days=keep_days), ~saved, ~chatted
+            )
         )
         await self.db.execute(
             delete(LearnEdition).where(

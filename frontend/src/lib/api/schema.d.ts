@@ -1328,6 +1328,107 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learn/chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chats
+         * @description The person's chats, the one asked in most recently first.
+         */
+        get: operations["chats_api_v1_learn_chats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/posts/{post_id}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chat
+         * @description The chat about a post (none before the first question), with its starters.
+         */
+        get: operations["chat_api_v1_learn_posts__post_id__chat_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/posts/{post_id}/chat/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask
+         * @description Ask a question; the answer is written in the background (follow it live).
+         */
+        post: operations["ask_api_v1_learn_posts__post_id__chat_questions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/chat-answers/{answer_id}/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Follow Answer
+         * @description The answer's steps and text as server-sent events; a reconnect carries on after
+         *     `Last-Event-ID`, or replays from the start.
+         */
+        get: operations["follow_answer_api_v1_learn_chat_answers__answer_id__live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learn/chats/{chat_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Start Over
+         * @description Delete the chat's questions and answers; the questions asked still count today.
+         */
+        delete: operations["start_over_api_v1_learn_chats__chat_id__messages_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -1972,6 +2073,16 @@ export interface components {
             /** Length */
             length: number;
         };
+        /** AnswerStartedOut */
+        AnswerStartedOut: {
+            /**
+             * Chat Id
+             * Format: uuid
+             */
+            chat_id: string;
+            question: components["schemas"]["ChatMessageOut"];
+            answer: components["schemas"]["ChatMessageOut"];
+        };
         /** ApplicationDetail */
         ApplicationDetail: {
             /**
@@ -2109,6 +2220,11 @@ export interface components {
              * @enum {string}
              */
             mode: "replace" | "merge";
+        };
+        /** AskIn */
+        AskIn: {
+            /** Text */
+            text: string;
         };
         /** AskThem */
         AskThem: {
@@ -2281,6 +2397,113 @@ export interface components {
             current_password: string;
             /** New Password */
             new_password: string;
+        };
+        /** ChatMessageOut */
+        ChatMessageOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "question" | "answer";
+            /** Text */
+            text: string;
+            /** Sources */
+            sources: components["schemas"]["ChatSourceOut"][];
+            /** Steps */
+            steps: components["schemas"]["ChatStepOut"][];
+            /** Follow Ups */
+            follow_ups: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "writing" | "done" | "failed";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** ChatOut */
+        ChatOut: {
+            /** Id */
+            id: string | null;
+            post: components["schemas"]["ChatPostOut"];
+            /** Messages */
+            messages: components["schemas"]["ChatMessageOut"][];
+            /** Starters */
+            starters: string[];
+            /** Questions Left */
+            questions_left: number;
+            /** Questions Reset At */
+            questions_reset_at: string | null;
+        };
+        /** ChatPostOut */
+        ChatPostOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /** Source Name */
+            source_name: string;
+            /** Published At */
+            published_at: string | null;
+            /**
+             * Found At
+             * Format: date-time
+             */
+            found_at: string;
+        };
+        /** ChatRowOut */
+        ChatRowOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            post: components["schemas"]["ChatPostOut"];
+            /** Questions */
+            questions: number;
+            /** Last Question */
+            last_question: string;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+        };
+        /** ChatSourceOut */
+        ChatSourceOut: {
+            /** Number */
+            number: number;
+            /** Name */
+            name: string;
+            /** Url */
+            url: string;
+        };
+        /** ChatStepOut */
+        ChatStepOut: {
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Done */
+            done: boolean;
+        };
+        /** ChatsOut */
+        ChatsOut: {
+            /** Chats */
+            chats: components["schemas"]["ChatRowOut"][];
         };
         /** CoachBulletRequest */
         CoachBulletRequest: {
@@ -3808,6 +4031,8 @@ export interface components {
             new: boolean;
             /** Read */
             read: boolean;
+            /** Has Chat */
+            has_chat: boolean;
             /** Other Sources */
             other_sources: components["schemas"]["SourceLinkOut"][];
         };
@@ -6891,6 +7116,150 @@ export interface operations {
                 content: {
                     "audio/mpeg": unknown;
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    chats_api_v1_learn_chats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatsOut"];
+                };
+            };
+        };
+    };
+    chat_api_v1_learn_posts__post_id__chat_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_api_v1_learn_posts__post_id__chat_questions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerStartedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    follow_answer_api_v1_learn_chat_answers__answer_id__live_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                answer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_over_api_v1_learn_chats__chat_id__messages_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

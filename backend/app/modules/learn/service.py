@@ -84,7 +84,9 @@ def whole_days(days: list[tuple[date, int]], size: int) -> list[date]:
     return picked
 
 
-def post_out(row: PostRow, *, new: bool = False) -> PostOut:
+def post_out(
+    row: PostRow, *, new: bool = False, chatted: frozenset[uuid.UUID] = frozenset()
+) -> PostOut:
     mark, post, summary = row
     return PostOut(
         id=post.id,
@@ -102,6 +104,7 @@ def post_out(row: PostRow, *, new: bool = False) -> PostOut:
         saved=mark.saved_at is not None,
         new=new,
         read=mark.read_at is not None,
+        has_chat=post.id in chatted,
         other_sources=[SourceLinkOut(**item) for item in post.other_sources or []],
     )
 
@@ -197,6 +200,7 @@ class LearnService:
         now: datetime,
     ) -> EditionOut:
         rows = await self.repo.edition_posts(user.id, edition.id, edition.built_at)
+        chatted = await self.repo.chatted(user.id)
         # A failed build is retried on a later visit, so it reads as still building.
         state: EditionState = "building"
         if edition.status in (EditionStatus.READY, EditionStatus.EMPTY):
@@ -212,7 +216,9 @@ class LearnService:
             date=edition.local_date,
             picked_for=edition.picked_for or picked_for(title, list(row.groups), row.depth),
             next_edition_at=upcoming,
-            posts=[post_out(item, new=is_new(item[0], row.seen_at)) for item in rows],
+            posts=[
+                post_out(item, new=is_new(item[0], row.seen_at), chatted=chatted) for item in rows
+            ],
             settings=settings,
         )
 
@@ -234,6 +240,7 @@ class LearnService:
         if edition is None or edition.status not in (EditionStatus.READY, EditionStatus.EMPTY):
             return LearnNewsOut(state="building", total=0, unseen=0, unread=0, posts=[])
         rows = await self.repo.edition_posts(user.id, edition.id, edition.built_at)
+        chatted = await self.repo.chatted(user.id)
         fresh = [r for r in rows if is_new(r[0], row.seen_at)]
         fresh.sort(key=lambda r: r[0].added_at, reverse=True)
         top = (fresh + [r for r in rows if r not in fresh])[:NEWS_POSTS]
@@ -243,7 +250,7 @@ class LearnService:
             total=len(rows),
             unseen=len(fresh),
             unread=sum(1 for r in rows if r[0].read_at is None),
-            posts=[post_out(r, new=is_new(r[0], row.seen_at)) for r in top],
+            posts=[post_out(r, new=is_new(r[0], row.seen_at), chatted=chatted) for r in top],
         )
 
     async def earlier(self, user: User, before: date | None = None) -> EarlierOut:
@@ -255,7 +262,11 @@ class LearnService:
         picked = whole_days(days, EARLIER_PAGE)
         rows = await self.repo.posts_on(user.id, picked)
         more = len(picked) < len(days)
-        return EarlierOut(posts=[post_out(row) for row in rows], next=picked[-1] if more else None)
+        chatted = await self.repo.chatted(user.id)
+        return EarlierOut(
+            posts=[post_out(row, chatted=chatted) for row in rows],
+            next=picked[-1] if more else None,
+        )
 
     async def seen(self, user: User) -> None:
         """They've opened Learn: what's there now is no longer new. No settings: nothing to do."""
@@ -298,7 +309,9 @@ class LearnService:
         return await audio.speak(self.db, user.id, key=key, post_id=piece.post_id, text=text)
 
     async def saved(self, user: User) -> SavedOut:
-        return SavedOut(posts=[post_out(row) for row in await self.repo.saved_posts(user.id)])
+        chatted = await self.repo.chatted(user.id)
+        rows = await self.repo.saved_posts(user.id)
+        return SavedOut(posts=[post_out(row, chatted=chatted) for row in rows])
 
     async def update_settings(self, user: User, update: LearnSettingsUpdate) -> LearnSettingsOut:
         row, _ = await self._settings(user)

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import re
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -20,6 +21,7 @@ from typing import Any, TypeVar
 
 from pydantic import BaseModel
 
+from app.ai.stream import TextSink, Turn
 from app.core.errors import UpstreamError
 
 T = TypeVar("T", bound=BaseModel)
@@ -31,6 +33,7 @@ class Call:
     kind: str
     purpose: str
     messages: list[dict[str, Any]] = field(default_factory=list)
+    tools: list[dict[str, Any]] | None = None
 
 
 class FakeAIClient:
@@ -73,6 +76,27 @@ class FakeAIClient:
         self.calls.append(Call("structured", purpose, messages))
         result = self._handler(purpose)(messages, schema)
         return result if isinstance(result, schema) else schema.model_validate(result)
+
+    async def converse(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        tools: list[dict[str, Any]],
+        purpose: str,
+        user_id: uuid.UUID | None,
+        on_text: TextSink,
+        model: str | None = None,
+        temperature: float = 0.3,
+        max_tokens: int = 1500,
+    ) -> Turn:
+        """The handler gets `(messages, tools)` and returns a `Turn` or plain text; the text
+        is streamed to `on_text` a word at a time."""
+        self.calls.append(Call("converse", purpose, list(messages), list(tools)))
+        result = self._handler(purpose)(messages, tools)
+        turn = result if isinstance(result, Turn) else Turn(str(result), ())
+        for word in re.findall(r"\S+\s*", turn.text):
+            await on_text(word)
+        return turn
 
     async def embed(
         self, texts: list[str], *, purpose: str, user_id: uuid.UUID | None = None

@@ -9,6 +9,8 @@ from app.core.config import get_settings
 from app.core.db import session_scope
 from app.core.logging import get_logger
 from app.modules.learn import edition, refresh
+from app.modules.learn.chat import answer as chat
+from app.modules.learn.chat import starters
 from app.modules.learn.repository import LearnRepository
 from app.worker import broker
 
@@ -48,8 +50,24 @@ async def big_updates() -> int:
 
 @broker.task(task_name="learn.clear_old", schedule=[{"cron": "23 4 * * *"}])
 async def clear_old() -> int:
-    """Unsaved posts older than `learn_retention_days` (a week) are deleted."""
+    """Unsaved posts older than `learn_retention_days` (a week) are deleted, except those
+    with a chat."""
     async with session_scope() as db:
         removed = await LearnRepository(db).clear_old(utcnow(), get_settings().learn_retention_days)
     log.info("learn_posts_cleared", removed=removed)
     return removed
+
+
+@broker.task(task_name="learn.chat_answer")
+async def chat_answer(answer_id: str) -> None:
+    """Write one chat answer; it streams live and is saved when done."""
+    await chat.write_answer(uuid.UUID(answer_id))
+
+
+@broker.task(task_name="learn.chat_starters")
+async def chat_starters(post_id: str, depth: str, language: str, user_id: str) -> None:
+    """Starters are optional: a failure leaves the defaults, and the next open tries again."""
+    try:
+        await starters.write_starters(uuid.UUID(post_id), depth, language, uuid.UUID(user_id))
+    except Exception:
+        log.exception("learn_chat_starters_failed", post=post_id)

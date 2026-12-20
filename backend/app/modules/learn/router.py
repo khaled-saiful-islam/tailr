@@ -11,6 +11,7 @@ from fastapi import APIRouter, Request, Response, status
 from app.api.deps import CurrentUser, DbSession
 from app.modules.background.schemas import TaskOut
 from app.modules.learn import refresh
+from app.modules.learn.chat.router import router as chat_router
 from app.modules.learn.schemas import (
     EarlierOut,
     EditionOut,
@@ -172,3 +173,6 @@ async def piece_audio(
 ) -> Response:
     """A ready explainer read aloud (MP3)."""
     return _audio(await LearnService(db).piece_audio(user, piece_id), request)
+
+
+router.include_router(chat_router)

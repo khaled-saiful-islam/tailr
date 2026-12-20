@@ -1,8 +1,9 @@
-import { Ban, Bookmark, Timer } from "lucide-react";
+import { Ban, Bookmark, MessageCircle, Timer } from "lucide-react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import { cn } from "@/lib/cn";
 import { piecePath, postAudioUrl, useNotForMe, useSetSaved } from "../api";
+import { chatPath } from "../chat/api";
 import type { Post } from "../types";
 import { EXPLAINER_NAME, listenTime } from "../words";
 import { PlayButton } from "./PlayButton";
@@ -44,7 +45,7 @@ function SaveButton({ post, inSaved }: { post: Post; inSaved: boolean }) {
 
 /**
  * What to do with a post: hear its summary, open its 5-minute explainer (the way in,
- * printed on a teal plate), save it, or say it's not for you.
+ * printed on a teal plate), ask about it, save it, or say it's not for you.
  */
 export function PostActions({
   post,
@@ -79,6 +80,11 @@ export function PostActions({
       >
         <Timer aria-hidden />
         {EXPLAINER_NAME}
+        <span className="sr-only">: {post.title}</span>
+      </Link>
+      <Link to={chatPath(post.id)} className={action}>
+        <MessageCircle aria-hidden />
+        {post.has_chat ? "Your chat" : "Ask"}
         <span className="sr-only">: {post.title}</span>
       </Link>
       <SaveButton post={post} inSaved={inSaved} />

@@ -142,6 +142,13 @@ class Settings(BaseSettings):
     serpapi_key: str = ""
     learn_search_daily_cap: int = 300
     learn_search_queries_per_group: int = 2
+    # Daily Read chat: questions a person may ask in 24 hours; chat's share of the day's
+    # searches (never more than Daily Read leaves room for, see `learn/chat/search.py`);
+    # searches held back for explainers and "Check for new posts"; a read page's length.
+    learn_chat_questions_daily: int = 20
+    learn_chat_search_daily_cap: int = 100
+    learn_chat_search_reserve: int = 30
+    learn_chat_page_chars: int = 12_000
 
     # Email
     smtp_host: str = "localhost"

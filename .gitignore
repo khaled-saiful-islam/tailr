@@ -19,3 +19,6 @@ backend/data/
 !.env.*.example
 backups/
 logs/
+
+# Brainstorm mockups and plan-execution scratch (superpowers)
+.superpowers/

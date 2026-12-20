@@ -442,3 +442,28 @@ describe("not for me", () => {
     });
   });
 });
+
+describe("asking about a post", () => {
+  it("offers Ask, which opens the post's chat", async () => {
+    await openPage();
+    const ask = within(row("Second post")).getByRole("link", {
+      name: /^Ask\W+Second post$/,
+    });
+    expect(ask).toHaveAttribute("href", "/daily-read/b/chat");
+  });
+
+  it("says Your chat once the post has one", async () => {
+    await openPage({
+      "GET /today": {
+        body: edition({
+          posts: [post("a", { title: "First post", has_chat: true })],
+        }),
+      },
+    });
+    expect(
+      within(row("First post")).getByRole("link", {
+        name: /^Your chat\W+First post$/,
+      }),
+    ).toHaveAttribute("href", "/daily-read/a/chat");
+  });
+});

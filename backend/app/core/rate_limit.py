@@ -35,5 +35,17 @@ async def refund(key: str) -> None:
         await redis.delete(full_key)
 
 
+async def count(key: str) -> int:
+    """The hits in the current window (0 when there is none)."""
+    value = await get_redis().get(f"ratelimit:{key}")
+    return int(value or 0)
+
+
+async def resets_in(key: str) -> int | None:
+    """Seconds until the current window ends; None when there is no window."""
+    left = int(await get_redis().ttl(f"ratelimit:{key}"))
+    return left if left > 0 else None
+
+
 async def reset(key: str) -> None:
     await get_redis().delete(f"ratelimit:{key}")

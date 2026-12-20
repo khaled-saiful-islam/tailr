@@ -4,9 +4,10 @@ import { panelId, tabId, type LearnTab } from "../tabs";
 const TABS: { key: LearnTab; label: string }[] = [
   { key: "today", label: "Today" },
   { key: "saved", label: "Saved" },
+  { key: "chats", label: "Chats" },
 ];
 
-/** Today's edition or Saved: the open one printed on the hand-cut pink block. */
+/** Today's edition, Saved or Chats: the open one printed on the hand-cut pink block. */
 export function LearnTabs({
   tab,
   onChange,

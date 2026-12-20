@@ -26,6 +26,7 @@ export const post = (id: string, over: Partial<Post> = {}): Post => ({
   new: false,
   read: false,
   saved: false,
+  has_chat: false,
   other_sources: [],
   ...over,
 });

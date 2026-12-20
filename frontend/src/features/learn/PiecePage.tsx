@@ -1,5 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CircleAlert, ExternalLink } from "lucide-react";
+import {
+  ArrowLeft,
+  CircleAlert,
+  ExternalLink,
+  MessageCircle,
+} from "lucide-react";
 import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router";
 import { Button } from "@/components/ui/Button";
@@ -13,6 +18,7 @@ import {
   useMarkReadOnOpen,
   usePieceFor,
 } from "./api";
+import { chatPath } from "./chat/api";
 import { ExplainerBody } from "./components/ExplainerBody";
 import { ExplainerWriting } from "./components/ExplainerWriting";
 import { LabelChip } from "./components/LabelChip";
@@ -72,7 +78,7 @@ function Problem({
   );
 }
 
-/** Up front, under the title: listen to it, or read the original. */
+/** Up front, under the title: listen to it, read the original, or ask about it. */
 function ListenBar({
   piece,
   original,
@@ -84,7 +90,6 @@ function ListenBar({
 }) {
   const ready = isReady(piece) ? piece : undefined;
   const { mutate: markRead } = useMarkRead();
-  if (!ready && !original) return null;
   return (
     <div className="rule-dots mt-6 flex flex-wrap items-center gap-x-8 gap-y-2 pb-4">
       {ready && (
@@ -113,6 +118,12 @@ function ListenBar({
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       )}
+      <Button asChild variant="secondary">
+        <Link to={chatPath(postId)}>
+          <MessageCircle className="size-[1.125rem]" aria-hidden />
+          Ask about this post
+        </Link>
+      </Button>
     </div>
   );
 }

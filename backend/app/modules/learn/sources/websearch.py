@@ -174,7 +174,7 @@ def _done_key(now: datetime) -> str:
     return f"learn:search:daily_done:{now.date().isoformat()}"
 
 
-async def _daily_done(now: datetime) -> set[str]:
+async def daily_done(now: datetime) -> set[str]:
     """The daily searches that already ran today."""
     members = await get_redis().smembers(_done_key(now))
     return {key.decode() if isinstance(key, bytes) else key for key in members}
@@ -262,7 +262,7 @@ class WebSearchSource:
     async def fetch(self, now: datetime) -> list[RawPost]:
         if not enabled():
             return []
-        searches = plan(await _daily_done(now))
+        searches = plan(await daily_done(now))
         allowed = await _reserve(now, len(searches))
         ran: list[Search] = []
         again: set[str] = set()

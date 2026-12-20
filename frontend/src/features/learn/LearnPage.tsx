@@ -14,10 +14,12 @@ import { EditionHero } from "./components/EditionHero";
 import { EditionList } from "./components/EditionList";
 import { LabelFilter } from "./components/LabelFilter";
 import { LearnSettingsPanel } from "./components/LearnSettings";
+import { ChatsList } from "./components/ChatsList";
 import { LearnTabs } from "./components/LearnTabs";
 import { PostRow } from "./components/PostRow";
 import { editionSections, sourcesToday } from "./sections";
 import type { Label, Post } from "./types";
+import { useChats } from "./chat/api";
 import { panelId, tabId, type LearnTab } from "./tabs";
 
 function Loading() {
@@ -83,6 +85,7 @@ const FOOTNOTE =
 export function LearnPage() {
   const today = useLearnToday();
   const saved = useSavedPosts();
+  const chats = useChats();
   const check = useCheckForPosts();
   const [tab, setTab] = useState<LearnTab>("today");
   const [filter, setFilter] = useState<Label | null>(null);
@@ -252,6 +255,31 @@ export function LearnPage() {
     );
   };
 
+  const chatsList = () => {
+    if (chats.isPending) return <Loading />;
+    if (chats.isError)
+      return (
+        <p role="alert" className="py-8 text-pin">
+          {chats.error.message}
+        </p>
+      );
+    if (chats.data.chats.length === 0)
+      return (
+        <Note>Your chats show here. Tap Ask on any post to start one.</Note>
+      );
+    return <ChatsList chats={chats.data.chats} />;
+  };
+  const lists: Record<LearnTab, () => ReactNode> = {
+    today: todayList,
+    saved: savedList,
+    chats: chatsList,
+  };
+  const tabNotes: Record<LearnTab, string> = {
+    today: "Today's edition, picked for your work.",
+    saved: "Saved posts stay until you remove them.",
+    chats: "Ask about any post. Your chats are kept here.",
+  };
+
   return (
     <div className="page-wrap pb-20">
       <EditionHero
@@ -283,6 +311,7 @@ export function LearnPage() {
               counts={{
                 today: edition?.state === "ready" ? posts.length : undefined,
                 saved: saved.data ? savedPosts.length : undefined,
+                chats: chats.data?.chats.length,
               }}
             />
             <div className={cn(ruled, "min-h-4")}>
@@ -295,18 +324,14 @@ export function LearnPage() {
                 />
               ) : (
                 <p className="py-4 text-[0.9375rem] text-ink-2">
-                  {tab === "saved"
-                    ? "Saved posts stay until you remove them."
-                    : "Today's edition, picked for your work."}
+                  {tabNotes[tab]}
                 </p>
               )}
             </div>
           </div>
           <div className="grid gap-x-14 gap-y-12 pb-4 xl:grid-cols-[minmax(0,8fr)_minmax(0,3.4fr)]">
             <div className="min-w-0">
-              <Panel tab={tab}>
-                {tab === "today" ? todayList() : savedList()}
-              </Panel>
+              <Panel tab={tab}>{lists[tab]()}</Panel>
               <p className="mt-8 max-w-[65ch] text-[0.875rem] text-ink-3">
                 {FOOTNOTE}
               </p>

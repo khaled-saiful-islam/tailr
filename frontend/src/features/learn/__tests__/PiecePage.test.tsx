@@ -402,3 +402,10 @@ describe("addresses", () => {
     expect(await screen.findByText("Somewhere else")).toBeInTheDocument();
   });
 });
+
+it("offers to ask about the post", async () => {
+  await openPage(ready);
+  expect(
+    await screen.findByRole("link", { name: "Ask about this post" }),
+  ).toHaveAttribute("href", "/daily-read/a/chat");
+});
