@@ -78,7 +78,9 @@ export function explainerText(content: ExplainerContent): string {
   const { example } = content;
   return [
     content.gist,
+    ...content.details,
     content.how_it_works,
+    ...content.background,
     example.situation,
     example.before,
     example.after,

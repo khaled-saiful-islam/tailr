@@ -1059,6 +1059,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learn/earlier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Earlier
+         * @description What earlier editions showed, read marks and all, for as long as posts are kept: whole
+         *     days, newest first. `before` is the last page's `next`.
+         */
+        get: operations["earlier_api_v1_learn_earlier_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/learn/seen": {
         parameters: {
             query?: never;
@@ -2467,6 +2488,17 @@ export interface components {
             /** Parts */
             parts: ("story" | "expertise" | "case_studies")[];
         };
+        /**
+         * EarlierOut
+         * @description What earlier editions showed, newest day first. `next` is the day to ask for the
+         *     days before (`?before=`); none when there are no more.
+         */
+        EarlierOut: {
+            /** Posts */
+            posts: components["schemas"]["PostOut"][];
+            /** Next */
+            next: string | null;
+        };
         /** EditionOut */
         EditionOut: {
             /**
@@ -2581,8 +2613,12 @@ export interface components {
         ExplainerContent: {
             /** Gist */
             gist: string;
+            /** Details */
+            details: string[];
             /** How It Works */
             how_it_works: string;
+            /** Background */
+            background: string[];
             example: components["schemas"]["ExampleOut"];
             /** Why It Matters */
             why_it_matters: string;
@@ -6431,6 +6467,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LearnNewsOut"];
+                };
+            };
+        };
+    };
+    earlier_api_v1_learn_earlier_get: {
+        parameters: {
+            query?: {
+                before?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarlierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

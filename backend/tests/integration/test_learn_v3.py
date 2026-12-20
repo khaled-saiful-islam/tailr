@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import uuid
+from itertools import chain, repeat
 from typing import Any
 
 import httpx
@@ -228,7 +229,9 @@ async def test_the_explainer_also_reads_other_reports_of_the_story(
 async def test_an_example_that_loses_a_part_is_written_once_more(
     signed_in: httpx.AsyncClient, sources: list[FakeLearnSource], web: FakeWeb, ai: FakeAIClient
 ) -> None:
-    afters = iter(["Everyone should switch today.", "With LoRA, you could tune it on replies."])
+    afters = chain(
+        ["Everyone should switch today."], repeat("With LoRA, you could tune it on replies.")
+    )
 
     def explain_twice(messages: list[dict[str, Any]], schema: Any) -> ExplainerDraft:
         draft = explain(messages, schema)

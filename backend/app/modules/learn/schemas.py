@@ -7,7 +7,7 @@ import uuid
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.modules.learn.professions import BY_KEY
 from app.modules.learn.text import tidy
@@ -165,8 +165,16 @@ class TermOut(BaseModel):
 
 
 class ExplainerContent(BaseModel):
+    # Always in the answer (an explainer written before them has empty lists), so the
+    # published schema says so, though stored content may lack them.
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     gist: str
+    # The post in full, as paragraphs. Explainers written before it have none.
+    details: list[str] = Field(default_factory=list)
     how_it_works: str
+    # General background, as paragraphs, only when the story's sources are short.
+    background: list[str] = Field(default_factory=list)
     example: ExampleOut
     why_it_matters: str
     key_points: list[str]

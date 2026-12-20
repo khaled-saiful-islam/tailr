@@ -52,6 +52,19 @@ def test_explainer_text_reads_like_the_page_from_the_gist_to_the_terms() -> None
     )
 
 
+def test_explainer_text_reads_the_post_in_full_and_any_background_where_the_page_does() -> None:
+    content = _content(
+        details=["The adapter is tiny. It loads fast", "It works with any base model."],
+        background=["Tuning teaches a model a narrower task."],
+    )
+    text = explainer_text("T", content)
+    assert (
+        "It ships today.\n\nThe adapter is tiny.\n\nIt loads fast.\n\n"
+        "It works with any base model.\n\nIt trains a small adapter.\n\n"
+        "Tuning teaches a model a narrower task.\n\nSay you answer tickets."
+    ) in text
+
+
 def test_explainer_text_without_terms_ends_with_the_key_points() -> None:
     assert explainer_text("T", _content(terms=[])).endswith("Adapters are small files.")
 

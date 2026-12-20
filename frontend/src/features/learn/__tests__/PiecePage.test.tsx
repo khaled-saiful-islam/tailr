@@ -96,6 +96,7 @@ describe("the explainer page", () => {
       .map((heading) => heading.textContent);
     expect(headings).toEqual([
       "The gist",
+      "In detail",
       "How it works",
       "Example",
       "Why it matters to you",
@@ -108,11 +109,17 @@ describe("the explainer page", () => {
         /It reads the sheet you have open/,
       ),
     ).toBeInTheDocument();
+    const detail = screen.getByRole("region", { name: "In detail" });
+    expect(within(detail).getAllByText(/\./)).toHaveLength(2); // a paragraph each
     expect(
       within(screen.getByRole("region", { name: "How it works" })).getByText(
         "You ask in plain words and it fills the cells.",
       ),
     ).toBeInTheDocument();
+    // Background only comes with a short story.
+    expect(
+      screen.queryByRole("region", { name: "Background" }),
+    ).not.toBeInTheDocument();
     const points = screen.getByRole("region", { name: "Key points" });
     expect(within(points).getAllByRole("listitem")).toHaveLength(3);
     const words = screen.getByRole("region", { name: "Words to know" });
@@ -124,6 +131,40 @@ describe("the explainer page", () => {
       screen.getByRole("link", { name: /Assistant docs/ }),
     ).toHaveAttribute("href", "https://example.org/docs");
     expect(screen.getByText(/Checked on 16 December 2026/)).toBeInTheDocument();
+  });
+
+  it("adds general background for a short story, saying it isn't from the post", async () => {
+    const piece = explainer({
+      content: {
+        ...explainer().content!,
+        background: [
+          "Spreadsheet helpers read the cells you select.",
+          "They suggest formulas as you type.",
+        ],
+      },
+    });
+    await openPage({
+      "POST /posts/a/pieces": { body: piece },
+      "GET /pieces/exp-1": { body: piece },
+    });
+    const background = await screen.findByRole("region", {
+      name: "Background",
+    });
+    expect(
+      within(background).getByText("General context, not from the post."),
+    ).toBeInTheDocument();
+    expect(
+      within(background).getByText("They suggest formulas as you type."),
+    ).toBeInTheDocument();
+    const headings = screen
+      .getAllByRole("heading", { level: 2 })
+      .map((heading) => heading.textContent);
+    expect(headings.slice(0, 4)).toEqual([
+      "The gist",
+      "In detail",
+      "How it works",
+      "Background",
+    ]);
   });
 
   it("shows the example as an illustration, with its before and after", async () => {

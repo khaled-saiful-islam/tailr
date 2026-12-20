@@ -85,19 +85,49 @@ function Terms({ terms }: { terms: ExplainerContent["terms"] }) {
   );
 }
 
+/** Prose paragraphs, one after another. */
+function Paragraphs({ texts }: { texts: string[] }) {
+  return (
+    <div className="space-y-4">
+      {texts.map((text) => (
+        <Prose key={text} text={text} />
+      ))}
+    </div>
+  );
+}
+
 /**
- * A 5-minute explainer of one post: the gist first and larger, how it works, a worked
- * example, why it matters, the key points, and any words to know.
+ * A 5-minute explainer of one post: the gist first and larger, the post in full, how it
+ * works, general background for a short story, a worked example, why it matters, the key
+ * points, and any words to know.
  */
 export function ExplainerBody({ explainer }: { explainer: ExplainerContent }) {
+  const { details, background } = explainer;
   return (
     <>
       <SheetSection title="The gist" className="mt-0">
         <Prose text={explainer.gist} lead />
       </SheetSection>
+      {details.length > 0 && (
+        <SheetSection title="In detail">
+          <Paragraphs texts={details} />
+        </SheetSection>
+      )}
       <SheetSection title="How it works">
         <Prose text={explainer.how_it_works} />
       </SheetSection>
+      {background.length > 0 && (
+        <SheetSection
+          title="Background"
+          aside={
+            <p className="text-[0.875rem] text-ink-2">
+              General context, not from the post.
+            </p>
+          }
+        >
+          <Paragraphs texts={background} />
+        </SheetSection>
+      )}
       <Example example={explainer.example} />
       <SheetSection title="Why it matters to you">
         <Prose text={explainer.why_it_matters} />

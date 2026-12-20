@@ -55,7 +55,9 @@ class TermDraft(BaseModel):
 class ExplainerDraft(BaseModel):
     title: str
     gist: str
+    details: list[str] = Field(default_factory=list)  # paragraphs: the post in full
     how_it_works: str
+    background: list[str] = Field(default_factory=list)  # paragraphs, for a short story
     example: ExampleDraft
     why_it_matters: str
     key_points: list[str]

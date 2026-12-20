@@ -2,8 +2,12 @@
 
 Written only from the post's own text (all of it, up to `learn_text_max_chars`) and up to
 two other sites' reports of the same story, which become cited sources. It says what the
-post says (the gist), how it works, a worked example from the reader's field, why it
-matters, key points and the terms a beginner may not know.
+post says (the gist, then the post in full), how it works, a worked example from the
+reader's field, why it matters, key points and the terms a beginner may not know.
+
+It is three to four minutes of reading (`explainer_fit`). A short post's story gets more
+reports, found by one web search (`more_reports`); if that's still short, the explainer
+adds general background, checked like the rest except that general explanations are fine.
 
 Then, as ADR 0003 does for kits: deterministic rules (`checks.py`), then an AI judge,
 sentence by sentence. Whatever fails is left out; if too little is left, the draft is
@@ -32,28 +36,34 @@ from app.core.db import session_scope
 from app.core.errors import AppError, UnprocessableError
 from app.core.logging import get_logger
 from app.modules.kits.interview_checks import split_sentences
-from app.modules.learn import prompts
+from app.modules.learn import explainer_fit as fit
+from app.modules.learn import more_reports, prompts
 from app.modules.learn.ai_schemas import ExplainerDraft, Verdict
 from app.modules.learn.checks import keep_supported, problem
 from app.modules.learn.models import LearnPiece, LearnPost, PieceStatus
 from app.modules.learn.professions import label_for
 from app.modules.learn.reader import get_reader
 from app.modules.learn.schemas import ExampleOut, ExplainerContent, TermOut
-from app.modules.learn.text import hostname
+from app.modules.learn.text import canonical_url, hostname
 
 log = get_logger(__name__)
 
 Stage = Callable[[str], Awaitable[None]]
-MIN_POINTS, MAX_POINTS = 3, 5
-MAX_TERMS = 4
-# A draft that fails the check is written once more, with what the check found.
-WRITE_ATTEMPTS = 2
+MIN_POINTS, MAX_POINTS = 3, 6
+MAX_TERMS = 5
+MAX_DETAILS, MAX_BACKGROUND = 6, 3  # paragraphs
+# A draft that fails the check is written again, with what the check found. On a long
+# draft the judge now and then rejects sentences the sources do say, so it gets three tries.
+WRITE_ATTEMPTS = 3
 # Other sites' reports of the story: how many are read, and how much of each.
 OTHER_SOURCES = 2
 OTHER_SOURCE_CHARS = 4_000
 MIN_OTHER_CHARS = 200
 # Threads of comments, not reports: opinions, never a source of facts.
 DISCUSSION_HOSTS = frozenset({"news.ycombinator.com"})
+# A short story's reports found on the web: how many are read, and how many may be used.
+MORE_READS, MORE_REPORTS = 5, 3
+BACKGROUND_TAG = "(background)"
 EXAMPLE_PARTS = ("situation", "before", "after")
 TERM_JOINER = ": "
 _DASHES = re.compile("[\u2010-\u2015\u2212]")
@@ -92,6 +102,7 @@ class Written:
     content: dict[str, Any]
     sources: list[Source]
     report: Report
+    words: int = 0
 
 
 # ── what it's written from ───────────────────────────────────────────────────
@@ -125,14 +136,34 @@ async def _other_text(url: str) -> str:
     return text[:OTHER_SOURCE_CHARS] if len(text) >= MIN_OTHER_CHARS else ""
 
 
+async def _readable(links: list[dict[str, str]], wanted: int) -> list[tuple[dict[str, str], str]]:
+    """The first `wanted` of the links whose pages could be read, with their text."""
+    texts = await asyncio.gather(*(_other_text(link["url"]) for link in links))
+    return [(link, text) for link, text in zip(links, texts, strict=True) if text][:wanted]
+
+
+async def _more(post: LearnPost, sources: list[Source]) -> list[Source]:
+    """For a short story: more reports of it from the web, after the ones it has."""
+    used = {canonical_url(source.url) for source in sources}
+    found_links = await more_reports.links(post)
+    links = [link for link in found_links if canonical_url(link["url"]) not in used]
+    read = await _readable(links[:MORE_READS], MORE_READS)
+    found = [(link, text) for link, text in read if more_reports.readable(text)][:MORE_REPORTS]
+    start = len(sources) + 1
+    return [
+        Source(start + i, link["name"], link["url"], text) for i, (link, text) in enumerate(found)
+    ]
+
+
 async def read_sources(post: LearnPost) -> list[Source]:
-    """The post as [1], then up to two other reports that could be read, in their order."""
+    """The post as [1], then up to two other reports that could be read, in their order;
+    for a short story, then up to three more found on the web."""
     sources = [Source(1, post.source_name, post.url, post_text(post))]
     links = other_links(post)[: OTHER_SOURCES + 1]  # one spare, for a page that won't read
-    texts = await asyncio.gather(*(_other_text(link["url"]) for link in links))
-    for link, text in zip(links, texts, strict=True):
-        if text and len(sources) <= OTHER_SOURCES:
-            sources.append(Source(len(sources) + 1, link["name"], link["url"], text))
+    for link, text in await _readable(links, OTHER_SOURCES):
+        sources.append(Source(len(sources) + 1, link["name"], link["url"], text))
+    if fit.thin(sources):
+        sources += await _more(post, sources)
     return sources
 
 
@@ -195,16 +226,17 @@ def _revise_note(feedback: list[str]) -> str:
         return ""
     lines = "\n".join(f"- {line}" for line in feedback[:12])
     return (
-        "\n\nYour last draft had parts the sources don't support. Leave them out, or say "
-        f"only what the sources do say:\n{lines}"
+        "\n\nFix these from your last draft. Leave out anything the sources don't support, "
+        f"or say only what the sources do say:\n{lines}"
     )
 
 
-def _system(piece: LearnPiece) -> str:
+def _system(piece: LearnPiece, *, thin: bool) -> str:
     return prompts.EXPLAINER_SYSTEM.format(
         reader=prompts.reader_words(piece.depth),
         field=label_for(piece.group_key),
         language=prompts.language_name(piece.language),
+        background=prompts.BACKGROUND_THIN if thin else prompts.BACKGROUND_NONE,
     )
 
 
@@ -214,10 +246,12 @@ async def _draft(
     sources: list[Source],
     user_id: uuid.UUID,
     feedback: list[str],
+    *,
+    thin: bool,
 ) -> ExplainerDraft:
     return await get_ai().structured(
         [
-            {"role": "system", "content": _system(piece)},
+            {"role": "system", "content": _system(piece, thin=thin)},
             {
                 "role": "user",
                 "content": f"Post: {post.title}\n\n{_block(sources)}{_revise_note(feedback)}",
@@ -227,7 +261,7 @@ async def _draft(
         purpose="learn.explainer",
         user_id=user_id,
         temperature=0.3,
-        max_tokens=2500,
+        max_tokens=5000,
     )
 
 
@@ -277,12 +311,20 @@ class _Rules:
         return kept
 
 
-def _sections(draft: ExplainerDraft, rules: _Rules) -> dict[str, list[str]]:
+def _paragraphs(part: str, paragraphs: list[str], rules: _Rules) -> dict[str, list[str]]:
+    """Each paragraph's sentences, named by its place: "details.0", "details.1"."""
+    return {f"{part}.{i}": rules.sentences(part, text) for i, text in enumerate(paragraphs)}
+
+
+def _sections(draft: ExplainerDraft, rules: _Rules, *, thin: bool) -> dict[str, list[str]]:
     """Each part of the draft as the items the judge sees, in the order they're read."""
     example = draft.example
+    background = draft.background[:MAX_BACKGROUND] if thin else []
     return {
         "gist": rules.sentences("gist", draft.gist),
+        **_paragraphs(fit.DETAILS, draft.details[:MAX_DETAILS], rules),
         "how_it_works": rules.sentences("how it works", draft.how_it_works),
+        **_paragraphs(fit.BACKGROUND, background, rules),
         "situation": rules.sentences("example", example.situation),
         "before": rules.sentences("example", example.before),
         "after": rules.sentences("example", example.after),
@@ -335,7 +377,9 @@ def _content(kept: dict[str, list[str]], piece: LearnPiece) -> ExplainerContent:
     terms = [line.split(TERM_JOINER, 1) for line in kept["terms"]]
     return ExplainerContent(
         gist=joined("gist"),
+        details=fit.paragraphs(kept, fit.DETAILS),
         how_it_works=joined("how_it_works"),
+        background=fit.paragraphs(kept, fit.BACKGROUND),
         example=ExampleOut(
             field=label_for(piece.group_key),
             situation=joined("situation"),
@@ -361,23 +405,31 @@ async def _checked(
     post: LearnPost,
     sources: list[Source],
     user_id: uuid.UUID,
+    *,
+    thin: bool,
 ) -> tuple[Written | None, list[str]]:
     """The explainer as it may be shown, or None and what to fix."""
     report = Report(removed=[])
     rules = _Rules(sources, report)
-    sections = _sections(draft, rules)
+    sections = _sections(draft, rules, thin=thin)
     # Judged sentence by sentence: one loose phrase loses its sentence, not the explainer.
     items = [item for section in sections.values() for item in section]
-    flagged = await judge(sources, items, user_id)
+    judged = [
+        f"{BACKGROUND_TAG} {item}" if name.startswith(fit.BACKGROUND) else item
+        for name, section in sections.items()
+        for item in section
+    ]
+    flagged = await judge(sources, judged, user_id)
     if flagged:
         report.note("explainer", f"{len(flagged)} item(s) the judge couldn't find in the source")
     kept = _unflagged(sections, flagged)
     short = _shortfalls(kept)
     if short:
         return None, [*report.removed, *_feedback(items, flagged), *short]
-    content = _content(kept, piece)
+    fitted = fit.trim(kept)
+    content = _content(fitted, piece)
     title = _title(draft.title, post, rules.evidence)
-    return Written(title, content.model_dump(), sources, report), []
+    return Written(title, content.model_dump(), sources, report, fit.words(fitted)), []
 
 
 async def write_explainer(
@@ -385,14 +437,29 @@ async def write_explainer(
 ) -> Written:
     await stage("Reading the post")
     sources = await read_sources(post)
+    thin = fit.thin(sources)
     feedback: list[str] = []
+    best: Written | None = None
     for attempt in range(WRITE_ATTEMPTS):
         await stage("Writing your explainer" if attempt == 0 else "Fixing what the check found")
-        draft = await _draft(piece, post, sources, user_id, feedback)
+        draft = await _draft(piece, post, sources, user_id, feedback, thin=thin)
         await stage("Checking it against the sources")
-        written, feedback = await _checked(draft, piece, post, sources, user_id)
-        if written:
-            return written
+        written, feedback = await _checked(draft, piece, post, sources, user_id, thin=thin)
+        if written is None:
+            log.info(
+                "learn_explainer_unchecked",
+                post=str(post.id),
+                attempt=attempt + 1,
+                problems=len(feedback),
+                first=feedback[:4],
+            )
+            continue
+        if best is not None or written.words >= fit.MIN_WORDS:
+            # Length alone gets one rewrite; the longer of the two is kept.
+            return max(written, best or written, key=lambda each: each.words)
+        best, feedback = written, [fit.too_short(written.words)]
+    if best is not None:
+        return best
     raise PieceUncheckedError()
 
 

@@ -140,9 +140,13 @@ export interface ExplainerTerm {
 
 /** A 5-minute explainer of one post. */
 export interface ExplainerContent {
-  /** What the post says, in its order, with its key details. */
+  /** The news in two or three sentences. */
   gist: string;
+  /** The post in full, as paragraphs, in its order. Older explainers have none. */
+  details: string[];
   how_it_works: string;
+  /** General background, as paragraphs; only when the story's sources are short. */
+  background: string[];
   example: ExplainerExample;
   why_it_matters: string;
   key_points: string[];

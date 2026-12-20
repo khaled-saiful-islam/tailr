@@ -166,7 +166,7 @@ def parse_results(data: Any, hint: tuple[str, ...], *, limit: int) -> list[RawPo
     return posts[:limit]
 
 
-def _calls_key(now: datetime) -> str:
+def calls_key(now: datetime) -> str:
     return f"learn:search:calls:{now.date().isoformat()}"
 
 
@@ -183,7 +183,7 @@ async def _daily_done(now: datetime) -> set[str]:
 async def _reserve(now: datetime, wanted: int) -> int:
     """Count this run's searches against today's cap, up front so the cap is spent in order
     of priority; how many of them fit. `_settle` gives back what didn't run."""
-    key = _calls_key(now)
+    key = calls_key(now)
     async with get_redis().pipeline(transaction=True) as pipe:
         pipe.incrby(key, wanted)
         pipe.expire(key, TWO_DAYS)
@@ -192,13 +192,37 @@ async def _reserve(now: datetime, wanted: int) -> int:
     return max(0, min(wanted, get_settings().learn_search_daily_cap - used_before))
 
 
+async def spend_one(now: datetime) -> bool:
+    """Count one search made outside the hourly runs (a short post's explainer) against
+    today's cap; False, and nothing counted, when the day's searches are spent."""
+    if await _reserve(now, 1):
+        return True
+    await get_redis().decrby(calls_key(now), 1)
+    return False
+
+
+async def search_web(query: str, results: int) -> Any:
+    """Google's web results (not News) for the query: reports, guides and pages of record."""
+    return await http.get_json(
+        API,
+        params={
+            "engine": "google",
+            "q": query,
+            "num": str(results),
+            "gl": "us",
+            "hl": "en",
+            "api_key": get_settings().serpapi_key,
+        },
+    )
+
+
 async def _settle(now: datetime, reserved: int, ran: list[Search], again: set[str]) -> None:
     """Give back the searches reserved but not run, and mark the daily ones that ran done,
     except those to ask `again` (they failed only for now)."""
     done = [search.key for search in ran if search.daily and search.key not in again]
     async with get_redis().pipeline(transaction=True) as pipe:
         if reserved > len(ran):
-            pipe.decrby(_calls_key(now), reserved - len(ran))
+            pipe.decrby(calls_key(now), reserved - len(ran))
         if done:
             pipe.sadd(_done_key(now), *done)
             pipe.expire(_done_key(now), TWO_DAYS)

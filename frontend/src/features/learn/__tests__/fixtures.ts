@@ -50,7 +50,12 @@ export const explainer = (over: Partial<Piece> = {}): Piece => ({
   minutes: 5,
   content: {
     gist: "A helper now sits inside your spreadsheet. It reads the sheet you have open.",
+    details: [
+      "It was released for every hospital account this week.",
+      "It can't change cells someone else is editing.",
+    ],
     how_it_works: "You ask in plain words and it fills the cells.",
+    background: [],
     example: {
       field: "nursing",
       situation: "Say you're a ward sister who plans the rota.",

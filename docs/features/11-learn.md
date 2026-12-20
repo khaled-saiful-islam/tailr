@@ -168,6 +168,22 @@ API: [`2026-12-16-learn-api-contract.md`](../superpowers/specs/2026-12-16-learn-
    - Written from the post's whole text (up to `LEARN_TEXT_MAX_CHARS`, 12,000 characters)
      plus up to two other sites' reports of the same story (4,000 characters each), read at
      writing time and cited as sources. Discussion threads (Hacker News) are never sources.
+   - Three to four minutes of reading (`explainer_fit.py`): 800 to 1,000 words, at least 700
+     and never over 1,150 (five minutes at 230 words a minute). The gist, then **In detail**
+     (the post in full, 4 to 6 paragraphs), how it works, the example, why it matters, key
+     points and words to know. Shorter after the check: written once more, told how many
+     words to add; the longer draft is kept. Longer: general background goes first, then the
+     post's later detail. A draft the check rejects gets up to three tries
+     (`learn_explainer_unchecked` logs each failed one).
+   - A short story (sources under 800 words) gets more reports (`more_reports.py`): one
+     Google web search for the post's title (SerpAPI, counted against
+     `LEARN_SEARCH_DAILY_CAP`, remembered a week per post), up to three pages read and cited,
+     never the post itself, a discussion, a video, a social post or a page mostly not in a
+     Latin script. Still short after that: a **Background** section ("General context, not
+     from the post.") of the general ideas behind the story, checked like the rest except
+     that widely known, general explanations pass. On demo data, a 369-word paper post
+     found three reports and came to about 1,100 words.
+   - Listen reads every part, so a full explainer is about 6 to 7 minutes of audio.
    - Checks, in the spirit of ADR 0003:
      - **Rules** (`checks.py`): numbers, versions and links must be in the sources, and no
        blanks may be left. A term must be one the sources use.

@@ -204,9 +204,16 @@ describe("listening and checking", () => {
   });
 
   it("reads an explainer from the gist to the words to know", () => {
-    const content = explainer().content!;
+    const content = {
+      ...explainer().content!,
+      background: ["Spreadsheet helpers read the cells you select."],
+    };
     const text = explainerText(content);
     expect(text.startsWith(content.gist)).toBe(true);
+    // The post in full, then how it works, then the background, as the page shows them.
+    expect(text).toContain(
+      `${content.details[1]} ${content.how_it_works} ${content.background[0]}`,
+    );
     expect(text).toContain(content.example.after);
     expect(text.endsWith("Prompt: what you type to ask the AI")).toBe(true);
   });

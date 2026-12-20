@@ -7,6 +7,7 @@ import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from itertools import chain, repeat
 from typing import Any
 
 import httpx
@@ -805,10 +806,11 @@ async def test_explainer_is_written_checked_shared_and_reportable(
     assert piece["checked_on"] == utcnow().date().isoformat()
 
     # The second ask is the shared copy, at once.
+    written = len(ai.calls_for("learn.explainer"))
     again = await signed_in.post(f"{API}/posts/{post_id}/pieces", json={"kind": "explainer"})
     assert again.status_code == 200
     assert again.json()["id"] == piece_id
-    assert len(ai.calls_for("learn.explainer")) == 1
+    assert len(ai.calls_for("learn.explainer")) == written
 
     reported = await signed_in.post(
         f"{API}/pieces/{piece_id}/report", json={"note": " Wrong  GPU "}
@@ -834,7 +836,7 @@ async def test_a_draft_that_fails_the_check_is_written_once_more_with_the_reason
     web: FakeWeb,
     ai: FakeAIClient,
 ) -> None:
-    drafts = iter(["Everyone should switch today.", "LoRA trains a small adapter."])
+    drafts = chain(["Everyone should switch today."], repeat("LoRA trains a small adapter."))
 
     def explain_twice(messages: list[dict[str, Any]], schema: Any) -> ExplainerDraft:
         return explain(messages, schema).model_copy(update={"gist": next(drafts)})
@@ -846,7 +848,7 @@ async def test_a_draft_that_fails_the_check_is_written_once_more_with_the_reason
 
     assert piece["status"] == "ready", piece
     assert piece["content"]["gist"] == "LoRA trains a small adapter."
-    first, second = ai.calls_for("learn.explainer")
+    first, second, *_ = ai.calls_for("learn.explainer")
     assert "not in the source" not in first.messages[-1]["content"]
     assert "Everyone should switch today." in second.messages[-1]["content"]
     assert "not in the source" in second.messages[-1]["content"]
@@ -868,9 +870,9 @@ async def test_an_explainer_that_cant_be_checked_fails_honestly(
     assert piece["status"] == "failed"
     assert piece["content"] is None
     assert "check against its sources" in piece["error"]
-    # It was written once more, told what was wrong, before giving up.
-    assert len(ai.calls_for("learn.explainer")) == 2
-    assert "at least 3 key points" in ai.calls_for("learn.explainer")[1].messages[-1]["content"]
+    # It was written twice more, told what was wrong, before giving up.
+    assert len(ai.calls_for("learn.explainer")) == 3
+    assert "at least 3 key points" in ai.calls_for("learn.explainer")[2].messages[-1]["content"]
     # Asking again tries again.
     ai.on("learn.explainer", explain)
     retried = await signed_in.post(f"{API}/posts/{post_id}/pieces", json={"kind": "explainer"})
