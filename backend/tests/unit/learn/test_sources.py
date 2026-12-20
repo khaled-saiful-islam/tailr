@@ -14,6 +14,7 @@ import respx
 
 from app.core.config import get_settings
 from app.modules.learn.professions import BY_KEY
+from app.modules.learn.sources import feeds as feeds_module
 from app.modules.learn.sources import hackernews, http, registry
 from app.modules.learn.sources.arxiv import ArxivSource, to_posts
 from app.modules.learn.sources.base import LearnSourceError
@@ -143,6 +144,54 @@ async def test_an_aggregator_feed_links_the_story_itself() -> None:
     assert faa.source_key == "feed:techmeme"
     assert faa.extra_sources == (("Techmeme", "https://www.techmeme.com/261218/p48#a261218p48"),)
     assert openai.source_name == "OpenAI"
+
+
+async def test_a_newsletter_feed_splits_each_new_issue_into_its_stories(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """TLDR AI's items are whole issues: each story in the newest issues is its own post,
+    read later from its own site, with the issue listed under it. Sponsors are left out.
+    An issue page that fails is logged and skipped; the others still count."""
+    log = FakeLog()
+    monkeypatch.setattr(feeds_module, "log", log)
+    feed = next(f for f in FEEDS if f.key == "tldr_ai")
+    assert feed.issues
+    with respx.mock(assert_all_called=True) as mock:
+        mock.get(feed.url).respond(200, content=(FIXTURES / "tldr_ai.xml").read_bytes())
+        mock.get("https://tldr.tech/ai/2026-12-18").respond(
+            200, content=(FIXTURES / "tldr_ai_issue.html").read_bytes()
+        )
+        mock.get("https://tldr.tech/ai/2026-12-17").respond(503)
+        # Only the newest issues are read: the 16th's page is never asked for.
+        posts = await FeedSource(feed).fetch(NOW)
+    assert [(p.url, p.title, p.source_name) for p in posts] == [
+        ("https://mistral.ai/news/mistral-5/", "Mistral 5. Nano and Flash", "mistral.ai"),
+        (
+            "https://thinkingmachines.ai/news/inkling-interaction/",
+            "Inkling Interaction",
+            "thinkingmachines.ai",
+        ),
+        ("https://github.com/smolswarm/smolswarm", "SmolSwarm", "github.com"),
+    ]
+    mistral = posts[0]
+    assert mistral.excerpt is not None
+    assert mistral.excerpt.startswith("Mistral has released previews of Mistral 5 Nano")
+    assert mistral.text is None  # read from mistral.ai, not from the newsletter's blurb
+    assert mistral.published_at == datetime(2026, 12, 18, tzinfo=UTC)
+    assert mistral.extra_sources == (("TLDR AI", "https://tldr.tech/ai/2026-12-18"),)
+    assert mistral.source_key == "feed:tldr_ai"
+    assert mistral.hint_groups == feed.groups
+    assert ("info", "learn_issue_failed") in [(level, event) for level, event, _ in log.lines]
+
+
+async def test_a_newsletter_feed_whose_issues_show_no_stories_fails_the_run() -> None:
+    feed = next(f for f in FEEDS if f.key == "tldr_ai")
+    with respx.mock() as mock:
+        mock.get(feed.url).respond(200, content=(FIXTURES / "tldr_ai.xml").read_bytes())
+        mock.get("https://tldr.tech/ai/2026-12-18").respond(200, content=b"<main>new</main>")
+        mock.get("https://tldr.tech/ai/2026-12-17").respond(200, content=b"<main>look</main>")
+        with pytest.raises(LearnSourceError, match="no stories"):
+            await FeedSource(feed).fetch(NOW)
 
 
 async def test_http_errors_become_source_errors() -> None:
@@ -331,10 +380,15 @@ def test_registry_and_catalog(monkeypatch: pytest.MonkeyPatch) -> None:
         "tldr_ai",
         "ai_explained",
         "oneusefulthing",
+        "daily_dev",
+        "the_rundown",
     } <= set(by_key)
     assert by_key["techmeme"].via
     assert by_key["techmeme"].ai_filter
     assert by_key["msr"].official
+    # daily.dev's blog is about developer tools in general: only its AI posts are kept.
+    assert by_key["daily_dev"].url == "https://daily.dev/rss.xml"
+    assert by_key["daily_dev"].ai_filter
 
     monkeypatch.setattr(get_settings(), "learn_sources_enabled", ["hn", "web", "arxiv"])
     monkeypatch.setattr(get_settings(), "serpapi_key", "")

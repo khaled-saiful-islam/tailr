@@ -83,6 +83,15 @@ def canonical_url(url: str) -> str:
     return urlunsplit(("https", host, path, query, ""))[:600]
 
 
+def without_tracking(url: str) -> str:
+    """The same address without tracking parameters (utm_..., ref): nothing else changes."""
+    parts = urlsplit(url.strip())
+    kept = [
+        (k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not _TRACKING.match(k)
+    ]
+    return urlunsplit(parts._replace(query=urlencode(kept)))
+
+
 def hostname(url: str) -> str:
     return (urlsplit(url).hostname or "").lower().removeprefix("www.")
 

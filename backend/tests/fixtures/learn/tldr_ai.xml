@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0"><channel><title><![CDATA[TLDR AI RSS Feed]]></title><link>https://tldr.tech</link>
+<!-- Trimmed from https://tldr.tech/api/rss/ai, 2026-12-20: each item is a whole issue. -->
+<item><title><![CDATA[Mistral 5 🚀, Inkling Interaction 👀, Perplexity for Engineering 🧑‍💻 ]]></title><link>https://tldr.tech/ai/2026-12-18</link><guid isPermaLink="true">https://tldr.tech/ai/2026-12-18</guid><pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate></item>
+<item><title><![CDATA[Gemini Titanium 🔐, Muse Video 2 🎬, Jev 1.16 💡 ]]></title><link>https://tldr.tech/ai/2026-12-17</link><guid isPermaLink="true">https://tldr.tech/ai/2026-12-17</guid><pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate></item>
+<item><title><![CDATA[Gemini Decision 2 🧠, Lyria 4 🎵, Beal proof 🧮 ]]></title><link>https://tldr.tech/ai/2026-12-16</link><guid isPermaLink="true">https://tldr.tech/ai/2026-12-16</guid><pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate></item>
+</channel></rss>

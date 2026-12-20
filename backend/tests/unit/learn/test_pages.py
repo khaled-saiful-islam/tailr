@@ -86,6 +86,21 @@ def test_the_batch_issues_use_the_link_label_and_skip_undated_and_other_articles
     assert [when.day for _, _, when in items] == [18, 11]
 
 
+def test_the_summary_ai_issues_from_its_cards_not_its_author_links() -> None:
+    assert _read("the_summary_ai.html", "the_summary_ai") == [
+        (
+            "https://thesummary.ai/p/new-post-4f446890e4aa0753",
+            "🚀 OpenAI Launches GPT-6.3 Astra",
+            datetime(2026, 12, 18, 10, 50, tzinfo=UTC),
+        ),
+        (
+            "https://thesummary.ai/p/openai-launches-gpt-6-2",
+            "🚀 OpenAI Launches GPT-6.2",
+            datetime(2026, 11, 17, 9, 12, tzinfo=UTC),
+        ),
+    ]
+
+
 def test_microsoft_ai_reads_time_elements() -> None:
     items = _read("microsoft_ai.html", "microsoft_ai")
     assert len(items) == 2
@@ -138,7 +153,14 @@ async def test_an_index_page_is_read_only_up_to_the_article_size_limit(
 
 
 def test_the_page_catalog() -> None:
-    assert {"anthropic_news", "anthropic_engineering", "the_batch", "microsoft_ai"} <= set(BY_KEY)
+    assert {
+        "anthropic_news",
+        "anthropic_engineering",
+        "the_batch",
+        "microsoft_ai",
+        "the_summary_ai",
+    } <= set(BY_KEY)
     assert all(page.url.startswith("https://") for page in PAGES)
     assert BY_KEY["anthropic_news"].official
     assert not BY_KEY["the_batch"].official
+    assert not BY_KEY["the_summary_ai"].official

@@ -4,6 +4,8 @@
 `official`: the vendor's own blog or changelog, shown first when several sites tell a story.
 `ai_filter`: a general publication; only items that mention AI are kept, to save AI work.
 `via`: an aggregator; each item becomes the story it links to (see `feeds.py`).
+`issues`: a newsletter whose items are whole issues; each story in an issue is its own post
+(see `issues.py`).
 `groups`: profession groups the feed mostly serves (a hint; the AI decides per post).
 Removing a feed is a one-line change; a dead feed only logs a failed run.
 
@@ -12,6 +14,9 @@ anonymous JSON and RSS from servers (403/429; it needs an OAuth app), though AI 
 recaps it daily; Meta AI's blog refuses non-browser clients (400), so Engineering at Meta's
 AI feed stands in; Two Minute Papers' video descriptions are sponsor notes and links, too
 thin to learn from; Chip Huyen's and Qwen's feeds haven't changed in a year.
+Checked again 2026-12-20: r/ArtificialInteligence is refused the same way (404/429/403 for
+RSS and JSON, from a home connection and from the server). The Summary AI has no feed; its
+index page is read instead (`pages.py`).
 """
 
 from __future__ import annotations
@@ -29,6 +34,7 @@ class Feed:
     official: bool = False
     ai_filter: bool = False
     via: bool = False
+    issues: bool = False
 
 
 def _f(
@@ -40,6 +46,7 @@ def _f(
     official: bool = False,
     ai_filter: bool = False,
     via: bool = False,
+    issues: bool = False,
 ) -> Feed:
     return Feed(
         key=key,
@@ -49,6 +56,7 @@ def _f(
         official=official,
         ai_filter=ai_filter,
         via=via,
+        issues=issues,
     )
 
 
@@ -215,7 +223,8 @@ FEEDS: tuple[Feed, ...] = (
     _f("hamel", "Hamel Husain", "https://hamel.dev/index.xml", DEV),
     _f("ahead_of_ai", "Ahead of AI", "https://magazine.sebastianraschka.com/feed", "data_ai"),
     _f("last_week_in_ai", "Last Week in AI", "https://lastweekin.ai/feed"),
-    _f("tldr_ai", "TLDR AI", "https://tldr.tech/api/rss/ai", DEV),
+    # Each item is a whole issue (about 15 stories): split into its stories (2026-12-20).
+    _f("tldr_ai", "TLDR AI", "https://tldr.tech/api/rss/ai", DEV, issues=True),
     _f("techmeme", "Techmeme", "https://www.techmeme.com/feed.xml", ai_filter=True, via=True),
     _f(
         "ai_explained",
@@ -243,6 +252,8 @@ FEEDS: tuple[Feed, ...] = (
         "everyday_work, teaching, higher_education",
     ),
     _f("the_rundown", "The Rundown AI", "https://www.therundown.ai/feed", EVERYONE),
+    # daily.dev's blog: practical tips for coding with AI (added 2026-12-20).
+    _f("daily_dev", "daily.dev", "https://daily.dev/rss.xml", DEV, ai_filter=True),
     _f(
         "mit_tr",
         "MIT Technology Review",

@@ -9,6 +9,7 @@ aggregator's own page listed as another source.
 
 from __future__ import annotations
 
+import asyncio
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -17,10 +18,14 @@ from email.utils import parsedate_to_datetime
 from lxml import etree
 
 from app.core.config import get_settings
+from app.core.logging import get_logger
 from app.modules.learn.sources import http
 from app.modules.learn.sources.base import LearnSourceError, RawPost
 from app.modules.learn.sources.catalog import Feed
+from app.modules.learn.sources.issues import ISSUES, Story, parse_issue
 from app.modules.learn.text import bounded, hostname, mentions_ai, plain
+
+log = get_logger(__name__)
 
 EXCERPT_CHARS = 600
 CONTENT_CHARS = 12_000
@@ -179,11 +184,56 @@ class FeedSource:
     async def fetch(self, now: datetime) -> list[RawPost]:
         body = await http.get_bytes(self.feed.url)
         items = parse_feed(body)[: get_settings().learn_items_per_feed]
+        if self.feed.issues:
+            return await self._stories(items[:ISSUES])
         return [
             self._post(item)
             for item in items
             if not self.feed.ai_filter or mentions_ai(item.title, item.summary)
         ]
+
+    async def _stories(self, issues: list[FeedItem]) -> list[RawPost]:
+        """Each story in these issues as its own post (`issues.py`). An issue whose page
+        fails or shows no stories is logged and skipped; when every one does, the run fails,
+        so a redesign shows up as a failed source."""
+        pages = await asyncio.gather(
+            *(http.get_bytes(issue.url) for issue in issues), return_exceptions=True
+        )
+        posts: list[RawPost] = []
+        failure: LearnSourceError | None = None
+        for issue, page in zip(issues, pages, strict=True):
+            if isinstance(page, BaseException) and not isinstance(page, LearnSourceError):
+                raise page
+            stories = (
+                []
+                if isinstance(page, BaseException)
+                else parse_issue(page.decode(errors="replace"))
+            )
+            if stories:
+                posts.extend(self._story_post(issue, story) for story in stories)
+                continue
+            failure = (
+                page
+                if isinstance(page, LearnSourceError)
+                else LearnSourceError("no stories found in the issue")
+            )
+            log.info("learn_issue_failed", feed=self.feed.key, issue=issue.url, error=str(failure))
+        if not posts and failure is not None:
+            raise failure
+        return posts
+
+    def _story_post(self, issue: FeedItem, story: Story) -> RawPost:
+        return RawPost(
+            url=story.url,
+            title=story.title,
+            source_key=self.key,
+            source_name=hostname(story.url)[:120],
+            source_kind="feed",
+            published_at=issue.published_at,
+            excerpt=story.summary[:EXCERPT_CHARS] or None,
+            hint_groups=self.feed.groups,
+            extra_sources=((self.feed.name, issue.url),),
+        )
 
     def _post(self, item: FeedItem) -> RawPost:
         url, title, name = item.url, item.title, self.feed.name

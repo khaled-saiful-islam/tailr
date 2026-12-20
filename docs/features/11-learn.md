@@ -92,14 +92,16 @@ API: [`2026-12-16-learn-api-contract.md`](../superpowers/specs/2026-12-16-learn-
 
 1. **Collect** (`learn.collect`, hourly at :07): plug-ins in `modules/learn/sources/`, each
    checked by hand (dates in the files):
-   - about 95 RSS/Atom feeds (`catalog.py`): AI labs and vendors (OpenAI, Google DeepMind,
+   - about 96 RSS/Atom feeds (`catalog.py`): AI labs and vendors (OpenAI, Google DeepMind,
      Microsoft Research, Engineering at Meta, Hugging Face...), the daily recaps (AI News by
      smol.ai, now on Latent Space, which also recaps r/LocalLLaMA; TLDR AI; Last Week in
      AI), leading practitioners (Simon Willison, Hamel Husain, Ahead of AI, Latent Space,
-     One Useful Thing, Lil'Log, Eugene Yan, Karpathy), AI Explained on YouTube, Techmeme
+     One Useful Thing, Lil'Log, Eugene Yan, Karpathy), daily.dev's tips for coding with AI
+     (its AI posts only), The Rundown AI, AI Explained on YouTube, Techmeme
      (each item becomes the story it links to), and publications for non-tech fields
    - pages without a feed, read for their newest dated articles (`pages.py`): Anthropic news,
-     Anthropic Engineering, Microsoft AI and The Batch. A page is read up to
+     Anthropic Engineering, Microsoft AI, The Batch and The Summary AI (a beehiiv newsletter
+     with no feed). A page is read up to
      `LEARN_FETCH_MAX_BYTES` (1.5 MB), like an article
    - Hacker News (Algolia): stories of the last 24 hours with 50+ points about AI, or 300+
      whatever the title says; the site is the source, the discussion another source. One
@@ -115,8 +117,9 @@ API: [`2026-12-16-learn-api-contract.md`](../superpowers/specs/2026-12-16-learn-
      what it didn't run; a daily search is done for the day only once it has run, so a run
      that fails before searching, or that the cap cuts short, leaves the rest for the next
      hour.
-   Posts older than 7 days are skipped. Reddit is left out: it refuses servers without an
-   OAuth app.
+   Posts older than 7 days are skipped. Reddit (r/LocalLLaMA, r/MachineLearning,
+   r/ArtificialInteligence) is left out: it refuses RSS and JSON without an OAuth app, from
+   the server and from a home connection alike (checked 2026-12-20).
 2. **Process**: duplicates are merged, so the same story from several sites is one post told
    by its best source, the others listed under it (see **One story, one post** below).
    Readable text is fetched (respecting robots.txt, never behind

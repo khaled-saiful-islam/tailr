@@ -72,6 +72,14 @@ PAGES: tuple[Page, ...] = (
         "https://www.deeplearning.ai/the-batch/",
         r"^/the-batch/issue-\d+/?$",
     ),
+    # A beehiiv newsletter with no public feed: AI news in a few minutes (added 2026-12-20).
+    Page(
+        "the_summary_ai",
+        "The Summary AI",
+        "https://thesummary.ai/",
+        r"^/p/[a-z0-9-]+$",
+        ("everyday_work",),
+    ),
 )
 
 
