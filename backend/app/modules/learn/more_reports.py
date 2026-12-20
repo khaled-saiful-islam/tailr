@@ -1,7 +1,7 @@
 """More reports of a short post's story, found by one web search, for its explainer.
 
 An explainer only says what its sources say, so a short post (a repo, a paper's abstract, a
-changelog) can't fill three minutes on its own. When the post and its other reports are
+changelog) can't fill an explainer on its own. When the post and its other reports are
 short (`explainer_fit.THIN_WORDS`), the post's title is searched on the web; the pages found
 are read like any other report and cited as sources.
 

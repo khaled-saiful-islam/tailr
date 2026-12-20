@@ -5,7 +5,7 @@ two other sites' reports of the same story, which become cited sources. It says 
 post says (the gist, then the post in full), how it works, a worked example from the
 reader's field, why it matters, key points and the terms a beginner may not know.
 
-It is three to four minutes of reading (`explainer_fit`). A short post's story gets more
+It is three to four minutes read aloud (`explainer_fit`). A short post's story gets more
 reports, found by one web search (`more_reports`); if that's still short, the explainer
 adds general background, checked like the rest except that general explanations are fine.
 

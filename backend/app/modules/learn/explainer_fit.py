@@ -1,8 +1,11 @@
-"""How long an explainer is: three to four minutes of reading, never more than five.
+"""How long an explainer is: three to four minutes when Listen reads it, never more than four.
 
-At an easy 230 words a minute, that's 800 to 1,000 words, at least `MIN_WORDS` and at most
-`MAX_WORDS`. The checked explainer is kept as items (sentences, points, terms) under the
-names of its parts; a paragraph's part is named with its place ("details.0").
+Listen reads about 134 words a minute, pauses included (a 983-word explainer took 7 min 18 s),
+so that's 420 to 480 words, at least `MIN_WORDS` and at most `MAX_WORDS`. The page still
+calls it a 5-min explainer. Read on screen, it takes two to three minutes.
+
+The checked explainer is kept as items (sentences, points, terms) under the names of its
+parts; a paragraph's part is named with its place ("details.0").
 
 * Shorter than `MIN_WORDS`: written once more, told how long to be (`too_short`).
 * Longer than `MAX_WORDS`: the last sentences go, general background first, then the
@@ -16,11 +19,11 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Protocol
 
-MIN_WORDS = 700
-MAX_WORDS = 1150
-THIN_WORDS = 800
-TARGET = "800 to 1,000 words"
-TARGET_LOW = 800
+MIN_WORDS = 380
+MAX_WORDS = 500  # about 3.7 minutes aloud: room for numbers, which take longer to say
+THIN_WORDS = 420
+TARGET = "420 to 480 words"
+TARGET_LOW = 420
 DETAILS, BACKGROUND = "details", "background"
 
 
@@ -77,7 +80,7 @@ def too_short(length: int) -> str:
     """What to tell the writer when the checked explainer came out short."""
     return (
         f"The explainer came to {length} words after the check; it needs {TARGET}, three to "
-        f"four minutes of reading, so add about {max(TARGET_LOW - length, 100)} words of what "
-        "the sources say: more paragraphs in the details, each of 5 to 7 sentences, telling "
-        "the post in full. Never guess to fill it out: add only what the sources say."
+        f"four minutes when read aloud, so add about {max(TARGET_LOW - length, 100)} words of "
+        "what the sources say: another paragraph in the details, of 4 or 5 sentences, telling "
+        "more of the post. Never guess to fill it out: add only what the sources say."
     )

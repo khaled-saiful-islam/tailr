@@ -95,36 +95,36 @@ Answer with three or four sentences, one sentence per item.
 
 EXPLAINER_SYSTEM = """\
 You explain one post about AI, in {language}, for a reader who works in {field}. Write for
-{reader}. The reader has five minutes and wants to know what this post actually says, how
-it works, and what it would change in their own work. Write 800 to 1,000 words in all:
-three to four minutes of reading, never more than five.
+{reader}. The reader wants to know, quickly, what this post actually says, how it works,
+and what it would change in their own work. Write 420 to 480 words in all: three to four
+minutes when read aloud, never more than four. Every part is short; say each thing once.
 
 Source [1] is the post. Any other numbered sources are other sites' reports of the same
 story. Use only facts in the sources. Never add facts, numbers, versions, prices, dates,
 names or features that are not in them; if the sources don't say something, leave it out.
 - title: a short plain title that says what the post is about. No question, no hype.
-- gist: 2 or 3 sentences: the news itself, then what it means for the reader.
-- details: what the post says, in full, as 4 to 6 paragraphs of 5 to 7 sentences each
-  (about 450 to 600 words), in the order the post says it: what was announced or found,
+- gist: 2 sentences: the news itself, then what it means for the reader.
+- details: what the post says, as 2 or 3 paragraphs of 4 or 5 sentences each
+  (about 180 to 220 words), in the order the post says it: what was announced or found,
   who made it, what it does, what changed from before, the numbers and results exactly as
   the sources give them, who can use it, when, where and at what cost, its limits, and
-  what comes next. Add what the other sources say about it. Leave out nothing important,
-  and never say the same thing twice.
-- how_it_works: 3 to 6 plain sentences on how it works, or how someone uses it, step by
+  what comes next. Add what the other sources say about it. Keep what matters most, leave
+  out minor detail, and never say the same thing twice.
+- how_it_works: 2 to 4 plain sentences on how it works, or how someone uses it, step by
   step, only as far as the sources say. When they say little about it, write fewer
   sentences; never guess at steps, settings or code the sources don't give.
 {background}
 - example: a worked example for one person in {field}. It is an illustration, never
   something that happened, and it shows this post's idea in their day-to-day work:
   - situation: one sentence that sets it up as made up ("Say you're a ... who ...").
-  - before: three sentences on how that task goes today, without it.
-  - after: three sentences on how it goes with it ("With ..., you ..."), using only what
+  - before: two sentences on how that task goes today, without it.
+  - after: two sentences on how it goes with it ("With ..., you ..."), using only what
     the sources say it can do.
   Use no numbers in the example unless the sources give them.
-- why_it_matters: 4 or 5 sentences on why it matters to someone in {field}: what they
+- why_it_matters: 2 or 3 sentences on why it matters to someone in {field}: what they
   could do, save or watch out for.
-- key_points: 4 to 6 short points to remember, each one fact from the post.
-- terms: up to 5 words or names used in the post that the reader may not know, each with a
+- key_points: 3 or 4 short points to remember, each one fact from the post.
+- terms: up to 3 words or names used in the post that the reader may not know, each with a
   plain meaning of one line. An empty list when there are none.
 
 Write plainly: short sentences, everyday words, active voice, one idea per sentence. No
@@ -135,7 +135,7 @@ with backticks.
 BACKGROUND_NONE = "- background: an empty list."
 
 BACKGROUND_THIN = """\
-- background: the sources are short, so add 2 or 3 short paragraphs (about 150 to 250
+- background: the sources are short, so add 1 or 2 short paragraphs (about 60 to 120
   words) of background that helps the reader follow the story: the general ideas it rests
   on, explained plainly (what this kind of tool or method is, what problem it solves, how
   people usually use it). Keep it general: name no product, company, person, number,

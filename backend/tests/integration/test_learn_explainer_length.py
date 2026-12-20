@@ -1,4 +1,4 @@
-"""An explainer is three to four minutes of reading: the post in full, and for a short post,
+"""An explainer is three to four minutes read aloud: the post in full, and for a short post,
 more reports of the story found on the web, then general background."""
 
 from __future__ import annotations
@@ -43,11 +43,11 @@ def _paragraph(topic: str) -> str:
 
 
 WORDS = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa"]
-DETAILS = [_paragraph(topic) for topic in ("first", "second", "third", "fourth", "fifth", "sixth")]
+DETAILS = [_paragraph(topic) for topic in ("first", "second", "third")]
 
 
 def long_explain(messages: list[dict[str, Any]], schema: Any) -> ExplainerDraft:
-    """A draft long enough to read for three to four minutes."""
+    """A draft long enough to take three to four minutes aloud."""
     return explain(messages, schema).model_copy(update={"details": DETAILS})
 
 
@@ -141,8 +141,8 @@ async def test_a_short_explainer_is_written_once_more_and_the_longer_kept(
 
     piece = await _explainer(signed_in)
     first, second = ai.calls_for("learn.explainer")
-    assert "800 to 1,000 words" not in first.messages[-1]["content"]
-    assert "800 to 1,000 words" in second.messages[-1]["content"]  # told how long to be
+    assert "420 to 480 words" not in first.messages[-1]["content"]
+    assert "420 to 480 words" in second.messages[-1]["content"]  # told how long to be
     assert piece["content"]["details"] == DETAILS
 
 
