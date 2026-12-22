@@ -11,6 +11,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from app.modules.auth.models import User
 from app.modules.brief.models import Match
 from app.modules.jobs.insights import JobInsights
 from app.modules.jobs.models import Job
@@ -68,6 +69,15 @@ class LearnRepository:
         row = await self.settings(values["user_id"])
         assert row is not None
         return row
+
+    async def followed_groups(self) -> frozenset[str]:
+        """The profession groups in the settings of everyone whose account is active."""
+        rows = await self.db.execute(
+            select(LearnSettings.groups)
+            .join(User, User.id == LearnSettings.user_id)
+            .where(User.is_active)
+        )
+        return frozenset(key for groups in rows.scalars() for key in groups)
 
     # ── editions ─────────────────────────────────────────────────────────
 

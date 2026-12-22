@@ -50,7 +50,8 @@ def _cache_key(query: str) -> str:
 
 def planned_left(now: datetime, done: set[str]) -> int:
     """Daily Read's searches still to run today: the hourly ones left in the UTC day, and
-    the day's searches that haven't run yet."""
+    the day's searches that haven't run yet. Professions nobody follows are counted too, so
+    chat errs on the side of leaving Daily Read room."""
     runs_left = 24 - now.hour if now.minute < HOURLY_MINUTE else 23 - now.hour
     daily_left = sum(1 for search in websearch.plan(done) if search.daily)
     return len(websearch.CORE_LIGHT) * runs_left + daily_left

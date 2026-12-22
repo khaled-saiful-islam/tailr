@@ -37,6 +37,17 @@ class SourceResult:
     calls: int = 0
 
 
+FOR_ANY_JOB = "everyday_work"
+
+
+def has_readers(groups: tuple[str, ...], followed: frozenset[str] | None) -> bool:
+    """Whether anyone would read a source serving these profession groups. General sources
+    (no groups, or any job) always have readers; None means don't check."""
+    if followed is None or not groups or FOR_ANY_JOB in groups:
+        return True
+    return not followed.isdisjoint(groups)
+
+
 class LearnSourceError(Exception):
     """A source couldn't answer (down, changed its format, refused us)."""
 

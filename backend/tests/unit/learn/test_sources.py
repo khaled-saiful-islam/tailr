@@ -402,3 +402,26 @@ def test_registry_and_catalog(monkeypatch: pytest.MonkeyPatch) -> None:
     registry.override([])
     assert registry.enabled_sources() == []
     registry.override(None)
+
+
+def test_only_sources_for_fields_people_follow_are_asked(monkeypatch: pytest.MonkeyPatch) -> None:
+    kinds = ["feeds", "pages", "hn", "github", "hf", "arxiv", "web"]
+    monkeypatch.setattr(get_settings(), "learn_sources_enabled", kinds)
+    monkeypatch.setattr(get_settings(), "serpapi_key", "test-key")
+
+    def keys(*followed: str) -> set[str]:
+        return {source.key for source in registry.enabled_sources(frozenset(followed))}
+
+    nurse = keys("nursing")
+    # The AI world's own news, and sources for any job, are for everyone.
+    assert {"feed:openai", "feed:zdnet_ai", "page:anthropic_news", "hn", "web"} <= nurse
+    assert {"feed:nursing_times", "feed:stat"} <= nurse
+    assert nurse.isdisjoint({"feed:artificial_lawyer", "feed:hubspot_sales", "arxiv", "github"})
+
+    engineer = keys("data_ai")
+    assert {"arxiv", "github", "hf", "hf_papers", "feed:aws_ml"} <= engineer
+    assert "feed:nursing_times" not in engineer
+
+    # Nobody yet (a new install): only what serves everyone.
+    assert "feed:openai" in keys()
+    assert keys().isdisjoint({"feed:nursing_times", "arxiv"})

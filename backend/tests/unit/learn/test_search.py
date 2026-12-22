@@ -153,6 +153,19 @@ async def test_hourly_light_core_and_daily_deep_and_profession_queries(
 
 
 @respx.mock
+async def test_profession_searches_run_only_for_fields_people_follow(
+    searching: list[dict[str, str]],
+) -> None:
+    _answer(searching)
+    await websearch.WebSearchSource(frozenset({"nursing"})).fetch(NOW)
+    core = {*websearch.CORE_LIGHT, *websearch.CORE_DEEP}
+    # The searches for any job run for everyone.
+    theirs = [group for group in GROUPS if group.key in {"nursing", "everyday_work"}]
+    expected = {query for group in theirs for query in group.searches[:2]}
+    assert {_query(p) for p in searching} - core == expected
+
+
+@respx.mock
 async def test_the_daily_cap_stops_searching(
     searching: list[dict[str, str]], monkeypatch: pytest.MonkeyPatch
 ) -> None:

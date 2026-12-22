@@ -94,7 +94,10 @@ API: [`2026-12-16-learn-api-contract.md`](../superpowers/specs/2026-12-16-learn-
 ## How editions are made
 
 1. **Collect** (`learn.collect`, hourly at :07): plug-ins in `modules/learn/sources/`, each
-   checked by hand (dates in the files):
+   checked by hand (dates in the files). Reading a post costs AI, so sources and searches only
+   for professions nobody follows are left out (`followed_groups`, from the Daily Read settings
+   of everyone with an active account); they start the hour after someone does. General AI news
+   and sources for any job are always collected:
    - about 96 RSS/Atom feeds (`catalog.py`): AI labs and vendors (OpenAI, Google DeepMind,
      Microsoft Research, Engineering at Meta, Hugging Face...), the daily recaps (AI News by
      smol.ai, now on Latent Space, which also recaps r/LocalLLaMA; TLDR AI; Last Week in
@@ -114,10 +117,10 @@ API: [`2026-12-16-learn-api-contract.md`](../superpowers/specs/2026-12-16-learn-
    - Hugging Face trending models, and Daily Papers with 10+ upvotes (as arXiv papers)
    - arXiv (papers are shown only to people who build with AI)
    - web search (SerpAPI, Google News), off until `SERPAPI_KEY` is set: core AI news (3
-     queries hourly over the last 12 hours, 15 daily over two days) and 2 searches per
-     profession group daily, over two days. "Check for new posts" runs the 3 hourly queries
-     again when the last collect is over 10 minutes old. About 173 searches a day, plus 3 per
-     check; `LEARN_SEARCH_DAILY_CAP` (300) is the hard stop, spent in that order. The budget
+     queries hourly over the last 12 hours, 15 daily over two days) and 2 searches daily, over
+     two days, per profession group someone follows. "Check for new posts" runs the 3 hourly queries
+     again when the last collect is over 10 minutes old. At most about 173 searches a day (with
+     every group followed), plus 3 per check; `LEARN_SEARCH_DAILY_CAP` (300) is the hard stop, spent in that order. The budget
      is in `websearch.py`. A run counts its searches against the cap up front and gives back
      what it didn't run; a daily search is done for the day only once it has run, so a run
      that fails before searching, or that the cap cuts short, leaves the rest for the next

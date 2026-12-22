@@ -19,6 +19,7 @@ from app.core.clock import utcnow
 from app.core.db import session_scope
 from app.core.logging import get_logger
 from app.modules.learn.models import LearnPost
+from app.modules.learn.repository import LearnRepository
 from app.modules.learn.sources import registry
 from app.modules.learn.sources.base import LearnSource, RawPost, SourceResult
 from app.modules.learn.sources.catalog import is_official_url
@@ -176,9 +177,11 @@ async def store(db: AsyncSession, raws: list[RawPost], now: datetime) -> Collect
 
 
 async def collect(now: datetime | None = None) -> CollectStats:
-    """Run every enabled source once and store what's new. Never raises for one source."""
+    """Run every source with readers once and store what's new. Never raises for one source."""
     now = now or utcnow()
-    sources = registry.enabled_sources()
+    async with session_scope() as db:
+        followed = await LearnRepository(db).followed_groups()
+    sources = registry.enabled_sources(followed)
     gate = asyncio.Semaphore(SOURCE_CONCURRENCY)
     results = await asyncio.gather(*(_run(source, now, gate) for source in sources))
     raws = [post for result in results for post in result.posts]

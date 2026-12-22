@@ -5,14 +5,14 @@ What is searched, and how often:
   (a big release shows up within the hour), and `CORE_DEEP` once a day, over two days.
   "Check for new posts" collects too (when the last collect is over 10 minutes old), so each
   check runs `CORE_LIGHT` again.
-* Each profession group's own searches (`professions.py`), once a day:
+* The own searches (`professions.py`) of each profession group someone follows, once a day:
   `LEARN_SEARCH_QUERIES_PER_GROUP` of them per group.
 Google News gives dated results (`iso_date`); `when:12h` / `when:2d` keeps them fresh.
 
 Budget. The SerpAPI plan is 30,000 searches a month, shared with two other apps:
     core light    3 queries x 24 runs  =  72 a day (+3 per "Check for new posts")
     core deep    15 queries x 1 run    =  15 a day
-    professions  43 groups x 2 queries =  86 a day
+    professions  43 groups x 2 queries =  86 a day at most (only groups someone follows)
     total                              ~ 173 a day ~ 5,200 a month (about 17% of the plan)
 `LEARN_SEARCH_DAILY_CAP` (300 a day: at most 9,000 a month, 30% of the plan) is the hard
 stop. When it bites, the order above is the order of priority.
@@ -39,7 +39,7 @@ from app.core.logging import get_logger
 from app.core.redis import get_redis
 from app.modules.learn.professions import GROUPS
 from app.modules.learn.sources import http
-from app.modules.learn.sources.base import LearnSourceError, RawPost
+from app.modules.learn.sources.base import LearnSourceError, RawPost, has_readers
 from app.modules.learn.sources.feeds import parse_date
 from app.modules.learn.text import hostname, site_key
 
@@ -229,13 +229,15 @@ async def _settle(now: datetime, reserved: int, ran: list[Search], again: set[st
         await pipe.execute()
 
 
-def plan(done: set[str]) -> list[Search]:
+def plan(done: set[str], followed: frozenset[str] | None = None) -> list[Search]:
     """This run's searches, in order of priority: the hourly ones, then the day's searches
-    that haven't run yet today."""
+    that haven't run yet today (a profession's only when someone follows it)."""
     searches = [Search(query, "12h", (), CORE_RESULTS) for query in CORE_LIGHT]
     daily = [Search(query, "2d", (), CORE_RESULTS, daily=True) for query in CORE_DEEP]
     per_group = get_settings().learn_search_queries_per_group
     for group in GROUPS:
+        if not has_readers((group.key,), followed):
+            continue
         daily += [
             Search(query, "2d", (group.key,), GROUP_RESULTS, daily=True)
             for query in group.searches[:per_group]
@@ -246,6 +248,9 @@ def plan(done: set[str]) -> list[Search]:
 class WebSearchSource:
     key = "web"
     label = "Web search"
+
+    def __init__(self, followed: frozenset[str] | None = None) -> None:
+        self.followed = followed
 
     async def search(self, search: Search) -> Any:
         return await http.get_json(
@@ -262,7 +267,7 @@ class WebSearchSource:
     async def fetch(self, now: datetime) -> list[RawPost]:
         if not enabled():
             return []
-        searches = plan(await daily_done(now))
+        searches = plan(await daily_done(now), self.followed)
         allowed = await _reserve(now, len(searches))
         ran: list[Search] = []
         again: set[str] = set()
