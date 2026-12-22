@@ -1,7 +1,8 @@
 """Which job sources exist and which are switched on.
 
 `SOURCES_ENABLED` in .env is the kill switch: remove a key and that source is
-skipped everywhere (search, preview, briefs) without a code change.
+skipped everywhere (search, preview, briefs) without a code change. Jooble also
+needs `JOOBLE_API_KEY`; without it, it is cleanly off.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ from dataclasses import dataclass
 from app.core.config import get_settings
 from app.modules.sources.base import JobSource
 from app.modules.sources.jobstreet import JobStreetSource
+from app.modules.sources.jooble import JoobleSource
 from app.modules.sources.linkedin import LinkedInSource
 
 
@@ -24,6 +26,7 @@ class SourceInfo:
 
 _SERVER_SOURCES: dict[str, JobSource] = {
     "linkedin": LinkedInSource(),
+    "jooble": JoobleSource(),
     "jobstreet": JobStreetSource(),
 }
 
@@ -38,9 +41,19 @@ _DESKTOP_SOURCES = {"indeed": "Indeed", "glassdoor": "Glassdoor"}
 _overrides: dict[str, JobSource] = {}
 
 
+def _set_up(key: str) -> bool:
+    return key != "jooble" or bool(get_settings().jooble_api_key)
+
+
 def enabled_keys() -> list[str]:
     allowed = set(get_settings().sources_enabled)
-    return [key for key in _SERVER_SOURCES if key in allowed]
+    return [key for key in _SERVER_SOURCES if key in allowed and _set_up(key)]
+
+
+def _off_note(key: str) -> str:
+    if key in get_settings().sources_enabled and not _set_up(key):
+        return "Not set up yet."
+    return _OFF_NOTES.get(key, "Switched off by the administrator")
 
 
 def get_source(key: str) -> JobSource | None:
@@ -56,7 +69,7 @@ def catalog() -> list[SourceInfo]:
             key,
             source.label,
             key in enabled,
-            None if key in enabled else _OFF_NOTES.get(key, "Switched off by the administrator"),
+            None if key in enabled else _off_note(key),
         )
         for key, source in _SERVER_SOURCES.items()
     ]

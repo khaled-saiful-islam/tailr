@@ -17,6 +17,20 @@ export function NewSticker({ className }: { className?: string }) {
   );
 }
 
+/** On a job Tailr only has the start of: how far to trust its match. */
+export function ShortAdMark({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-block rounded-[2px] px-1.5 pb-px text-[0.78125rem] font-semibold leading-[1.4] text-ink-2 shadow-[inset_0_0_0_1.25px_var(--ink-3)]",
+        className,
+      )}
+    >
+      Short ad, rough match
+    </span>
+  );
+}
+
 /** A page's fact headline, with its key words on the pink highlighter. */
 export function FactHeadline({
   headline,

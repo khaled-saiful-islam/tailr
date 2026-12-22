@@ -90,6 +90,7 @@ export function match(id: string, overrides: Partial<Match> = {}): Match {
       salary_max: 16000,
       company_logo: null,
       applicants: null,
+      short_ad: false,
     },
     ...overrides,
   };

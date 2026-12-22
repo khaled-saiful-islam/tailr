@@ -100,5 +100,6 @@ export function stageIndex(stage: string): number {
 export function siteName(url: string): string {
   if (/linkedin\./i.test(url)) return "LinkedIn";
   if (/jobstreet\./i.test(url)) return "JobStreet";
+  if (/jooble\./i.test(url)) return "Jooble";
   return "the job site";
 }

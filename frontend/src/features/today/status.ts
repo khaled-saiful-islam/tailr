@@ -120,6 +120,7 @@ export function homeLede(facts: DayFacts, now = new Date()): string {
 
 const SOURCE_NAMES: Record<string, string> = {
   linkedin: "LinkedIn",
+  jooble: "Jooble",
   jobstreet: "JobStreet",
 };
 

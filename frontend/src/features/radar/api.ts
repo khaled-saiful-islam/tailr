@@ -118,7 +118,7 @@ export function completeSettings(
     exclude_companies: settings.exclude_companies ?? [],
     freshness_days: settings.freshness_days,
     min_fit: settings.min_fit,
-    sources: settings.sources ?? ["linkedin", "jobstreet"],
+    sources: settings.sources ?? ["linkedin", "jooble"],
     brief_time: settings.brief_time,
     brief_days: settings.brief_days ?? [0, 1, 2, 3, 4, 5, 6],
     email_brief: settings.email_brief,

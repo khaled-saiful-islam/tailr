@@ -3,15 +3,15 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button, type ButtonProps } from "@/components/ui/Button";
 import { Segmented } from "@/components/ui/choice";
-import { Labelled, TextArea } from "@/components/ui/controls";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
 import { isApiError } from "@/lib/api/client";
+import { isWholeAd } from "../adText";
 import { usePasteJob } from "../api";
+import { AdTextField } from "./AdTextField";
 
 type Mode = "link" | "text";
 
-const MIN_TEXT = 200;
 /** Errors that mean "we can't read that link": offer the text form instead. */
 const SWITCH_TO_TEXT = new Set([
   "page_unreadable",
@@ -39,8 +39,7 @@ export function AddJobDialog({
   const paste = usePasteJob();
 
   const linkOk = /^https?:\/\/\S+\.\S+/i.test(url.trim());
-  const textOk =
-    title.trim() && company.trim() && text.trim().length >= MIN_TEXT;
+  const textOk = title.trim() && company.trim() && isWholeAd(text);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -134,22 +133,12 @@ export function AddJobDialog({
                   onChange={(event) => setCompany(event.target.value)}
                 />
               </div>
-              <Labelled
+              <AdTextField
+                id="paste-text"
                 label="Job description"
-                htmlFor="paste-text"
-                hint={
-                  text.trim().length < MIN_TEXT
-                    ? `Paste the whole ad: ${MIN_TEXT - text.trim().length} more characters at least.`
-                    : "Looks complete."
-                }
-              >
-                <TextArea
-                  id="paste-text"
-                  value={text}
-                  onChange={(event) => setText(event.target.value)}
-                  className="max-h-[40vh] min-h-32 overflow-y-auto"
-                />
-              </Labelled>
+                value={text}
+                onChange={setText}
+              />
             </>
           )}
 

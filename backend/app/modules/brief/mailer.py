@@ -16,6 +16,7 @@ from app.modules.notifications.email import render, send_email
 from app.modules.radar.service import RadarService
 
 TOP = 5
+SHORT_AD = "Short ad, rough match"
 
 
 def _place(location: str | None) -> str | None:
@@ -54,6 +55,7 @@ async def email_brief(brief_id: uuid.UUID) -> bool:
                 "company": job.company,
                 "place": _place(job.location),
                 "score": match.score,
+                "short_ad": job.short_ad,
                 "headline": (match.review or {}).get("headline"),
             }
             for match, job in rows
@@ -76,7 +78,11 @@ async def email_brief(brief_id: uuid.UUID) -> bool:
         "app_url": app_url,
     }
     lines = [intro, ""]
-    lines += [f"{item['score']}%  {item['title']}, {item['company']}" for item in items]
+    lines += [
+        f"{item['score']}%  {item['title']}, {item['company']}"
+        + (f" ({SHORT_AD})" if item["short_ad"] else "")
+        for item in items
+    ]
     lines += ["", f"See all your jobs: {app_url}/jobs"]
     text = "\n".join(lines)
     sent = await send_email(

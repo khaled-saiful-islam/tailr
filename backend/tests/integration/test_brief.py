@@ -113,7 +113,8 @@ async def _ready(client: httpx.AsyncClient, **radar: Any) -> None:
     assert (
         await client.put("/api/v1/profile", json={"document": document, "version": 0})
     ).status_code == 200
-    settings = {"roles": ["AI Engineer"], "anywhere": True, "min_fit": 60, **radar}
+    both = ["linkedin", "jobstreet"]
+    settings = {"roles": ["AI Engineer"], "anywhere": True, "min_fit": 60, "sources": both, **radar}
     saved = await client.put("/api/v1/radar", json={"settings": settings, "version": 0})
     assert saved.status_code == 200, saved.text
 
@@ -164,8 +165,9 @@ async def test_run_builds_a_brief_end_to_end(
     assert note["body"] == "2 new jobs: 2 are good matches; the best is at Selat Pay."
 
     # A second brief never repeats jobs you've already been shown.
-    await signed_in.post("/api/v1/briefs/run")
-    again = (await signed_in.get("/api/v1/briefs/today")).json()["brief"]
+    # (Read by id: a test is one transaction, so both searches have the same created_at.)
+    rerun = (await signed_in.post("/api/v1/briefs/run")).json()
+    again = (await signed_in.get(f"/api/v1/briefs/{rerun['id']}")).json()
     assert again["id"] != brief["id"]
     assert again["matches"] == []
     assert again["stats"]["new"] == 0

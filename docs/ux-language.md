@@ -7,7 +7,7 @@ see them.
 ## The idea in one breath
 
 Add your CV. Tell Tailr what job you want. Every morning it searches LinkedIn
-and shows every job on your **Jobs** page, best match first. For a job you like, it prepares
+and Jooble, and shows every job on your **Jobs** page, best match first. For a job you like, it prepares
 your application (a CV and cover letter written from your real experience). You apply, and
 track it under **My applications**. On **Learn**, Tailr picks the AI news worth your time for
 the work you do or want, each with something to learn or try.
@@ -75,12 +75,13 @@ the work you do or want, each with something to learn or try.
 | **How deep**: New to AI / Using AI at work / Building with AI | level, skill tier | How much you already know about AI |
 | **Your fields** | profession groups, segments | The work you want first, your current work second (at most two) |
 | **Report a mistake** | flag, feedback | Tell Tailr an explainer or lab is wrong; it's hidden for you and checked |
+| **Short ad, rough match** | snippet only, partial description | A job whose site gives Tailr only the start of the ad. Its page asks for the full ad |
 | **Checked on 16 December 2026** | verified, generated at | The day an explainer's or lab's sources were checked |
 
 ## Style
 
-- Say what happens, in the user's terms: "Tailr searches LinkedIn every morning at
-  7:00", not "the brief is dispatched".
+- Say what happens, in the user's terms: "Tailr searches LinkedIn and Jooble every
+  morning at 7:00", not "the brief is dispatched".
 - Name only the job sites Tailr really searches. Screens take the names from
   `frontend/src/lib/jobSites.ts`.
 - One idea per sentence. Sentence case. No middle dots, no ALL CAPS labels.

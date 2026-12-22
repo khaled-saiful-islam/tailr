@@ -40,6 +40,7 @@ const capital = (text: string) =>
 
 const SITES: Record<string, string> = {
   linkedin: "LinkedIn",
+  jooble: "Jooble",
   jobstreet: "JobStreet",
 };
 

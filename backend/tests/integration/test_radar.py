@@ -128,7 +128,13 @@ async def test_options(signed_in: httpx.AsyncClient) -> None:
     assert {"key": "selangor", "label": "Selangor"} in body["places"]
     keys = {s["key"]: s["available"] for s in body["sources"]}
     # JobStreet refuses automatic searches (403 since December 2026), so it's off by default.
-    assert keys == {"linkedin": True, "jobstreet": False, "indeed": False, "glassdoor": False}
+    assert keys == {
+        "linkedin": True,
+        "jooble": False,  # no key in tests
+        "jobstreet": False,
+        "indeed": False,
+        "glassdoor": False,
+    }
     notes = {s["key"]: s["note"] for s in body["sources"]}
     assert "paste the ad" in notes["jobstreet"]
 
@@ -192,6 +198,7 @@ async def test_preview_searches_screens_and_filters(
         "anywhere": False,
         "places": ["kuala_lumpur"],
         "freshness_days": 3,
+        "sources": ["linkedin", "jobstreet"],
     }
     body = done(await signed_in.post(f"{RADAR}/preview", json={"settings": settings}))
     assert body["found"] == 5
@@ -224,7 +231,14 @@ async def test_preview_survives_a_failing_source(
 ) -> None:
     sources["linkedin"].fail = True
     response = await signed_in.post(
-        f"{RADAR}/preview", json={"settings": {"roles": ["AI Engineer"], "freshness_days": 7}}
+        f"{RADAR}/preview",
+        json={
+            "settings": {
+                "roles": ["AI Engineer"],
+                "freshness_days": 7,
+                "sources": ["linkedin", "jobstreet"],
+            }
+        },
     )
     body = done(response)
     by_key = {s["key"]: s for s in body["sources"]}

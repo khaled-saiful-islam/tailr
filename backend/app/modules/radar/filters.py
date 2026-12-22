@@ -134,6 +134,11 @@ def reason_to_drop(card: JobCard, settings: RadarSettings, now: datetime) -> str
     return None
 
 
+def _richness(card: JobCard) -> tuple[bool, bool]:
+    """Of the same job on two sites, keep the full ad; then the one that shows a salary."""
+    return not card.short_ad, card.salary_max is not None
+
+
 def apply_filters(cards: list[JobCard], settings: RadarSettings, now: datetime) -> FilterResult:
     result = FilterResult()
     seen: dict[str, JobCard] = {}
@@ -145,8 +150,7 @@ def apply_filters(cards: list[JobCard], settings: RadarSettings, now: datetime) 
         key = duplicate_key(card)
         if key in seen:
             result.dropped["duplicate"] += 1
-            # Keep the richer listing (one that shows a salary).
-            if seen[key].salary_max is None and card.salary_max is not None:
+            if _richness(card) > _richness(seen[key]):
                 result.kept[result.kept.index(seen[key])] = card
                 seen[key] = card
             continue

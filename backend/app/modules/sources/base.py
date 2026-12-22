@@ -55,6 +55,8 @@ class JobCard(BaseModel):
     employment_type: str | None = None
     snippet: str | None = None
     company_logo: str | None = None
+    # The site gives only the start of the ad, never the full text.
+    short_ad: bool = False
 
 
 class JobRef(BaseModel):

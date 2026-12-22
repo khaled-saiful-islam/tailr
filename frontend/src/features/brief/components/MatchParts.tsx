@@ -30,12 +30,14 @@ export function MatchMeta({
   const job = match.job;
   const posted = job.posted_at ? relativeTime(job.posted_at) : job.posted_text;
   const source = sourceLabel(job.source);
+  // A site with short ads tells when the ad was last updated, not when it was first posted.
+  const when = job.short_ad ? "Updated" : "Posted";
   const items: [LucideIcon, string][] = [
     [MapPin, placeLine(job) ?? "Place not listed"],
     [Banknote, payLabel(job) ?? "Pay not listed"],
     [
       CalendarDays,
-      posted ? `Posted on ${source} ${posted}` : `Posted on ${source}`,
+      posted ? `${when} on ${source} ${posted}` : `${when} on ${source}`,
     ],
     [Search, foundLabel(match)],
   ];

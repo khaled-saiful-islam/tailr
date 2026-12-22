@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { Route, Routes } from "react-router";
 import type { MatchDetail } from "../api";
 import { JobDetailPage } from "../JobDetailPage";
@@ -131,5 +131,76 @@ describe("a job's page", () => {
       "href",
       "/jobs",
     );
+  });
+
+  describe("when Tailr only has the start of the ad", () => {
+    const AD = "Build RAG with Python for our support team. ".repeat(6);
+
+    function openShort(routes = {}) {
+      const { job } = detail();
+      const api = fakeApi({
+        "GET /matches/m1": {
+          body: detail({ job: { ...job, source: "jooble", short_ad: true } }),
+        },
+        "GET /radar": {
+          body: { exists: true, settings: { min_fit: 70 }, version: 1 },
+        },
+        "GET /tasks/latest/job.full_ad": { body: null },
+        ...routes,
+      });
+      renderPage(
+        <Routes>
+          <Route path="/jobs/:matchId" element={<JobDetailPage />} />
+        </Routes>,
+        "/jobs/m1",
+      );
+      return api;
+    }
+
+    it("says the match is rough and asks for the full ad, not an application", async () => {
+      openShort();
+      const panel = await screen.findByRole("region", {
+        name: "This is only the start of the ad",
+      });
+      expect(
+        within(panel).getByRole("link", { name: "Open the full ad on Jooble" }),
+      ).toHaveAttribute("href", "https://example.org/m1");
+      expect(
+        screen.getByText(/a rough guess from the start of the ad/i),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /prepare my application/i }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByText("Read the start of the ad")).toBeInTheDocument();
+    });
+
+    it("sends the pasted ad and waits for the new match", async () => {
+      const task = {
+        id: "t1",
+        kind: "job.full_ad",
+        status: "running",
+        title: "Reading the full ad",
+        link: "/jobs/m1",
+        created_at: new Date().toISOString(),
+      };
+      const { calls } = openShort({
+        "POST /jobs/full-ad": { status: 202, body: task },
+        "GET /tasks/t1": { body: task },
+      });
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Paste the full ad" }),
+      );
+      const send = screen.getByRole("button", { name: "Get my real match" });
+      expect(send).toBeDisabled();
+      fireEvent.change(screen.getByLabelText(/the full job ad/i), {
+        target: { value: AD },
+      });
+      fireEvent.click(send);
+      expect(
+        await screen.findByText(/reading the full ad/i),
+      ).toBeInTheDocument();
+      const sent = calls.find((call) => call.path === "/jobs/full-ad");
+      expect(sent?.body).toEqual({ match_id: "m1", text: AD.trim() });
+    });
   });
 });

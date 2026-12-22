@@ -16,6 +16,13 @@ export type MatchDetail = Schemas["MatchDetailOut"];
 export type MatchPage = Schemas["MatchPage"];
 export type MatchStatus = Match["status"];
 
+/** The full ad of a job Tailr only has the start of. Measured again in the background. */
+export function sendFullAd(matchId: string, text: string) {
+  return unwrap(
+    api.POST("/api/v1/jobs/full-ad", { body: { match_id: matchId, text } }),
+  );
+}
+
 export const todayKey = ["brief", "today"] as const;
 export const matchesKey = (status: string) => ["matches", status] as const;
 export const matchKey = (id: string) => ["match", id] as const;

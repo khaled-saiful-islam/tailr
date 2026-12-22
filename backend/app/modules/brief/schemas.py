@@ -26,6 +26,7 @@ class JobSummaryOut(Schema):
     salary_max: int | None
     company_logo: str | None
     applicants: str | None
+    short_ad: bool  # only the start of the ad is known: the match is rough
 
 
 class GapOut(Schema):

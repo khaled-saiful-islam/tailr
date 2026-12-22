@@ -18,6 +18,8 @@ os.environ["APP_ENV"] = "test"
 os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://tailr:tailr@localhost:8402/tailr_test")
 os.environ.setdefault("REDIS_URL", "redis://localhost:8404/15")
 os.environ.setdefault("STORAGE_DIR", "/tmp/tailr-test-files")
+# Never spend the real key's searches: tests that need one set their own.
+os.environ["JOOBLE_API_KEY"] = ""
 
 import httpx
 import pytest

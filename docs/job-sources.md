@@ -16,12 +16,37 @@ class JobSource(Protocol):
 | Site | Search | Details | Runs on |
 |---|---|---|---|
 | LinkedIn | Public guest search (`/jobs-guest/jobs/api/seeMoreJobPostings/search`), 10 per page | Public job page (`/jobs-guest/jobs/api/jobPosting/{id}`) | Server |
+| Jooble | Official API (`POST https://my.jooble.org/api/{key}`), 100 jobs per search | None: only the start of each ad (about 300 characters) | Server, with `JOOBLE_API_KEY` |
 | JobStreet (SEEK) | JSON search API (`/api/jobsearch/v5/search`, `siteKey=MY-Main`) | GraphQL `jobDetails` | **Off** (see below) |
 | Indeed, Glassdoor | — | — | Tailr Desktop (planned): their sites block server addresses (tested from AWS, 2026-10-02) |
 
 The LinkedIn connector uses the same requests the site's own logged-out pages make. No
 accounts, no logins, no passwords. The parsers are pure functions tested against real
 recorded responses in `backend/tests/fixtures/sources/`.
+
+## Jooble and short ads
+
+Jooble gathers jobs from company career pages and other job sites, and offers an official API
+for showing them in other products ([guide](https://help.jooble.org/en/support/solutions/articles/60000922689-how-to-connect-to-the-jooble-rest-api),
+read 2026-12-22). Its web pages are closed to automatic access, so Tailr never reads them; every
+job links to its page on Jooble instead.
+
+- **Key:** free, per country, from https://my.jooble.org/api/about. Without one Jooble is off
+  and shown as "Not set up yet."
+- **Limit:** 100 searches a day (reset at midnight UTC), shared by everyone. Tailr stops at
+  `JOOBLE_DAILY_CAP` (90). Each job title is one search, cached for an hour.
+- **Dates:** the API can't filter by date and mixes in older jobs, so Tailr asks for 100 and
+  keeps those updated within the person's "Only jobs posted in the last…". The date is when the
+  ad was last updated, so the job page says "Updated on Jooble".
+- **Short ads:** the job is stored with `detail_status = "short"` and shown everywhere as
+  **Short ad, rough match**. The AI is told it sees only the start and not to guess the rest.
+- **Same job on LinkedIn:** the one with the full ad is kept.
+- **The full ad:** the job's page asks for it (`POST /jobs/full-ad`). Catalog jobs are shared,
+  so the pasted text becomes a job of its own that only that person's match points to; the page,
+  its place on Jobs and My applications stay. Until then an application can't be prepared
+  (`short_ad`), so a CV is never written from a guess.
+
+People who had JobStreet on got Jooble in its place (migration `c3d9a1f7e024`).
 
 ## Why JobStreet is off
 

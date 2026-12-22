@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { FitTape } from "@/components/ui/FitTape";
 import { fitLabel, fitLevel } from "@/components/ui/fit";
 import type { Match } from "@/features/brief/api";
+import { ShortAdMark } from "@/features/brief/components/marks";
 import { cn } from "@/lib/cn";
 import { HomeSection, RowsLoading, SectionError } from "./HomeSection";
 import { jobMeta } from "./status";
@@ -31,6 +32,7 @@ function MatchItem({ match }: { match: Match }) {
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[0.9375rem] font-medium">
           {job.company}
           {match.status === "new" && <NewTag />}
+          {job.short_ad && <ShortAdMark />}
         </p>
         <p className="text-[0.875rem] text-ink-3">{jobMeta(job)}</p>
       </div>

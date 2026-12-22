@@ -199,7 +199,7 @@ describe("the search ticket", () => {
     ).toBe("LinkedIn couldn't be reached, so nothing was searched.");
     expect(sourcesLine({})).toBeNull();
     expect(stepLine(brief([], { stage: "unknown" }))).toBe(
-      "Step 1 of 4: searching LinkedIn.",
+      "Step 1 of 4: searching LinkedIn and Jooble.",
     );
   });
 

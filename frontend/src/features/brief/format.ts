@@ -3,6 +3,7 @@ import type { Match } from "./api";
 
 const SOURCE_LABEL: Record<string, string> = {
   linkedin: "LinkedIn",
+  jooble: "Jooble",
   jobstreet: "JobStreet",
 };
 

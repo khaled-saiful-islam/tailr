@@ -18,21 +18,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import rate_limit
 from app.core.clock import utcnow
 from app.core.config import get_settings
-from app.core.errors import AppError, UnprocessableError
+from app.core.errors import UnprocessableError
 from app.core.safe_http import check_link, fetch_public
 from app.modules.auth.models import User
 from app.modules.brief.models import Match
 from app.modules.jobs import catalog
-from app.modules.jobs.models import Job
-from app.modules.matching.fit import quick_fit, refine
-from app.modules.matching.profile_vector import profile_vector
-from app.modules.matching.review import review_fit
-from app.modules.matching.signals import profile_signals
-from app.modules.profile.service import ProfileService, profile_as_text
-from app.modules.radar.service import RadarService
-from app.modules.radar.settings import RadarSettings
+from app.modules.jobs.measure import measure, store_description
+from app.modules.profile.service import ProfileService
 from app.modules.sources import registry
-from app.modules.sources.base import JobCard, JobDetail, JobRef, SourceError
+from app.modules.sources.base import JobCard, JobRef, SourceError
 from app.modules.sources.service import fetch_details
 from app.modules.sources.text import clean, html_to_text
 from app.modules.tracker.service import TrackerService
@@ -172,20 +166,8 @@ async def paste_job(
     [job_id] = await catalog.ingest([card])
     [job] = await catalog.load([job_id])
     if not job.description_text:
-        await _store_description(job, description, detail)
-    await catalog.read_missing([job], user_id=user.id)
-    await catalog.embed_missing([job], user_id=user.id)
-
-    radar = await RadarService(db).settings_for(user.id) or RadarSettings(roles=[title])
-    quick = quick_fit(job, profile_signals(document), radar, await profile_vector(user.id))
-    parts, review = quick.parts, None
-    try:
-        review = await review_fit(job, profile_as_text(document), user_id=user.id)
-        parts = refine(
-            parts, skill_coverage=review.skill_coverage, experience_fit=review.experience_fit
-        )
-    except AppError:
-        review = None
+        await store_description(job, description)
+    parts, review = await measure(db, user, document, job)
 
     values = {
         "id": uuid.uuid4(),
@@ -195,9 +177,7 @@ async def paste_job(
         "origin": "pasted",
         "score": parts.score,
         "parts": parts.as_dict(),
-        "review": review.model_dump(mode="json")
-        if review
-        else {"headline": None, "matched": quick.matched_skills, "missing": quick.missing_skills},
+        "review": review,
         "status": "saved",
     }
     await db.execute(
@@ -209,16 +189,3 @@ async def paste_job(
     assert match_id is not None
     await TrackerService(db).track(user.id, job_id=job.id, match_id=match_id)
     return match_id
-
-
-async def _store_description(job: Job, description: str, detail: JobDetail | None) -> None:
-    from app.core.db import session_scope
-
-    async with session_scope() as session:
-        row = await session.get(Job, job.id)
-        if row is not None:
-            row.description_text = description
-            row.detail_status = "ok"
-            row.detail_fetched_at = utcnow()
-    job.description_text = description
-    job.detail_status = "ok"

@@ -18,6 +18,8 @@ from app.core.db import Base, IdMixin
 from app.modules.sources.base import WorkMode
 
 EMBEDDING_DIMENSIONS = 1024
+# Told to the AI with a short ad, so it doesn't fill in what it can't see.
+SHORT_AD_NOTE = "(Only the start of the ad is available. Don't guess the rest.)\n"
 
 
 class Job(IdMixin, Base):
@@ -52,7 +54,8 @@ class Job(IdMixin, Base):
 
     # Full description, fetched once.
     description_text: Mapped[str | None] = mapped_column(Text)
-    detail_status: Mapped[str] = mapped_column(String(16), default="pending")  # pending|ok|failed
+    # pending | ok | failed | short (the site gives only the start of the ad)
+    detail_status: Mapped[str] = mapped_column(String(16), default="pending")
     detail_fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     applicants: Mapped[str | None] = mapped_column(String(64))
     industries: Mapped[str | None] = mapped_column(String(300))
@@ -69,6 +72,11 @@ class Job(IdMixin, Base):
     last_seen_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+    @property
+    def short_ad(self) -> bool:
+        """Only the start of the ad is known, so any match is rough."""
+        return self.detail_status == "short"
 
     @property
     def text_for_reading(self) -> str:

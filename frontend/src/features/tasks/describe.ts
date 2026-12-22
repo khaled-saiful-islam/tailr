@@ -11,6 +11,7 @@ const ACTIVE: ReadonlySet<Status> = new Set<Status>(["queued", "running"]);
 /** Work that already sends a notification when it ends, so a second alert would repeat it. */
 export const NOTIFIES: ReadonlySet<string> = new Set([
   "job.add",
+  "job.full_ad",
   "website.draft",
   "applications.follow_up",
   "job.search",

@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from app.ai.client import get_ai
 from app.modules.jobs.insights import JobInsights
-from app.modules.jobs.models import Job
+from app.modules.jobs.models import SHORT_AD_NOTE, Job
 
 REVIEW_VERSION = "matching.review/v1"
 REVIEW_SYSTEM = """\
@@ -75,7 +75,8 @@ def job_as_text(job: Job, max_chars: int = 3500) -> str:
             lines.append(f"Minimum experience: {insights.min_years} years")
         if insights.languages:
             lines.append("Languages: " + ", ".join(insights.languages))
-    lines.append("\nDescription:\n" + job.text_for_reading[:max_chars])
+    note = SHORT_AD_NOTE if job.short_ad else ""
+    lines.append(f"\nDescription:\n{note}" + job.text_for_reading[:max_chars])
     return "\n".join(lines)
 
 

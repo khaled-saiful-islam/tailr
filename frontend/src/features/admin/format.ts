@@ -48,6 +48,7 @@ export function purposeLabel(key: string): string {
 
 const SOURCES: Record<string, string> = {
   linkedin: "LinkedIn",
+  jooble: "Jooble",
   jobstreet: "JobStreet",
   indeed: "Indeed",
   glassdoor: "Glassdoor",

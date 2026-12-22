@@ -23,8 +23,8 @@ background and never blocks a page.
   matches**: the top four jobs from the latest search (title, a **New** mark, company,
   place and pay, the % and the tape), with **All N jobs** and a line "Latest search: 59 jobs
   looked at, 16 new, 13 added to your Jobs page."
-- While a search runs: a slim banner ("Searching LinkedIn for new jobs. It
-  takes a minute or two, and you can keep using Tailr meanwhile."), the current step ("Step
+- While a search runs: a slim banner ("Searching LinkedIn and Jooble for new
+  jobs. It takes a minute or two, and you can keep using Tailr meanwhile."), the current step ("Step
   2 of 4: Reading each job ad") and a progress bar; the best matches from earlier searches
   stay visible and clickable underneath.
 - Search didn't finish: the reason and **Try again**. Nothing new: "No new jobs this time",
@@ -62,7 +62,10 @@ out.
 ### Job detail (`/jobs/:id`)
 
 - Back to **Jobs**; the title, company, place, mode, pay, where and when it was posted, when
-  Tailr found it ("Found 3 days ago"; "Added …" for jobs you added yourself); **Save job** / **Saved**, **Not interested**, **View on LinkedIn/JobStreet**.
+  Tailr found it ("Found 3 days ago"; "Added …" for jobs you added yourself); **Save job** / **Saved**, **Not interested**, **View on LinkedIn/Jooble**.
+- **Short ads**: a Jooble job carries **Short ad, rough match** on Home, Jobs and in the email.
+  Its page says why, and in place of **Prepare my application** offers **Open the full ad on
+  Jooble** and **Paste the full ad**; about 15 seconds later the same page shows the real match.
 - **In short**: the AI's two-sentence summary; minimum experience, education, languages,
   whether an agency posted it; anything worth knowing (**Worth knowing**, for example
   commission-only pay). **What they ask for**: each must-have skill under **In your

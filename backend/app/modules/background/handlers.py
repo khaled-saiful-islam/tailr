@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.auth.models import User
 from app.modules.brief.service import BriefService
+from app.modules.jobs.full_ad import add_full_ad
 from app.modules.jobs.paste import paste_job
 from app.modules.kits.interview import InterviewService
 from app.modules.learn import pieces, refresh
@@ -61,6 +62,21 @@ async def add_job(db: AsyncSession, user: User, data: dict[str, Any], stage: Sta
         },
         link=f"/jobs/{match_id}",
         note=(f"Job added: {job.title}", f"{job.company}. A {detail.score}% match."),
+    )
+
+
+async def full_ad(db: AsyncSession, user: User, data: dict[str, Any], stage: Stage) -> Outcome:
+    await stage("Reading the full ad")
+    match_id = uuid.UUID(str(data["match_id"]))
+    await add_full_ad(db, user, match_id, str(data["text"]))
+    detail = await BriefService(db).match_detail(user, match_id)
+    return Outcome(
+        result={"match_id": str(match_id), "score": detail.score},
+        link=f"/jobs/{match_id}",
+        note=(
+            f"Full ad read: {detail.job.title}",
+            f"{detail.job.company}. It's a {detail.score}% match.",
+        ),
     )
 
 
@@ -179,6 +195,7 @@ async def learn_refresh(
 
 HANDLERS: dict[str, Handler] = {
     "job.add": add_job,
+    "job.full_ad": full_ad,
     "preferences.suggest": suggest_roles,
     "preferences.preview": preview_jobs,
     "website.highlights": suggest_highlights,
@@ -195,6 +212,7 @@ HANDLERS: dict[str, Handler] = {
 # What a failure says in the notification, for work that notifies.
 FAILED_TITLE = {
     "job.add": "Couldn't add that job",
+    "job.full_ad": "Couldn't read that ad",
     "website.draft": "Your website draft didn't finish",
     "applications.follow_up": "Your follow-up email didn't finish",
     "interview.plan": "Your interview plan didn't finish",

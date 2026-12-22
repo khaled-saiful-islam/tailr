@@ -130,6 +130,13 @@ class KitService:
         ).scalar_one_or_none()
         if existing is not None and existing.status in {"building", "ready"}:
             return await self._out(existing)
+        job = await self.db.get(Job, match.job_id)
+        if job is not None and job.short_ad:
+            raise UnprocessableError(
+                "Tailr only has the start of this ad. Paste the full ad on the job's page "
+                "first, so your CV fits what they really ask for.",
+                code="short_ad",
+            )
         await rate_limit.enforce(
             f"kits:{user.id}",
             limit=KITS_PER_DAY,

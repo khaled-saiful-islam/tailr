@@ -690,6 +690,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/full-ad": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Full Ad
+         * @description The full ad of a job Tailr only has the start of. Measuring it again runs in the
+         *     background (about 15 seconds); the job keeps its page.
+         */
+        post: operations["full_ad_api_v1_jobs_full_ad_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/kits": {
         parameters: {
             query?: never;
@@ -2914,6 +2935,16 @@ export interface components {
              */
             created_at: string;
         };
+        /** FullAdRequest */
+        FullAdRequest: {
+            /**
+             * Match Id
+             * Format: uuid
+             */
+            match_id: string;
+            /** Text */
+            text: string;
+        };
         /** FunnelOut */
         FunnelOut: {
             /** Saved */
@@ -3184,6 +3215,8 @@ export interface components {
             company_logo: string | null;
             /** Applicants */
             applicants: string | null;
+            /** Short Ad */
+            short_ad: boolean;
         };
         /** KeywordReport */
         KeywordReport: {
@@ -5969,6 +6002,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PasteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    full_ad_api_v1_jobs_full_ad_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FullAdRequest"];
             };
         };
         responses: {

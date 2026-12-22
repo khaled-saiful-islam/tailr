@@ -19,7 +19,7 @@ prepare and send one or two applications.
 ## Product Purpose
 
 Tailr finds jobs that match a person's CV and prepares an application written for each one.
-It searches LinkedIn every morning, scores each job's match, and for a chosen job
+It searches LinkedIn and Jooble every morning, scores each job's match, and for a chosen job
 writes a CV, cover letter, screening answers and interview prep from the person's real
 experience. The person applies themselves and tracks every application in one place.
 

@@ -28,6 +28,8 @@ it's ready. Jobs found elsewhere can be added by link or by pasting the ad.
 - **Paste a link**: LinkedIn links work best (read through the job source); any other public
   page is read best-effort. A JobStreet link asks for the ad's text at once, because the site
   doesn't let Tailr read it.
+- A job with only a short ad (Jooble) needs its full ad pasted on its page before an
+  application can be prepared.
 - **Paste the ad**: job title, company and the whole description (at least 200 characters;
   the dialog counts down and says "Looks complete.").
 - Quick problems answer inside the dialog at once: a link Tailr won't open (private or local

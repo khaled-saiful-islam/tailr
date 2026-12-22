@@ -81,7 +81,13 @@ class Settings(BaseSettings):
 
     # Job sources. JobStreet is left out: since December 2026 it refuses automatic searches
     # (docs/job-sources.md).
-    sources_enabled: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["linkedin"])
+    sources_enabled: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["linkedin", "jooble"]
+    )
+    # Jooble's official job API: free key from https://my.jooble.org/api/about, 100 searches a
+    # day (reset at midnight UTC). Off without a key. The cap leaves a few searches spare.
+    jooble_api_key: str = ""
+    jooble_daily_cap: int = Field(90, ge=0)
     source_search_cache_seconds: int = 3600
     source_requests_per_minute: int = 20
     source_user_agent: str = (

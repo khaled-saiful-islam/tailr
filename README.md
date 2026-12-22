@@ -7,7 +7,7 @@
 **Find jobs that match your CV. Apply with a CV and cover letter written for each one.**
 
 Add your CV and tell Tailr what job you want. Every morning it searches LinkedIn
-and lists every job on your Jobs page, best match first. For a job you like, it prepares your
+and Jooble, and lists every job on your Jobs page, best match first. For a job you like, it prepares your
 application from your real experience. You apply yourself, and track it in one place.
 
 <img src="docs/screenshots/application.jpg" alt="Tailr: an application prepared for one job, with four steps to apply and a choice of language and tone" width="900" />
@@ -36,7 +36,7 @@ application from your real experience. You apply yourself, and track it in one p
 |---|---|
 | **1. My profile** | Upload a CV (PDF, Word, a photo) or start fresh. AI fills in your experience, skills and achievements; you check and edit them. |
 | **2. Job preferences** | The roles, places, pay and work mode you want, and companies or words to leave out. |
-| **3. Jobs** | Tailr searches LinkedIn (straight away, and again every morning) and lists every job on your Jobs page with a **% match**, best first. Open one to see how well you match and what's missing. You can also add any job by link. Jobs stay for 14 days after Tailr finds them; ones you save stay until you remove them. |
+| **3. Jobs** | Tailr searches LinkedIn and Jooble (straight away, and again every morning) and lists every job on your Jobs page with a **% match**, best first. Open one to see how well you match and what's missing. You can also add any job by link. Jobs stay for 14 days after Tailr finds them; ones you save stay until you remove them. |
 | **4. Prepare my application** | For one job: a CV and cover letter written only from your real experience (every line checked against your profile), answers to screening questions and interview prep, in English or Bahasa Malaysia, ready as PDFs. Choose the language and tone and Tailr writes it again. Interview prep grows into a full plan: a one-minute pitch, the questions this interviewer will ask with your best story for each, honest answers for skills you lack, questions to ask them, and practice with feedback on your own answers. |
 | **5. Applications** | Saved, preparing, applied, interview, offer: one list grouped by stage, each application with one button for its next step (drag between stages on wide screens). Marking one sent stamps it with the date. A reminder to follow up a week after applying (with a drafted email) and before each interview; each application has its own page showing only what matters at its stage. |
 | **Home** | One line on what's new today, one button, then what needs you now, your best matches and this week's goal. |

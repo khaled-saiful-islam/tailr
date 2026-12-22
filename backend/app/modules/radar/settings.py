@@ -14,7 +14,8 @@ Seniority = Literal["intern", "entry", "mid", "senior", "lead", "manager"]
 EmploymentType = Literal["full_time", "part_time", "contract", "internship"]
 Freshness = Literal[1, 3, 7]
 
-ALL_SOURCES = ("linkedin", "jobstreet")
+ALL_SOURCES = ("linkedin", "jooble", "jobstreet")
+DEFAULT_SOURCES = ("linkedin", "jooble")
 DEFAULT_EMPLOYMENT: tuple[EmploymentType, ...] = ("full_time", "contract")
 _TIME = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 
@@ -50,7 +51,7 @@ class RadarSettings(BaseModel):
     exclude_companies: list[str] = Field(default_factory=list)
     freshness_days: Freshness = 3
     min_fit: int = Field(default=60, ge=30, le=95)
-    sources: list[str] = Field(default_factory=lambda: list(ALL_SOURCES))
+    sources: list[str] = Field(default_factory=lambda: list(DEFAULT_SOURCES))
     brief_time: str = "07:00"
     brief_days: list[int] = Field(default_factory=lambda: [0, 1, 2, 3, 4, 5, 6])
     email_brief: bool = True

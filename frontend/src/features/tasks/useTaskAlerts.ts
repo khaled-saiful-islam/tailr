@@ -14,6 +14,7 @@ import {
 /** Lists that change when a kind of work finishes. */
 const REFRESH: Record<string, QueryKey[] | undefined> = {
   "job.add": [["matches"], ["applications"]],
+  "job.full_ad": [["match"], ["matches"], ["applications"]],
 };
 
 /**

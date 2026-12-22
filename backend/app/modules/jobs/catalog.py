@@ -24,7 +24,7 @@ from app.core.db import session_scope
 from app.core.errors import AppError
 from app.core.logging import get_logger
 from app.modules.jobs.insights import INSIGHTS_SYSTEM, JobInsights
-from app.modules.jobs.models import Job
+from app.modules.jobs.models import SHORT_AD_NOTE, Job
 from app.modules.radar.filters import duplicate_key
 from app.modules.sources import http, registry
 from app.modules.sources.base import JobCard, JobDetail, JobRef, SourceError
@@ -64,7 +64,7 @@ async def ingest(cards: Sequence[JobCard]) -> list[uuid.UUID]:
             "snippet": c.snippet,
             "company_logo": (c.company_logo or None) and c.company_logo[:600],
             "fingerprint": duplicate_key(c)[:600],
-            "detail_status": "pending",
+            "detail_status": "short" if c.short_ad else "pending",
             "first_seen_at": now,
             "last_seen_at": now,
         }
@@ -181,6 +181,7 @@ async def read_missing(jobs: Sequence[Job], *, user_id: uuid.UUID | None = None)
                         {
                             "role": "user",
                             "content": f"Job title: {job.title}\nCompany: {job.company}\n\n"
+                            f"{SHORT_AD_NOTE if job.short_ad else ''}"
                             f"{job.text_for_reading[:MAX_READ_CHARS]}",
                         },
                     ],

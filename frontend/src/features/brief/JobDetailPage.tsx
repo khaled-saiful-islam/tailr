@@ -32,7 +32,14 @@ function JobAd({ detail }: { detail: MatchDetail }) {
     );
   }
   return (
-    <Disclosure title="Read the full job ad" large>
+    <Disclosure
+      title={
+        detail.job.short_ad
+          ? "Read the start of the ad"
+          : "Read the full job ad"
+      }
+      large
+    >
       <div className="max-w-[46rem] whitespace-pre-line text-[0.9375rem] leading-relaxed text-ink">
         {detail.description}
       </div>

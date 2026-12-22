@@ -38,6 +38,7 @@ export function app(id: string, patch: Partial<Application> = {}): Application {
       salary_max: null,
       company_logo: null,
       applicants: null,
+      short_ad: false,
     },
     ...patch,
   };

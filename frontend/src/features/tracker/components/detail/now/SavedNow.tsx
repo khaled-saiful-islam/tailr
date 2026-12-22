@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -65,6 +65,18 @@ export function NotInterested({ app }: { app: ApplicationDetail }) {
 
 /** The first step for any job you're going for: an application written for it. */
 export function PrepareFirst({ app }: { app: ApplicationDetail }) {
+  if (app.match_id && app.job.short_ad)
+    return (
+      <div className="max-w-[26rem]">
+        <p className="mb-3 text-[0.9375rem] text-ink-2">
+          Tailr only has the start of this ad. Paste the full ad on the job's
+          page first.
+        </p>
+        <Button asChild>
+          <Link to={`/jobs/${app.match_id}`}>Paste the full ad</Link>
+        </Button>
+      </div>
+    );
   if (app.match_id)
     return (
       <div className="max-w-[26rem]">

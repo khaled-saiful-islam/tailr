@@ -3,6 +3,7 @@ import { fitLabel, fitLevel } from "@/components/ui/fit";
 import { cn } from "@/lib/cn";
 import { TailorAction } from "@/features/kits/components/TailorAction";
 import type { MatchDetail } from "../api";
+import { FullAdAction } from "./FullAdAction";
 import { MinimumScale } from "./MinimumScale";
 import { TrackerRow } from "./TrackerRow";
 
@@ -45,8 +46,9 @@ export function FitSide({ detail, bar }: { detail: MatchDetail; bar: number }) {
         </div>
         <MinimumScale score={detail.score} bar={bar} className="mt-4" />
         <p className="mt-3 text-[0.875rem] text-ink-2">
-          Based on your skills, job title, experience, location and work mode,
-          and pay.{" "}
+          {detail.job.short_ad
+            ? "A rough guess from the start of the ad."
+            : "Based on your skills, job title, experience, location and work mode, and pay."}{" "}
           <a
             href="#how-well"
             className="font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[0.3em] hover:decoration-teal"
@@ -56,7 +58,11 @@ export function FitSide({ detail, bar }: { detail: MatchDetail; bar: number }) {
         </p>
       </section>
       <div className="mt-6">
-        <TailorAction matchId={detail.id} />
+        {detail.job.short_ad ? (
+          <FullAdAction detail={detail} />
+        ) : (
+          <TailorAction matchId={detail.id} />
+        )}
       </div>
       <div className="rule-dots-top mt-6 pt-5">
         <TrackerRow match={detail} />

@@ -25,7 +25,7 @@ open; the rarely changed ones sit under **More options** (a link to one of them,
 | **More options** › **Leave out** | Words to skip and companies to skip. |
 | **More options** › **Daily job update** | **Time** (5:00 am to 11:30 am), **Days**, **Only jobs posted in the** last 24 hours / 3 days / week, **Email me the update**, **Pause the daily update**. Shows the next update time. |
 | **More options** › **Minimum match** | The match % above which jobs are your good matches (30–95%), shown on the tape; the rest still show, lower on the Jobs page. |
-| **More options** › **Job sites** | LinkedIn on/off; JobStreet shown as off, because it doesn't allow automatic searches; Indeed and Glassdoor shown as needing Tailr Desktop (coming soon). |
+| **More options** › **Job sites** | LinkedIn and Jooble on/off; JobStreet shown as off, because it doesn't allow automatic searches; Indeed and Glassdoor shown as needing Tailr Desktop (coming soon). |
 
 **Save and find jobs** saves the settings, starts a search straight away and opens the
 Jobs page, where the search shows as a banner while it runs.
@@ -38,8 +38,8 @@ Jobs page. The page never searches on its own:
 - It shows the last check and when it ran ("Checked 3 hours ago."), from any visit or device.
 - When your settings changed since that check: "You've changed your settings since."
 - It searches only on **Check** (first time) or **Check again**. A check runs in the
-  background (about half a minute: "Checking LinkedIn. About half a minute; keep
-  editing.") and the rest of the page stays editable; the previous answer stays on
+  background (about half a minute: "Checking LinkedIn and Jooble. About half a
+  minute; keep editing.") and the rest of the page stays editable; the previous answer stays on
   screen, faded, while a new one runs.
 
 First visit: the settings are filled in from the profile (latest title without "Senior",

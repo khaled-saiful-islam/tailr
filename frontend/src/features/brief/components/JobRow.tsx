@@ -6,7 +6,7 @@ import { fitLabel, fitLevel } from "@/components/ui/fit";
 import { FitTape } from "@/components/ui/FitTape";
 import { useUpdateMatch, type Match } from "../api";
 import { lowestPart, whereAndPay } from "../format";
-import { NewSticker } from "./marks";
+import { NewSticker, ShortAdMark } from "./marks";
 
 type Settable = "saved" | "dismissed" | "seen" | "new";
 
@@ -102,6 +102,7 @@ export function JobRow({ match }: { match: Match }) {
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.9375rem] font-medium">
             {match.job.company}
             {match.status === "new" && <NewSticker />}
+            {match.job.short_ad && <ShortAdMark />}
           </p>
           <p className="text-[0.875rem] text-ink-3">{whereAndPay(match.job)}</p>
         </div>

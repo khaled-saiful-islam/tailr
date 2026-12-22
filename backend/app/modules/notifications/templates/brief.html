@@ -20,6 +20,7 @@
           <td valign="top">
             <p style="margin:0;font-size:16px;font-weight:bold;color:#14213d;">{{ item.title }}</p>
             <p style="margin:2px 0 0;font-size:14px;color:#47536d;">{{ item.company }}{% if item.place %}, {{ item.place }}{% endif %}</p>
+            {% if item.short_ad %}<p style="margin:4px 0 0;font-size:13px;color:#66718a;">Short ad, rough match</p>{% endif %}
             {% if item.headline %}<p style="margin:8px 0 0;font-size:14px;line-height:1.45;color:#14213d;">{{ item.headline }}</p>{% endif %}
           </td>
           <td valign="top" align="right" width="72">
