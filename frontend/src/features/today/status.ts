@@ -2,6 +2,7 @@
 import type { Brief, Match } from "@/features/brief/api";
 import type { RadarSettings } from "@/features/radar/api";
 import type { Need } from "@/features/tracker/next";
+import { JOB_SITES } from "@/lib/jobSites";
 import { listWords, needsSummary } from "./needs";
 import { clock, comingDay, dayAt, localDay, weekday, whenLabel } from "./when";
 
@@ -102,9 +103,9 @@ export function homeLede(facts: DayFacts, now = new Date()): string {
     return "Set your search once and Tailr finds matching jobs every morning.";
   if (facts.needs.length > 0) return needsSummary(facts.needs, now);
   if (!brief)
-    return "Tailr will search LinkedIn and JobStreet for you. Until then, check what it read from your CV, and try today's Daily Read.";
+    return `Tailr will search ${JOB_SITES} for you. Until then, check what it read from your CV, and try today's Daily Read.`;
   if (brief.status === "building")
-    return "Tailr is checking LinkedIn and JobStreet. You can keep using Tailr meanwhile.";
+    return `Tailr is checking ${JOB_SITES}. You can keep using Tailr meanwhile.`;
   if (brief.status === "failed")
     return "Try again in a moment. Your applications and earlier jobs are all still here.";
   const count = brief.matches.length;
@@ -129,12 +130,13 @@ export function sourcesLine(stats: Stats): string | null {
   const entries = Object.entries(
     sources as Record<string, { status?: string } | undefined>,
   );
-  const named = (pick: (failed: boolean) => boolean) =>
+  // A site that's switched off has the status "off": neither searched nor failed.
+  const named = (status: string) =>
     entries
-      .filter(([, source]) => pick(source?.status === "failed"))
+      .filter(([, source]) => source?.status === status)
       .map(([key]) => SOURCE_NAMES[key] ?? key);
-  const failed = named((down) => down);
-  const worked = named((down) => !down);
+  const failed = named("failed");
+  const worked = named("ok");
   if (failed.length === 0) return null;
   if (worked.length === 0)
     return `${listWords(failed)} couldn't be reached, so nothing was searched.`;
@@ -142,7 +144,7 @@ export function sourcesLine(stats: Stats): string | null {
 }
 
 const STEPS = [
-  { key: "searching", label: "searching LinkedIn and JobStreet" },
+  { key: "searching", label: `searching ${JOB_SITES}` },
   { key: "reading", label: "reading each job ad" },
   { key: "measuring", label: "comparing each job with your profile" },
   { key: "reviewing", label: "explaining the best matches" },
@@ -205,7 +207,7 @@ export function searchTicket(
     return {
       title: "No search set up yet",
       lines: [
-        "Tell Tailr the roles, places and pay you want. It searches LinkedIn and JobStreet every morning after that.",
+        `Tell Tailr the roles, places and pay you want. It searches ${JOB_SITES} every morning after that.`,
       ],
     };
   if (!brief)

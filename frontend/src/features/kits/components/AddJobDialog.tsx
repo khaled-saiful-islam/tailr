@@ -116,7 +116,7 @@ export function AddJobDialog({
               placeholder="https://www.linkedin.com/jobs/view/…"
               value={url}
               onChange={(event) => setUrl(event.target.value)}
-              hint="LinkedIn and JobStreet links work best. For other sites, Tailr reads the page if it can."
+              hint="LinkedIn links work best. For JobStreet, paste the ad instead. For other sites, Tailr reads the page if it can."
               autoFocus
             />
           ) : (

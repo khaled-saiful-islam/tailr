@@ -1,12 +1,13 @@
 import { FitTape } from "@/components/ui/FitTape";
 import { fitLabel, fitLevel } from "@/components/ui/fit";
 import { cn } from "@/lib/cn";
+import { JOB_SITES } from "@/lib/jobSites";
 import { HomeSection } from "./HomeSection";
 
 const STEPS = [
   {
     title: "Find",
-    body: "Every morning Tailr searches LinkedIn and JobStreet for the jobs you want.",
+    body: `Every morning Tailr searches ${JOB_SITES} for the jobs you want.`,
   },
   {
     title: "Match",

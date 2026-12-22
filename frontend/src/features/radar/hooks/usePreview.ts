@@ -36,7 +36,7 @@ const finishedAt = (task: Task) =>
   Date.parse(task.finished_at ?? task.created_at);
 
 /**
- * The quick look at LinkedIn and JobStreet. It searches only when you ask: the page shows
+ * The quick look at the job sites. It searches only when you ask: the page shows
  * the last check and when it ran (from any visit or device), and says when your
  * preferences changed since. A check started earlier is followed until it finishes, and
  * the last answer stays on screen while a new one runs.

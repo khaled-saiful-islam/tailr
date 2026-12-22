@@ -30,7 +30,7 @@ RECENT = timedelta(hours=1)
 JUST_FINISHED = timedelta(minutes=15)
 
 SEARCH_STAGE = {
-    "searching": "Searching LinkedIn and JobStreet",
+    "searching": "Searching the job sites",
     "reading": "Reading each job ad",
     "measuring": "Comparing each job with your profile",
     "reviewing": "Explaining the best matches",

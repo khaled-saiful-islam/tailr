@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
+import { JOB_SITES } from "@/lib/jobSites";
 
 /** A three-word step, each printed on its own ink: teal, pink, and the two overprinted. */
 const STEPS: { word: string; line: string; chip: CSSProperties }[] = [
   {
     word: "Find",
-    line: "Every morning Tailr searches LinkedIn and JobStreet for you.",
+    line: `Every morning Tailr searches ${JOB_SITES} for you.`,
     chip: {
       "--label-bg": "var(--teal-deep)",
       "--label-fg": "var(--on-deep)",

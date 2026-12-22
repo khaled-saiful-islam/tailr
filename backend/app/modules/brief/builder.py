@@ -150,6 +150,8 @@ async def _search(context: Context) -> tuple[list[JobCard], dict[str, object]]:
     radar = context.radar
     with http.patient():
         outcomes = await search_many(radar.sources, build_queries(radar))
+    if all(outcome.status == "off" for outcome in outcomes):
+        raise AppError("Turn on at least one job site in Job preferences.", code="no_sources")
     cards: list[JobCard] = []
     seen: set[tuple[str, str]] = set()
     for outcome in outcomes:

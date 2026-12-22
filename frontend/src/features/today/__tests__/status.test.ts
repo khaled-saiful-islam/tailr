@@ -188,9 +188,18 @@ describe("the search ticket", () => {
       "LinkedIn and JobStreet couldn't be reached, so nothing was searched.",
     );
     expect(sourcesLine({ sources: { linkedin: { status: "ok" } } })).toBeNull();
+    // A site that's switched off wasn't searched, so it's never named.
+    expect(
+      sourcesLine({
+        sources: {
+          linkedin: { status: "failed" },
+          jobstreet: { status: "off" },
+        },
+      }),
+    ).toBe("LinkedIn couldn't be reached, so nothing was searched.");
     expect(sourcesLine({})).toBeNull();
     expect(stepLine(brief([], { stage: "unknown" }))).toBe(
-      "Step 1 of 4: searching LinkedIn and JobStreet.",
+      "Step 1 of 4: searching LinkedIn.",
     );
   });
 

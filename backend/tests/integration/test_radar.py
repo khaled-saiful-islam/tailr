@@ -9,6 +9,7 @@ import pytest
 
 from app.ai.fake import FakeAIClient
 from app.core.clock import utcnow
+from app.core.config import get_settings
 from app.modules.profile.document import draft_to_document
 from app.modules.radar.schemas import RoleIdea, RoleIdeas
 from app.modules.sources import registry
@@ -34,7 +35,8 @@ def _card(source: str, external_id: str, title: str, **extra: Any) -> JobCard:
 
 
 @pytest.fixture
-def sources() -> Iterator[dict[str, FakeSource]]:
+def sources(monkeypatch: pytest.MonkeyPatch) -> Iterator[dict[str, FakeSource]]:
+    monkeypatch.setattr(get_settings(), "sources_enabled", ["linkedin", "jobstreet"])
     fakes = {
         "linkedin": FakeSource(
             "linkedin",
@@ -125,7 +127,34 @@ async def test_options(signed_in: httpx.AsyncClient) -> None:
     body = (await signed_in.get(f"{RADAR}/options")).json()
     assert {"key": "selangor", "label": "Selangor"} in body["places"]
     keys = {s["key"]: s["available"] for s in body["sources"]}
-    assert keys == {"linkedin": True, "jobstreet": True, "indeed": False, "glassdoor": False}
+    # JobStreet refuses automatic searches (403 since December 2026), so it's off by default.
+    assert keys == {"linkedin": True, "jobstreet": False, "indeed": False, "glassdoor": False}
+    notes = {s["key"]: s["note"] for s in body["sources"]}
+    assert "paste the ad" in notes["jobstreet"]
+
+
+async def test_a_check_needs_a_job_site_that_is_on(signed_in: httpx.AsyncClient) -> None:
+    await _with_profile(signed_in)
+    settings = (await signed_in.get(RADAR)).json()["settings"]
+    settings = {**settings, "roles": ["AI Engineer"], "sources": ["jobstreet"]}
+    response = await signed_in.post(f"{RADAR}/preview", json={"settings": settings})
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "no_sources"
+
+
+async def test_a_link_to_a_blocked_job_site_asks_for_the_ad_at_once(
+    signed_in: httpx.AsyncClient,
+) -> None:
+    await _with_profile(signed_in)
+    response = await signed_in.post(
+        "/api/v1/jobs/paste", json={"url": "https://my.jobstreet.com/job/87654321"}
+    )
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == "page_unreadable"
+    assert error["message"] == (
+        "JobStreet doesn't let Tailr read its job ads. Paste the ad's text instead."
+    )
 
 
 async def test_suggestions(signed_in: httpx.AsyncClient, fake_ai: FakeAIClient) -> None:

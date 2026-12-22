@@ -49,7 +49,7 @@ def check_preview(settings: RadarSettings) -> None:
     """A preview needs something to search for, and somewhere to search."""
     if not settings.roles:
         raise UnprocessableError("Add at least one job title to search for.", code="no_roles")
-    if not settings.sources:
+    if not set(settings.sources) & set(registry.enabled_keys()):
         raise UnprocessableError("Turn on at least one job site.", code="no_sources")
 
 

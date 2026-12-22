@@ -31,6 +31,7 @@ from app.modules.matching.signals import profile_signals
 from app.modules.profile.service import ProfileService, profile_as_text
 from app.modules.radar.service import RadarService
 from app.modules.radar.settings import RadarSettings
+from app.modules.sources import registry
 from app.modules.sources.base import JobCard, JobDetail, JobRef, SourceError
 from app.modules.sources.service import fetch_details
 from app.modules.sources.text import clean, html_to_text
@@ -51,6 +52,17 @@ def recognise(url: str) -> tuple[str, str] | None:
     if match := _JOBSTREET.search(url):
         return "jobstreet", match.group(1)
     return None
+
+
+def _check_site(url: str) -> None:
+    """A site that's switched off can't be read by link; say so before starting anything."""
+    recognised = recognise(url)
+    if recognised and recognised[0] not in registry.enabled_keys():
+        raise UnprocessableError(
+            f"{registry.label_for(recognised[0])} doesn't let Tailr read its job ads. "
+            "Paste the ad's text instead.",
+            code="page_unreadable",
+        )
 
 
 async def _read_any_page(url: str) -> tuple[str | None, str]:
@@ -78,6 +90,7 @@ async def precheck_paste(
     """What can be told at once, before any fetching: answered straight away."""
     if url:
         check_link(url)
+        _check_site(url)
     document = await ProfileService(db).document_for(user.id)
     if document is None or document.is_empty:
         raise UnprocessableError(

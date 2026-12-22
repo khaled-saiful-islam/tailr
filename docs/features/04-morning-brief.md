@@ -23,7 +23,7 @@ background and never blocks a page.
   matches**: the top four jobs from the latest search (title, a **New** mark, company,
   place and pay, the % and the tape), with **All N jobs** and a line "Latest search: 59 jobs
   looked at, 16 new, 13 added to your Jobs page."
-- While a search runs: a slim banner ("Searching LinkedIn and JobStreet for new jobs. It
+- While a search runs: a slim banner ("Searching LinkedIn for new jobs. It
   takes a minute or two, and you can keep using Tailr meanwhile."), the current step ("Step
   2 of 4: Reading each job ad") and a progress bar; the best matches from earlier searches
   stay visible and clickable underneath.
@@ -97,7 +97,7 @@ Mailpit (http://localhost:8405).
 ## How a brief is built
 
 ```
-radar searches (LinkedIn + JobStreet, cached, waiting politely on rate limits)
+radar searches (every job site switched on, cached, waiting politely on rate limits)
   → AI relevance screen per role → radar filters → skip jobs already shown (any site)
   → job catalog (shared by all users):
         full description (LinkedIn one at a time with pauses; failed fetches retried next brief)

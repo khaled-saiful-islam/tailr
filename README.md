@@ -6,7 +6,7 @@
 
 **Find jobs that match your CV. Apply with a CV and cover letter written for each one.**
 
-Add your CV and tell Tailr what job you want. Every morning it searches LinkedIn and JobStreet
+Add your CV and tell Tailr what job you want. Every morning it searches LinkedIn
 and lists every job on your Jobs page, best match first. For a job you like, it prepares your
 application from your real experience. You apply yourself, and track it in one place.
 
@@ -36,7 +36,7 @@ application from your real experience. You apply yourself, and track it in one p
 |---|---|
 | **1. My profile** | Upload a CV (PDF, Word, a photo) or start fresh. AI fills in your experience, skills and achievements; you check and edit them. |
 | **2. Job preferences** | The roles, places, pay and work mode you want, and companies or words to leave out. |
-| **3. Jobs** | Tailr searches LinkedIn and JobStreet (straight away, and again every morning) and lists every job on your Jobs page with a **% match**, best first. Open one to see how well you match and what's missing. You can also add any job by link. Jobs stay for 14 days after Tailr finds them; ones you save stay until you remove them. |
+| **3. Jobs** | Tailr searches LinkedIn (straight away, and again every morning) and lists every job on your Jobs page with a **% match**, best first. Open one to see how well you match and what's missing. You can also add any job by link. Jobs stay for 14 days after Tailr finds them; ones you save stay until you remove them. |
 | **4. Prepare my application** | For one job: a CV and cover letter written only from your real experience (every line checked against your profile), answers to screening questions and interview prep, in English or Bahasa Malaysia, ready as PDFs. Choose the language and tone and Tailr writes it again. Interview prep grows into a full plan: a one-minute pitch, the questions this interviewer will ask with your best story for each, honest answers for skills you lack, questions to ask them, and practice with feedback on your own answers. |
 | **5. Applications** | Saved, preparing, applied, interview, offer: one list grouped by stage, each application with one button for its next step (drag between stages on wide screens). Marking one sent stamps it with the date. A reminder to follow up a week after applying (with a drafted email) and before each interview; each application has its own page showing only what matters at its stage. |
 | **Home** | One line on what's new today, one button, then what needs you now, your best matches and this week's goal. |
@@ -58,7 +58,7 @@ Tailr never applies on your behalf. It prepares; you decide.
 Every screen works on a phone and in light or dark. These use the demo account (`make demo`).
 
 <table>
-<tr><td width="50%" valign="top"><img src="docs/screenshots/home.jpg" alt="Home" /><br /><b>Home</b>: one line on what's new today, then what needs you now and your best matches, each measured by the tape.</td><td width="50%" valign="top"><img src="docs/screenshots/jobs.jpg" alt="Jobs" /><br /><b>Jobs</b>: every job Tailr found on LinkedIn and JobStreet, best match first, in New, Saved and All. Jobs stay 14 days; saved ones stay until you remove them.</td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/home.jpg" alt="Home" /><br /><b>Home</b>: one line on what's new today, then what needs you now and your best matches, each measured by the tape.</td><td width="50%" valign="top"><img src="docs/screenshots/jobs.jpg" alt="Jobs" /><br /><b>Jobs</b>: every job Tailr found, best match first, in New, Saved and All. Jobs stay 14 days; saved ones stay until you remove them.</td></tr>
 <tr><td width="50%" valign="top"><img src="docs/screenshots/job.jpg" alt="A job" /><br /><b>A job</b>: the match and one button beside the job; why it matches and the full ad fold away until you want them.</td><td width="50%" valign="top"><img src="docs/screenshots/search-settings.jpg" alt="Search settings" /><br /><b>Search settings</b>: job titles, where and pay, with the rest under More options, and a quick check of what they find, only when you ask.</td></tr>
 <tr><td width="50%" valign="top"><img src="docs/screenshots/application.jpg" alt="Your application" /><br /><b>Your application</b>: a CV and cover letter written only from your real experience, and four steps to apply.</td><td width="50%" valign="top"><img src="docs/screenshots/interview.jpg" alt="Interview prep" /><br /><b>Interview prep</b>: a one-minute pitch, the questions this interviewer will ask with your best story for each, practice mode and feedback on your answers.</td></tr>
 <tr><td width="50%" valign="top"><img src="docs/screenshots/applications.jpg" alt="Applications" /><br /><b>Applications</b>: every application filed by stage, each with one button for its next step; sent ones carry the date stamp.</td><td width="50%" valign="top"><img src="docs/screenshots/application-page.jpg" alt="One application" /><br /><b>One application</b>: only what matters at its stage: preparing, sending, following up, the interview, the offer.</td></tr>
@@ -243,7 +243,7 @@ moving to the `tailr.stream` domain and turning on email, each step with its rea
 | [docs/deployment.md](docs/deployment.md) | Production: the server, `make deploy`, backups, domain and email |
 | [docs/features/](docs/features) | One page per feature: [accounts](docs/features/01-accounts.md), [profile builder](docs/features/02-profile-builder.md), [job preferences](docs/features/03-job-radar.md), [jobs and the daily search](docs/features/04-morning-brief.md), [preparing an application](docs/features/05-apply-kit.md), [my CV](docs/features/06-cv-studio.md), [my website](docs/features/07-portfolio.md), [my applications and this week](docs/features/08-tracker-momentum.md), [settings, admin and demo](docs/features/09-settings-admin.md), [working in the background](docs/features/10-background-work.md), [Daily Read](docs/features/11-learn.md) |
 | [docs/ux-language.md](docs/ux-language.md) | The words the app uses, and the ones it avoids |
-| [docs/job-sources.md](docs/job-sources.md) | How Tailr reads LinkedIn and JobStreet, politely |
+| [docs/job-sources.md](docs/job-sources.md) | How Tailr reads job sites, politely, and why JobStreet is off |
 | [docs/screenshots/](docs/screenshots) | The screenshots above; `make screenshots` retakes them after UI changes |
 | [docs/adr/](docs/adr) | Architecture decision records |
 

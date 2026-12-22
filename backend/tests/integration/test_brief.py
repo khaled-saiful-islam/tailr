@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.fake import FakeAIClient
 from app.core.clock import utcnow
+from app.core.config import get_settings
 from app.modules.brief import mailer
 from app.modules.brief.models import Brief, Match
 from app.modules.brief.tasks import dispatch_due
@@ -39,7 +40,8 @@ def _card(source: str, external_id: str, title: str, company: str, **extra: Any)
 
 
 @pytest.fixture
-def sites() -> Iterator[dict[str, FakeSource]]:
+def sites(monkeypatch: pytest.MonkeyPatch) -> Iterator[dict[str, FakeSource]]:
+    monkeypatch.setattr(get_settings(), "sources_enabled", ["linkedin", "jobstreet"])
     linkedin = FakeSource(
         "linkedin",
         [
@@ -167,6 +169,20 @@ async def test_run_builds_a_brief_end_to_end(
     assert again["id"] != brief["id"]
     assert again["matches"] == []
     assert again["stats"]["new"] == 0
+
+
+async def test_a_search_with_no_job_site_on_says_so(
+    signed_in: httpx.AsyncClient,
+    sites: dict[str, FakeSource],
+    ai: FakeAIClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(get_settings(), "sources_enabled", ["linkedin"])
+    await _ready(signed_in, sources=["jobstreet"])
+    await signed_in.post("/api/v1/briefs/run")
+    brief = (await signed_in.get("/api/v1/briefs/today")).json()["brief"]
+    assert brief["status"] == "failed"
+    assert brief["error"] == "Turn on at least one job site in Job preferences."
 
 
 async def test_below_the_bar_still_shows_the_closest(

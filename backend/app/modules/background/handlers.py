@@ -73,7 +73,7 @@ async def suggest_roles(
 
 
 async def preview_jobs(db: AsyncSession, user: User, data: dict[str, Any], stage: Stage) -> Outcome:
-    await stage("Looking at LinkedIn and JobStreet")
+    await stage("Looking at the job sites")
     settings = RadarSettings.model_validate(data["settings"])
     out = await RadarService(db).preview(user, settings)
     return Outcome(result=out.model_dump(mode="json"), link="/preferences")

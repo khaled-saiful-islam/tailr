@@ -27,6 +27,11 @@ _SERVER_SOURCES: dict[str, JobSource] = {
     "jobstreet": JobStreetSource(),
 }
 
+# Why a source is off, when it isn't just the administrator's choice.
+_OFF_NOTES = {
+    "jobstreet": "Doesn't allow automatic searches. To add one of its jobs, paste the ad.",
+}
+
 # Sources that need Tailr Desktop on the user's computer (their sites block servers).
 _DESKTOP_SOURCES = {"indeed": "Indeed", "glassdoor": "Glassdoor"}
 
@@ -51,7 +56,7 @@ def catalog() -> list[SourceInfo]:
             key,
             source.label,
             key in enabled,
-            None if key in enabled else "Switched off by the administrator",
+            None if key in enabled else _OFF_NOTES.get(key, "Switched off by the administrator"),
         )
         for key, source in _SERVER_SOURCES.items()
     ]

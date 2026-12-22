@@ -1,9 +1,10 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { JOB_SITES } from "@/lib/jobSites";
 import type { Brief } from "../api";
 
 const STAGES = [
-  { key: "searching", label: "Searching LinkedIn and JobStreet" },
+  { key: "searching", label: `Searching ${JOB_SITES}` },
   { key: "reading", label: "Reading each job ad" },
   { key: "measuring", label: "Comparing each job with your profile" },
   { key: "reviewing", label: "Explaining the best matches" },
@@ -66,9 +67,7 @@ export function SearchBanner({ brief }: { brief: Brief }) {
     >
       <Steps current={current} />
       <div className="min-w-[min(100%,16rem)] flex-1">
-        <p className="font-semibold">
-          Searching LinkedIn and JobStreet for new jobs.
-        </p>
+        <p className="font-semibold">Searching {JOB_SITES} for new jobs.</p>
         <p className="mt-0.5 text-[0.9375rem] text-ink-2">
           It takes a minute or two, and you can keep using Tailr meanwhile.
         </p>

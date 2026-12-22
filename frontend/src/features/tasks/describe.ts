@@ -1,5 +1,6 @@
 /** Plain words for background work, and when to speak up about it. Pure, so it's testable. */
 import { relativeTime } from "@/lib/format";
+import { JOB_SITES } from "@/lib/jobSites";
 import type { Task } from "./api";
 
 type Status = Task["status"];
@@ -30,9 +31,9 @@ const WORDS: Record<
     failed: "Job title ideas didn't finish",
   },
   "preferences.preview": {
-    done: "Your quick look at LinkedIn and JobStreet is ready",
+    done: `Your quick look at ${JOB_SITES} is ready`,
     body: "Open Job preferences to see what it found.",
-    failed: "The quick look at LinkedIn and JobStreet didn't finish",
+    failed: `The quick look at ${JOB_SITES} didn't finish`,
   },
   "website.highlights": {
     done: "Key number ideas are ready",

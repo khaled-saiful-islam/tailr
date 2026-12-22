@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { useMe } from "@/features/auth/api";
+import { JOB_SITES } from "@/lib/jobSites";
 import { HomeSection } from "./HomeSection";
 import { HeadlineText, HomeHero } from "./HomeHero";
 import { ExampleJobs, HowItWorks } from "./HowItWorks";
@@ -79,7 +80,7 @@ function stepsFor(cvDone: boolean): Step[] {
     },
     {
       title: "See your jobs",
-      body: "Tailr searches LinkedIn and JobStreet and shows every job on your Jobs page, best match first. It searches again every morning.",
+      body: `Tailr searches ${JOB_SITES} and shows every job on your Jobs page, best match first. It searches again every morning.`,
       status: "later",
       to: "/jobs",
     },

@@ -1,3 +1,4 @@
+import { JOB_SITES } from "@/lib/jobSites";
 import type { Match } from "./api";
 
 const SOURCE_LABEL: Record<string, string> = {
@@ -201,8 +202,8 @@ export function jobsLede({
   if (!profileReady)
     return "Tailr compares every job with your experience, so it needs your CV before it can search.";
   if (!searchReady)
-    return "Pick the job titles, places and pay you're after. Tailr then searches LinkedIn and JobStreet and lists the jobs here.";
+    return `Pick the job titles, places and pay you're after. Tailr then searches ${JOB_SITES} and lists the jobs here.`;
   if (total === 0)
     return `Tailr searches every morning${next ? `; the next search is ${next}` : ""}. Or search now: it runs in the background while you carry on.`;
-  return "Every job Tailr found for you on LinkedIn and JobStreet.";
+  return "Every job Tailr found for you, plus any you added.";
 }

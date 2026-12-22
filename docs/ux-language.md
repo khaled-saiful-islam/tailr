@@ -6,7 +6,7 @@ see them.
 
 ## The idea in one breath
 
-Add your CV. Tell Tailr what job you want. Every morning it searches LinkedIn and JobStreet
+Add your CV. Tell Tailr what job you want. Every morning it searches LinkedIn
 and shows every job on your **Jobs** page, best match first. For a job you like, it prepares
 your application (a CV and cover letter written from your real experience). You apply, and
 track it under **My applications**. On **Learn**, Tailr picks the AI news worth your time for
@@ -79,8 +79,10 @@ the work you do or want, each with something to learn or try.
 
 ## Style
 
-- Say what happens, in the user's terms: "Tailr searches LinkedIn and JobStreet every
-  morning at 7:00", not "the brief is dispatched".
+- Say what happens, in the user's terms: "Tailr searches LinkedIn every morning at
+  7:00", not "the brief is dispatched".
+- Name only the job sites Tailr really searches. Screens take the names from
+  `frontend/src/lib/jobSites.ts`.
 - One idea per sentence. Sentence case. No middle dots, no ALL CAPS labels.
 - Every empty screen says what to do next, with the button to do it.
 - Explain a number where it appears: "86% match: based on your skills, job title,

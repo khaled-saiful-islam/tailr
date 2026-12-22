@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useRunBrief } from "@/features/brief/api";
+import { JOB_SITES } from "@/lib/jobSites";
 import type { SaveStatus } from "@/lib/useVersionedAutosave";
 import { useSaveRadar, type CompleteSettings } from "../api";
 
@@ -27,7 +28,7 @@ export function useSaveAndFind(editor: Editor) {
     runSearch(undefined, {
       onSuccess: () => {
         toast.success(
-          "Looking for jobs on LinkedIn and JobStreet. This takes about a minute.",
+          `Looking for jobs on ${JOB_SITES}. This takes about a minute.`,
         );
         navigate("/jobs");
       },

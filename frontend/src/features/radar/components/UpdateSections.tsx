@@ -1,6 +1,7 @@
 import { Slider, ToggleChips } from "@/components/ui/choice";
 import { Select, Switch } from "@/components/ui/controls";
 import { FitTape } from "@/components/ui/FitTape";
+import { JOB_SITES } from "@/lib/jobSites";
 import { BRIEF_TIMES, DAY_LABEL, formatClock } from "../labels";
 import { Section, type SectionProps } from "./Section";
 
@@ -19,8 +20,8 @@ export function DailyUpdateSection({
         settings.paused
           ? "Paused: Tailr won't search until you turn this back on."
           : nextUpdate
-            ? `Tailr searches LinkedIn and JobStreet at this time and adds new jobs to your Jobs page. Next update: ${nextUpdate}.`
-            : "Tailr searches LinkedIn and JobStreet at this time and adds new jobs to your Jobs page."
+            ? `Tailr searches ${JOB_SITES} at this time and adds new jobs to your Jobs page. Next update: ${nextUpdate}.`
+            : `Tailr searches ${JOB_SITES} at this time and adds new jobs to your Jobs page.`
       }
     >
       <div className="grid gap-6 sm:grid-cols-[12rem_minmax(0,1fr)]">

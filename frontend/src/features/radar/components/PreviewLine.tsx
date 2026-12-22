@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/cn";
 import { relativeTime } from "@/lib/format";
+import { JOB_SITES } from "@/lib/jobSites";
 import type { PreviewOut } from "../api";
 
 const FRESHNESS: Record<number, string> = {
@@ -97,12 +98,12 @@ function Headline({
     return (
       <p className="mt-2 flex gap-2 text-[0.9375rem] text-ink-2">
         <Spinner className="mt-1 size-4 shrink-0" />
-        Checking LinkedIn and JobStreet. About half a minute; keep editing.
+        Checking {JOB_SITES}. About half a minute; keep editing.
       </p>
     );
   return (
     <p className="mt-2 text-[0.9375rem] text-ink-2">
-      Check how many recent jobs on LinkedIn and JobStreet fit these settings.
+      Check how many recent jobs on {JOB_SITES} fit these settings.
     </p>
   );
 }

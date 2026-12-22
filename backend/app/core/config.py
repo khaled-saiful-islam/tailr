@@ -79,10 +79,9 @@ class Settings(BaseSettings):
     # Uploads
     upload_max_mb: int = 10
 
-    # Job sources
-    sources_enabled: Annotated[list[str], NoDecode] = Field(
-        default_factory=lambda: ["linkedin", "jobstreet"]
-    )
+    # Job sources. JobStreet is left out: since December 2026 it refuses automatic searches
+    # (docs/job-sources.md).
+    sources_enabled: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["linkedin"])
     source_search_cache_seconds: int = 3600
     source_requests_per_minute: int = 20
     source_user_agent: str = (

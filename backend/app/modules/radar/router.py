@@ -51,6 +51,6 @@ async def preview_radar(data: PreviewRequest, user: CurrentUser, db: DbSession) 
     return await BackgroundService(db).start(
         user,
         "preferences.preview",
-        "A quick look at LinkedIn and JobStreet",
+        "A quick look at the job sites",
         {"settings": data.settings.model_dump(mode="json")},
     )

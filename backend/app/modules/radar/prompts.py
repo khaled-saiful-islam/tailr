@@ -5,7 +5,7 @@ from __future__ import annotations
 SUGGEST_VERSION = "radar.suggest/v1"
 SUGGEST_SYSTEM = """\
 You are a career adviser for the Malaysian job market. From a candidate's profile, suggest the
-job titles they should search for on LinkedIn and JobStreet.
+job titles they should search for on job sites such as LinkedIn.
 
 Rules:
 - Four to six titles, most likely to fit first. Use titles employers in Malaysia actually post
