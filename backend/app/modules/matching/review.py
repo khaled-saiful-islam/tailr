@@ -11,13 +11,15 @@ from app.ai.client import get_ai
 from app.modules.jobs.insights import JobInsights
 from app.modules.jobs.models import SHORT_AD_NOTE, Job
 
-REVIEW_VERSION = "matching.review/v1"
+REVIEW_VERSION = "matching.review/v2"
 REVIEW_SYSTEM = """\
 You are a candid recruiter in Malaysia. You compare one candidate's profile with one job and
 explain the fit to the candidate, as "you". Use only facts in the profile and the job.
 
-- headline: one sentence on the overall fit, naming the strongest link
-  (for example "Your RAG assistant work maps straight onto their support chatbot.").
+- headline: one plain sentence, at most 16 words, saying which part of the candidate's own work
+  helps most with what this job would have them do. Be specific to this ad, and mention only
+  things it says. The employer is "they", never "we" or "our". If little fits, say so and name
+  the main thing missing.
 - why: two or three reasons, each tied to a specific fact from the profile.
 - matched: up to six of the job's requirements the profile clearly shows (short phrases).
 - missing: up to five requirements the profile doesn't show. Don't list things the profile shows.
