@@ -56,7 +56,11 @@ function Ticket({
         <Button
           onClick={onCheck}
           loading={checking}
-          disabled={checking || edition.state === "building"}
+          disabled={
+            checking ||
+            edition.state === "building" ||
+            edition.state === "failed"
+          }
           icon={<RefreshCw className="size-[1.125rem]" aria-hidden />}
         >
           {checking ? "Checking the sources" : "Check for new posts"}

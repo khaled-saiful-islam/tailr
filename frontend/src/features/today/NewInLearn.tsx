@@ -101,6 +101,10 @@ const WAITING: Record<LearnNews["state"], { line: string; action: string }> = {
     line: "Putting today's edition together. It's ready in a minute or two.",
     action: "Open Daily Read",
   },
+  failed: {
+    line: "Tailr couldn't put today's edition together. Open Daily Read to try again.",
+    action: "Open Daily Read",
+  },
   needs_setup: {
     line: "Tell Tailr what you do, and Daily Read picks the AI news worth your time for your work.",
     action: "Set up Daily Read",

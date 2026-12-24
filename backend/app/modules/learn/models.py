@@ -162,6 +162,8 @@ class LearnEdition(IdMixin, TimestampMixin, Base):
     language: Mapped[str] = mapped_column(String(4))
     picked_for: Mapped[str] = mapped_column(String(200), default="")
     built_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Tries since the edition was last built, counted before each one starts.
+    build_attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     error: Mapped[str | None] = mapped_column(Text)
 
 

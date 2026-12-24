@@ -7,6 +7,7 @@ import {
   useEarlierPosts,
   useLearnToday,
   useMarkSeen,
+  useRetryToday,
   useSavedPosts,
 } from "./api";
 import { EditionAside } from "./components/EditionAside";
@@ -87,6 +88,7 @@ export function LearnPage() {
   const saved = useSavedPosts();
   const chats = useChats();
   const check = useCheckForPosts();
+  const retry = useRetryToday();
   const [tab, setTab] = useState<LearnTab>("today");
   const [filter, setFilter] = useState<Label | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -141,6 +143,18 @@ export function LearnPage() {
           Reading today's AI news for you. Saved posts are under Saved
           meanwhile.
         </p>
+      );
+    if (edition?.state === "failed")
+      return (
+        <Note
+          action={
+            <Button loading={retry.isPending} onClick={() => retry.mutate()}>
+              Try again
+            </Button>
+          }
+        >
+          It takes a minute or two. Saved posts are under Saved meanwhile.
+        </Note>
       );
     if (edition?.state === "empty")
       return (

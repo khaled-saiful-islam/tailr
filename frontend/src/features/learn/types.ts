@@ -17,7 +17,9 @@ export type NotForMeReason =
 /** The 30-minute lab is gone: an explainer is the one piece there is. */
 export type PieceKind = "explainer";
 export type PieceStatus = "writing" | "ready" | "failed";
-export type EditionState = "ready" | "building" | "empty" | "needs_setup";
+/** "failed": it went wrong each time Tailr tried, and waits for Try again. */
+export type EditionState =
+  "ready" | "building" | "empty" | "failed" | "needs_setup";
 /** Where a post was found. The backend may add kinds, so any other word can come too. */
 export type SourceKind =
   "feed" | "page" | "hn" | "github" | "hf" | "arxiv" | "web";

@@ -96,6 +96,7 @@ describe("Learn on Home", () => {
 
   it.each([
     ["building", "Putting today's edition together", "Open Daily Read"],
+    ["failed", "couldn't put today's edition together", "Open Daily Read"],
     ["needs_setup", "Tell Tailr what you do", "Set up Daily Read"],
     ["empty", "Nothing worth your time today", "Open Daily Read"],
   ])(

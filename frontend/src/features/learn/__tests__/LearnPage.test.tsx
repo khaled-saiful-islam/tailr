@@ -133,6 +133,48 @@ describe("Learn's page", () => {
     ).toBe(true);
   });
 
+  it("says when today's edition couldn't be made, stops asking, and tries again on a press", async () => {
+    const user = userEvent.setup();
+    const server = fakeServer({
+      "GET /today": { body: edition({ state: "failed", posts: [] }) },
+      "GET /saved": savedEmpty,
+      "GET /earlier": earlierNone,
+      "POST /today/retry": { body: edition({ state: "building", posts: [] }) },
+    });
+    renderWithClient(<LearnPage />);
+    await waitFor(() =>
+      expect(heading()).toHaveTextContent(
+        "Tailr couldn't put today's edition together.",
+      ),
+    );
+    expect(
+      screen.getByText(/Something went wrong each time it tried/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Reading today's AI news/)).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Check for new posts" }),
+    ).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() =>
+      expect(heading()).toHaveTextContent("Putting today's edition together."),
+    );
+    expect(server.count("POST /today/retry")).toBe(1);
+  });
+
+  it("doesn't keep asking for an edition that couldn't be made", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const server = serve(edition({ state: "failed", posts: [] }));
+      renderWithClient(<LearnPage />);
+      await waitFor(() => expect(server.count("GET /today")).toBe(1));
+      await wait(9000);
+      expect(server.count("GET /today")).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("gives a reason for an empty edition and a way to see more", async () => {
     const user = userEvent.setup();
     serve(edition({ state: "empty", posts: [] }));

@@ -210,6 +210,29 @@ API: [`2026-12-16-learn-api-contract.md`](../superpowers/specs/2026-12-16-learn-
 6. **Clean-up** (`learn.clear_old`, daily): unsaved posts leave after `LEARN_RETENTION_DAYS`
    (7, counted from when the post was found).
 
+### When an edition can't be built
+
+A build takes seconds. One that goes wrong is tried 3 times in all (`MAX_BUILD_ATTEMPTS`),
+counted in `learn_editions.build_attempts` before each try starts:
+
+- **It fails with an error**: the edition is marked failed and a visit at least 2 minutes
+  later tries again.
+- **It takes the worker down**: nothing is left to mark it, so the queue hands the job to the
+  next worker after 10 to 15 minutes, and the count still goes up. Without the limit this
+  goes on for ever (32 times on 24 December 2026).
+- **Its job is lost**: an edition that hasn't moved for 20 minutes (`BUILD_STUCK_AFTER`) is
+  queued again on a visit.
+
+Until the tries run out the page says the edition is being put together. After that the state
+is `failed` (`GET /learn/today` and `/learn/news`), the page stops asking, says so, and offers
+**Try again** (`POST /learn/today/retry`): one more try, at most 6 an hour. Look for
+`learn_edition_failed` and `learn_edition_given_up` in the worker's log.
+
+Ranking runs inside the worker, so it must stay quick: work that holds the worker up for
+several seconds makes it lose the job queue and die. Terms are looked up with a plain text
+search, not a pattern per term: past 512 patterns Python compiles each one again every time,
+which made ranking 400 posts against 607 skills take 20 seconds.
+
 Nothing from anyone's CV, settings or topics is sent to a search service: queries come only
 from fixed lists in code (core AI news in `sources/websearch.py`, profession groups in
 `modules/learn/professions.py`).
@@ -353,8 +376,8 @@ editions for everyone, using the real sources and AI.
     same-story rule and the keeper), sources (feeds, pages, Hacker News, Daily Papers, web
     search and its budget), the AI heart, checks, schedule
   - integration tests in `tests/integration/test_learn.py`, `test_learn_v2.py`,
-    `test_learn_v3.py`, `test_learn_heart.py` and `test_learn_stories.py`: every route,
-    editions, explainers, reports, audio, refresh, news, read marks, privacy between users,
+    `test_learn_v3.py`, `test_learn_heart.py`, `test_learn_stories.py` and
+    `test_learn_builds.py`: every route, editions, builds that go wrong, explainers, reports, audio, refresh, news, read marks, privacy between users,
     the heart's floors and ranking, the edition size and re-scoring, and one post per story
     (folding, an official post taking a story over, the repair, one story per edition)
   - fixtures in `tests/fixtures/learn/`

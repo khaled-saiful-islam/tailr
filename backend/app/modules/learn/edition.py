@@ -10,6 +10,10 @@
   story: of candidates telling one story (`stories.same_story`) only the best is picked, and
   none telling a story the person was shown in the last `stories.WINDOW` (`one_per_story`).
 * Summaries are written during the build, once per (post, depth, language), and shared.
+* A build that goes wrong is tried `MAX_BUILD_ATTEMPTS` times in all, then given up
+  (`gave_up`): the page says so and offers Try again. Each try is counted before it starts,
+  so one that takes the worker down with it counts too; the queue hands that job out again
+  after about 10 to 15 minutes.
 * Big updates: hourly, at most `LEARN_BIG_UPDATES_PER_DAY` a day, each rings the bell.
 """
 
@@ -52,6 +56,12 @@ log = get_logger(__name__)
 
 DISPATCH_BATCH = 100
 BIG_KIND = "learn.big_update"
+MAX_BUILD_ATTEMPTS = 3
+# A build takes seconds. The queue hands a dead worker's job out again within 15 minutes, so
+# one that hasn't moved for longer has lost its job.
+BUILD_STUCK_AFTER = timedelta(minutes=20)
+TRY_UNDER_WAY = timedelta(minutes=5)
+STOPPED = "The build stopped before it finished."
 Twins = Mapping[uuid.UUID, frozenset[uuid.UUID]]  # each candidate's twins among the others
 
 
@@ -264,11 +274,51 @@ async def _build(edition_id: uuid.UUID) -> None:
             row.depth, row.language = settings.depth, settings.language
             row.picked_for = picked_for(found.title, list(settings.groups), settings.depth)[:200]
             row.built_at = utcnow()
+            row.build_attempts, row.error = 0, None
     log.info("learn_edition_built", edition=str(edition_id), posts=len(added))
+
+
+def gave_up(edition: LearnEdition) -> bool:
+    """Whether the build failed and won't be tried again unless the person asks."""
+    return edition.status == EditionStatus.FAILED and edition.build_attempts >= MAX_BUILD_ATTEMPTS
+
+
+def stuck(edition: LearnEdition, now: datetime) -> bool:
+    return edition.status == EditionStatus.BUILDING and edition.updated_at < now - BUILD_STUCK_AFTER
+
+
+def give_up(edition: LearnEdition) -> None:
+    edition.status = EditionStatus.FAILED
+    edition.error = edition.error or STOPPED
+    log.error("learn_edition_given_up", edition=str(edition.id), tries=edition.build_attempts)
+
+
+def allow_one_try(edition: LearnEdition, now: datetime) -> None:
+    """Back to building, with at least one try left."""
+    edition.status = EditionStatus.BUILDING
+    edition.build_attempts = min(edition.build_attempts, MAX_BUILD_ATTEMPTS - 1)
+    edition.updated_at = now
+
+
+async def _begin(edition_id: uuid.UUID) -> bool:
+    """Count this try before the work starts. False when there is nothing to build, or when
+    the tries have run out, which is recorded."""
+    async with session_scope() as db:
+        row = await db.get(LearnEdition, edition_id, with_for_update=True)
+        if row is None or row.status != EditionStatus.BUILDING:
+            return False
+        if row.build_attempts < MAX_BUILD_ATTEMPTS:
+            row.build_attempts += 1
+            return True
+        if row.updated_at < utcnow() - TRY_UNDER_WAY:  # else the last try may still be on it
+            give_up(row)
+        return False
 
 
 async def build(edition_id: uuid.UUID) -> None:
     """Build one edition; a failure leaves an honest "failed" behind, never a stuck build."""
+    if not await _begin(edition_id):
+        return
     try:
         await _build(edition_id)
     except Exception as error:

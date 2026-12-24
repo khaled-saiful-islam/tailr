@@ -1060,6 +1060,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learn/today/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Today
+         * @description Try again after today's edition couldn't be built (`state: "failed"`).
+         */
+        post: operations["retry_today_api_v1_learn_today_retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/learn/news": {
         parameters: {
             query?: never;
@@ -2749,7 +2769,7 @@ export interface components {
              * State
              * @enum {string}
              */
-            state: "ready" | "building" | "empty" | "needs_setup";
+            state: "ready" | "building" | "empty" | "failed" | "needs_setup";
             /** Date */
             date: string | null;
             /** Picked For */
@@ -3382,7 +3402,7 @@ export interface components {
              * State
              * @enum {string}
              */
-            state: "ready" | "building" | "empty" | "needs_setup";
+            state: "ready" | "building" | "empty" | "failed" | "needs_setup";
             /** Total */
             total: number;
             /** Unseen */
@@ -6723,6 +6743,26 @@ export interface operations {
         };
     };
     today_api_v1_learn_today_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditionOut"];
+                };
+            };
+        };
+    };
+    retry_today_api_v1_learn_today_retry_post: {
         parameters: {
             query?: never;
             header?: never;

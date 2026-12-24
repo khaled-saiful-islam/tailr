@@ -49,7 +49,6 @@ LOCK_SECONDS = 1_800  # a collect that dies frees the lock after this long
 LOCK_WAIT_SECONDS = 120  # a collect takes under a minute; longer means someone is on it
 START_LOCK_SECONDS = 30
 START_WAIT_SECONDS = 10
-BUILD_STUCK_AFTER = timedelta(minutes=15)  # a build takes seconds; this long means it died
 REFRESHES_PER_HOUR = 6
 LIMIT_MESSAGE = "You've checked for new posts a lot this hour. Try again a little later."
 BUSY_MESSAGE = "Tailr is already checking for you. Give it a moment."
@@ -143,12 +142,9 @@ async def _edition_to_build(user_id: uuid.UUID, timezone: str) -> tuple[uuid.UUI
         current = await repo.edition(user_id, day)
         if current is None:
             return await repo.start_edition(user_id, day, row.depth, row.language), False
-        stuck = (
-            current.status == EditionStatus.BUILDING
-            and current.updated_at < utcnow() - BUILD_STUCK_AFTER
-        )
-        if current.status == EditionStatus.FAILED or stuck:
-            current.status = EditionStatus.BUILDING
+        now = utcnow()
+        if current.status == EditionStatus.FAILED or edition.stuck(current, now):
+            edition.allow_one_try(current, now)
             return current.id, False
         if current.status == EditionStatus.BUILDING:
             return None, False  # the build under way covers it; building twice pays twice

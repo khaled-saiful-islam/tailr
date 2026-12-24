@@ -127,6 +127,8 @@ export function headline(edition: Edition): string {
   switch (edition.state) {
     case "building":
       return "Putting today's edition together.";
+    case "failed":
+      return "Tailr couldn't put today's edition together.";
     case "empty":
       return "Nothing worth your time today.";
     case "needs_setup":
@@ -154,6 +156,10 @@ export function ledeLine(
     case "building":
       return plain(
         "Tailr is choosing what's worth your time from today's AI news. It takes a minute or two; you can keep using Tailr.",
+      );
+    case "failed":
+      return plain(
+        "Something went wrong each time it tried. Try again now, or come back for the next edition.",
       );
     case "empty":
       return plain(

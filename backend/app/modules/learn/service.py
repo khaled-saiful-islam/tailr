@@ -17,6 +17,13 @@ from app.modules.auth.models import User
 from app.modules.background.models import BackgroundTask, TaskStatus
 from app.modules.background.service import BackgroundService
 from app.modules.learn import audio
+from app.modules.learn.edition import (
+    MAX_BUILD_ATTEMPTS,
+    allow_one_try,
+    gave_up,
+    give_up,
+    stuck,
+)
 from app.modules.learn.models import (
     EditionStatus,
     LearnEdition,
@@ -58,12 +65,14 @@ RETRY_FAILED_AFTER = timedelta(minutes=2)
 REBUILD_EMPTY_AFTER = timedelta(hours=1)
 STALE_WRITING = timedelta(minutes=10)
 PIECES_PER_HOUR = 30
+RETRIES_PER_HOUR = 6
 NEWS_POSTS = 3
 EARLIER_PAGE = 20  # earlier posts come in whole days, at least this many at a time
 EXPLAINER = "explainer"  # the only kind of piece since the 30-minute lab was removed
 EXPLAINER_MINUTES = 5
 WRITE_FAILED = "Something went wrong while writing this. Please try again."
 TASK_TITLE = "Writing a 5-min explainer"
+RETRY_LIMIT_MESSAGE = "You've tried a lot this hour. Try again a little later."
 
 
 def is_new(mark: LearnUserPost, seen_at: datetime | None) -> bool:
@@ -131,8 +140,10 @@ def piece_out(piece: LearnPiece) -> PieceOut:
 
 
 def _needs_rebuild(edition: LearnEdition, now: datetime) -> bool:
+    if edition.status == EditionStatus.BUILDING:
+        return stuck(edition, now)
     if edition.status == EditionStatus.FAILED:
-        return edition.updated_at < now - RETRY_FAILED_AFTER
+        return not gave_up(edition) and edition.updated_at < now - RETRY_FAILED_AFTER
     # Built before anything was in the pool (a quiet night, a fresh install): look again.
     return (
         edition.status == EditionStatus.EMPTY
@@ -175,11 +186,18 @@ class LearnService:
         now = utcnow()
         day = local_today(user.timezone)
         edition = await self.repo.edition(user.id, day)
+        if (
+            edition is not None
+            and stuck(edition, now)
+            and edition.build_attempts >= MAX_BUILD_ATTEMPTS
+        ):
+            give_up(edition)  # the last try died and its job was lost with it
         if edition is None or _needs_rebuild(edition, now):
             if edition is None:
                 edition_id = await self.repo.start_edition(user.id, day, row.depth, row.language)
             else:
                 edition.status, edition_id = EditionStatus.BUILDING, edition.id
+                edition.updated_at = now  # stuck ones too, so the next visit leaves it alone
             await self.db.commit()  # the worker reads it in its own transaction
             if edition_id is not None:
                 await _queue_build(edition_id)
@@ -191,6 +209,25 @@ class LearnService:
         assert edition is not None
         return await self._edition_out(user, row, edition, settings, now)
 
+    async def retry_today(self, user: User) -> EditionOut:
+        """One more try at an edition that was given up. Anything else is left as it is."""
+        edition = await self.repo.edition(user.id, local_today(user.timezone))
+        if edition is not None and gave_up(edition):
+            await rate_limit.enforce(
+                f"learn-retry:{user.id}",
+                limit=RETRIES_PER_HOUR,
+                window_seconds=3600,
+                message=RETRY_LIMIT_MESSAGE,
+            )
+            await self.db.refresh(edition, with_for_update=True)
+            if gave_up(edition):  # a double-click's second press finds it building
+                allow_one_try(edition, utcnow())
+                edition_id = edition.id
+                await self.db.commit()  # the worker reads it in its own transaction
+                await _queue_build(edition_id)
+                await self.db.refresh(edition)
+        return await self.today(user)
+
     async def _edition_out(
         self,
         user: User,
@@ -201,8 +238,8 @@ class LearnService:
     ) -> EditionOut:
         rows = await self.repo.edition_posts(user.id, edition.id, edition.built_at)
         chatted = await self.repo.chatted(user.id)
-        # A failed build is retried on a later visit, so it reads as still building.
-        state: EditionState = "building"
+        # A failed build with tries left is retried on a later visit: it reads as building.
+        state: EditionState = "failed" if gave_up(edition) else "building"
         if edition.status in (EditionStatus.READY, EditionStatus.EMPTY):
             state = "ready" if rows or await self._shown(user, edition) else "empty"
         info = await background_for(self.db, user)
@@ -238,7 +275,8 @@ class LearnService:
             return LearnNewsOut(state="needs_setup", total=0, unseen=0, unread=0, posts=[])
         edition = await self.repo.edition(user.id, local_today(user.timezone))
         if edition is None or edition.status not in (EditionStatus.READY, EditionStatus.EMPTY):
-            return LearnNewsOut(state="building", total=0, unseen=0, unread=0, posts=[])
+            waiting: EditionState = "failed" if edition and gave_up(edition) else "building"
+            return LearnNewsOut(state=waiting, total=0, unseen=0, unread=0, posts=[])
         rows = await self.repo.edition_posts(user.id, edition.id, edition.built_at)
         chatted = await self.repo.chatted(user.id)
         fresh = [r for r in rows if is_new(r[0], row.seen_at)]

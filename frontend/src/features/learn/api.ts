@@ -192,6 +192,21 @@ export function useLearnToday() {
   });
 }
 
+/** Try again after today's edition couldn't be put together. It builds in the background,
+ * and the page follows it as it does every morning. */
+export function useRetryToday() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => learnFetch<Edition>("/today/retry", { method: "POST" }),
+    onSuccess: (edition) => {
+      client.setQueryData<Edition>(learnKeys.today, edition);
+      void client.invalidateQueries({ queryKey: learnKeys.news });
+    },
+    onError: (error) =>
+      toast.error("Couldn't try again", { description: error.message }),
+  });
+}
+
 /**
  * What earlier editions showed, for as long as posts are kept: a page of whole days at a
  * time, newest first, each next page asked for by the last one's `next`.

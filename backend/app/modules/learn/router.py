@@ -36,6 +36,12 @@ async def today(user: CurrentUser, db: DbSession) -> EditionOut:
     return await LearnService(db).today(user)
 
 
+@router.post("/today/retry", response_model=EditionOut)
+async def retry_today(user: CurrentUser, db: DbSession) -> EditionOut:
+    """Try again after today's edition couldn't be built (`state: "failed"`)."""
+    return await LearnService(db).retry_today(user)
+
+
 @router.get("/news", response_model=LearnNewsOut)
 async def news(user: CurrentUser, db: DbSession) -> LearnNewsOut:
     """Today's edition at a glance, for Home and the menu. Never starts a build."""

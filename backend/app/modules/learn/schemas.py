@@ -18,7 +18,8 @@ Language = Literal["en", "ms"]
 NotForMeReason = Literal["not_my_field", "too_basic", "too_advanced", "already_know"]
 PieceKind = Literal["explainer"]
 PieceStatusOut = Literal["writing", "ready", "failed"]
-EditionState = Literal["ready", "building", "empty", "needs_setup"]
+# "failed": the build went wrong each time it was tried, and waits for Try again.
+EditionState = Literal["ready", "building", "empty", "failed", "needs_setup"]
 
 LABELS: tuple[str, ...] = (
     "just_released",
