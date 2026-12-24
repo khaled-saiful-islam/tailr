@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+import time
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -24,6 +26,7 @@ from app.modules.learn.ranking import (
     WEIGHTS,
     Candidate,
     Reader,
+    _mentions,
     pick,
     score,
 )
@@ -345,3 +348,42 @@ def test_next_edition_follows_the_job_update_or_seven_oclock() -> None:
     )
     paused = RadarSettings(roles=["Nurse"], brief_time="06:30", paused=True)
     assert next_edition_at(paused, kl, datetime(2026, 12, 15, 22, 0, tzinfo=UTC)) == early
+
+
+@pytest.mark.parametrize(
+    ("text", "term", "found"),
+    [
+        ("evaluating rag pipelines", "RAG", True),
+        ("dragging files around", "RAG", False),
+        ("fragments, then rag", "RAG", True),  # the first match is inside a word
+        ("rag", "RAG", True),
+        ("why c++20 matters", "C++", False),
+        ("why c++ matters", "C++", True),
+        ("node.js, explained", "Node.js", True),
+        ("nodexjs, explained", "Node.js", False),  # the dot is a dot
+        ("my_python_tool", "Python", False),
+        ("m\u00e9todos \u00e9tica ia", "\u00c9tica", True),
+        ("po\u00e9tica", "\u00c9tica", False),
+        ("learn go today", "Go", False),  # too short to look for
+        ("anything", "", False),
+    ],
+)
+def test_a_term_is_found_only_as_a_whole_word(text: str, term: str, found: bool) -> None:
+    assert _mentions(text, term) is found
+    key = term.casefold()
+    if len(key) >= 3:  # the same answer a word-boundary pattern gives
+        assert (re.search(rf"(?<!\w){re.escape(key)}(?!\w)", text) is not None) is found
+
+
+def test_ranking_stays_quick_with_more_skills_than_python_remembers_patterns() -> None:
+    # Production, 24 December 2026: past 512 wanted skills, a pattern per skill was compiled
+    # again for every post. Ranking took 20 seconds, held up the worker until it lost the job
+    # queue and died, and the edition never came. This takes a fraction of a second when it's
+    # right and several seconds when it's wrong.
+    skills = [[f"Skill number {n}" for n in range(1000)]]
+    reader = Reader(("nursing",), "using", (), demand=demand(skills))
+    title = "What changed this week in the tools people use to build with models"
+    posts = [_post(title=f"{title}, part {n}") for n in range(400)]
+    started = time.perf_counter()
+    assert len(pick(posts, reader, NOW, limit=20)) == 3  # one source gives at most three
+    assert time.perf_counter() - started < 2

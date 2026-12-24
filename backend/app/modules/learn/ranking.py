@@ -18,7 +18,6 @@ story (`twins`, see `stories.py`), only the best is taken.
 from __future__ import annotations
 
 import math
-import re
 import uuid
 from collections import Counter
 from collections.abc import Mapping
@@ -97,11 +96,24 @@ class Scored:
     skills_hit: tuple[tuple[str, int], ...] = ()
 
 
+def _in_word(char: str) -> bool:
+    return char.isalnum() or char == "_"
+
+
 def _mentions(text: str, term: str) -> bool:
+    """Whether the text has the term as a whole word. A plain search, not a pattern: every
+    post is checked for every wanted skill, and past 512 patterns Python compiles each one
+    again every time (20 seconds an edition with 607 skills, against 0.2)."""
     term = term.casefold().strip()
     if len(term) < 3:
         return False
-    return re.search(rf"(?<![\w]){re.escape(term)}(?![\w])", text) is not None
+    start = text.find(term)
+    while start != -1:
+        end = start + len(term)
+        if not _in_word(text[start - 1 : start]) and not _in_word(text[end : end + 1]):
+            return True
+        start = text.find(term, start + 1)
+    return False
 
 
 def _group_rank(candidate: Candidate, reader: Reader) -> int | None:
