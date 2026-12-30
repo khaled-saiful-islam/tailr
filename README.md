@@ -29,6 +29,7 @@ application from your real experience. You apply yourself, and track it in one p
 - [Deploying](#deploying)
 - [Documentation](#documentation)
 - [Status and roadmap](#status-and-roadmap)
+- [Contributing](#contributing)
 
 ## What Tailr does
 
@@ -268,6 +269,11 @@ Tailr is built in milestones; each one is usable on its own.
 | The Application Folder: one identity in light and dark (palettes removed), a tabbed rail with a colour per area, a calmer Home, Applications as one list by stage with a date stamp when sent, Search settings with More options, a one-screen My CV, motion only where it means something (see [DESIGN.md](DESIGN.md)) | ✅ Done |
 
 Later: a desktop helper for Indeed and Glassdoor, a Chrome extension, voice mock interviews.
+
+## Contributing
+
+New here? [CONTRIBUTING.md](CONTRIBUTING.md) takes you from a fresh clone to a pull request. Issues marked
+[good first issue](https://github.com/khaled-saiful-islam/tailr/labels/good%20first%20issue) are a good place to start.
 
 ## License
 
