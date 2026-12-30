@@ -196,7 +196,8 @@ All settings live in `.env` (created from [`.env.example`](.env.example) by `mak
 | `SEED_DEMO_PASSWORD` | `Tailr-demo-2026` | The demo account's password (`make demo`); production refuses the default |
 | `EMAIL_ENABLED` / `SMTP_FROM` | `true` / `Tailr <brief@tailr.local>` | Emails (the daily jobs email, reminders); in development Mailpit catches them all |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURITY` / `SMTP_USERNAME` / `SMTP_PASSWORD` | Mailpit, no login | A mail provider in production: `starttls` on 587 or `ssl` on 465, plus its login |
-| `SOURCES_ENABLED` | `linkedin,jobstreet` | Job sources to use; remove one to switch it off |
+| `SOURCES_ENABLED` | `linkedin,jooble` | Job sources to use; remove one to switch it off |
+| `JOOBLE_API_KEY` | — | Free key for Jooble's API (without it, Jooble is off) |
 | `WEB_PORT` … `MAIL_UI_PORT` | `8400`–`8405` | Ports on your machine |
 
 **Sharing your website or CV with other people.** `localhost` only works on your own computer. Put Tailr on an
